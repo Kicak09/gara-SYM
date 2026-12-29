@@ -173,7 +173,7 @@ export function buildEngine(root: THREE.Object3D, node: NodeFn, m: Mats) {
   // prawa pokrywa sprzęgła
   a(extrude(rounded([[0.205, 0.30], [0.225, 0.385], [0.17, 0.455], [0.04, 0.47], [-0.05, 0.42], [-0.06, 0.33], [0.0, 0.283], [0.12, 0.27]], 0.3), 0.034, 0.008), m.cover, [0, 0, 0.1]);
   a(latheZ([[0.0001, 0.031], [0.05, 0.03], [0.064, 0.024], [0.07, 0.01], [0.072, 0]], 56), m.cover, [0.045, 0.372, 0.112]);
-  a(latheZ([[0.0001, 0.018], [0.026, 0.017], [0.031, 0.008], [0.032, 0]], 40), m.cover, [0.155, 0.345, 0.113]);
+  { const ow = node('oilWindow', e), w = adder(ow); ow.position.set(0.158, 0.335, 0.118); w(latheZ([[0.0115, 0.0], [0.0115, 0.006], [0.0165, 0.006], [0.0175, 0.0]], 36), m.steel); w(cylZ(0.0118, 0.003), m.plate, [0, 0, 0.0005]); w(extrude(rounded([[-0.0112, -0.001], [0.0112, -0.001], [0.0085, -0.0075], [0, -0.0112], [-0.0085, -0.0075]], 0.1), 0.001, 0.0002), m.fluidOld, [0, 0, 0.003]); w(cylZ(0.0113, 0.0012), m.clear, [0, 0, 0.0045]); for (const y of [0.0045, -0.0045]) w(box(0.006, 0.0009, 0.0008, 0.0002), m.dark, [0.0145, y, 0.0064]); }
   // lewa pokrywa alternatora i zębatki
   a(extrude(rounded([[0.21, 0.30], [0.225, 0.40], [0.15, 0.462], [0.02, 0.455], [-0.015, 0.38], [0.02, 0.29], [0.12, 0.272]], 0.3), 0.03, 0.008), m.cover, [0, 0, -0.098]);
   a(latheZ([[0.0001, -0.026], [0.046, -0.025], [0.06, -0.017], [0.065, 0]], 56), m.cover, [0.115, 0.368, -0.108]);
@@ -195,8 +195,8 @@ export function buildEngine(root: THREE.Object3D, node: NodeFn, m: Mats) {
   const fill = node('oilFiller', e); fill.position.set(-0.03, 0.43, 0.118); fill.rotation.x = Math.PI / 2; { const p = adder(fill); p(cyl(0.014, 0.012, 24), m.plastic, [0, 0.006, 0]); p(box(0.022, 0.01, 0.005, 0.0015), m.plastic, [0, 0.016, 0]); p(cyl(0.004, 0.07, 10), m.plastic, [0, -0.035, 0]); }
   bolt(node, 'oilDrain', e, [0.085, 0.233, 0.01], [0, -1, 0], m, 0.0095, 'hex', 0.02);
   const washer = node('drainWasher', e); washer.position.set(0.085, 0.2335, 0.01); adder(washer)(new THREE.TorusGeometry(0.0115, 0.0016, 8, 30).rotateX(Math.PI / 2), m.gold);
-  const sc = node('strainerCap', e); sc.position.set(0.09, 0.262, 0.112); sc.rotation.x = Math.PI / 2; adder(sc)(cyl(0.016, 0.012, 6), m.bolt, [0, 0.008, 0]);
-  const sn = node('strainer', e); sn.position.set(0.09, 0.262, 0.10); sn.rotation.x = Math.PI / 2; { const p = adder(sn); p(cyl(0.011, 0.034, 20), m.gold, [0, -0.02, 0]); p(new THREE.TorusGeometry(0.0115, 0.0014, 8, 24).rotateX(Math.PI / 2), m.steel, [0, -0.002, 0]); }
+  const sc = node('strainerCap', e); sc.position.set(0.055, 0.268, -0.112); sc.rotation.x = -Math.PI / 2; sc.userData.bolt = 'hex'; adder(sc)(cyl(0.016, 0.012, 6), m.bolt, [0, 0.008, 0]);
+  const sn = node('strainer', e); sn.position.set(0.055, 0.268, -0.10); sn.rotation.x = -Math.PI / 2; { const p = adder(sn); p(cyl(0.011, 0.034, 20), m.gold, [0, -0.02, 0]); p(new THREE.TorusGeometry(0.0115, 0.0014, 8, 24).rotateX(Math.PI / 2), m.steel, [0, -0.002, 0]); }
   // osłona przed kołem, klakson
   a(loft([[0.225, 0.30, 0.055, 0.075, 0.05, 3, 3], [0.262, 0.30, 0.075, 0.085, 0.075, 3, 3], [0.30, 0.31, 0.055, 0.06, 0.055, 3, 3]], 20, 28), m.plastic);
   a(latheZ([[0.0001, 0.012], [0.02, 0.012], [0.036, 0.008], [0.038, -0.004], [0.012, -0.018], [0.0001, -0.018]], 40).rotateY(Math.PI / 2), m.plastic, [0.372, 0.545, -0.045]);
