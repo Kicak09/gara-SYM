@@ -23,6 +23,15 @@ To tropy, nie dowody. Motocykl był przerabiany, więc każdą część porówna
 
 Strzałka oznacza nowszy numer, który zastąpił poprzedni.
 
+## Dane z rejestracji
+
+Podane przez właściciela: typ **PD**, homologacja `e4*2002/24*2482*04`, 124,5 cm³, 7,95 kW.
+
+- Typ PD zgadza się z początkiem kodu `PD12A1-6`, który `bike-parts-sym.com` przypisuje do **Wolf 125 EFI**. Obie wersje `PU` odpadają.
+- Powiązanie kodu z EFI pochodzi z adresu strony tego sklepu. Samej strony nie udało się pobrać.
+- Numeru homologacji nie znalazłem w publicznych wynikach.
+- Rejestracja mówi, co wyjechało z fabryki. O późniejszych przeróbkach nie mówi nic.
+
 ## Co widać na Twoich zdjęciach
 
 - Okrągła, nawiercana tarcza z tyłu: tak jak EFI.

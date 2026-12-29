@@ -51,7 +51,7 @@ W `sources/` nie ma jeszcze serwisówki ani schematów, więc żadna liczba nie 
 
 ## Rozbieżności
 
-1. **Wersja.** Rocznik 2012 pasuje do EFI (2011–2014) i do gaźnikowej (2011–2013). Okrągła tylna tarcza i rura załamana w „V” wskazują na EFI, ale motocykl był przerabiany. Rozstrzyga kod typu (D.2 lub tabliczka) i zasilanie.
+1. **Wersja.** Rocznik 2012 pasuje do EFI (2011–2014) i do gaźnikowej (2011–2013). Okrągła tylna tarcza i rura załamana w „V” wskazują na EFI, ale motocykl był przerabiany. Typ **PD** z rejestracji też wskazuje na EFI (`PD12A1-6`). To najmocniejszy ślad. Ostatecznie potwierdzi go wtrysk pod bakiem i pełny kod z tabliczki.
 2. **Tylny hamulec.** Katalog OEM daje tarczę wersji EFI, a [1000PS](https://www.1000ps.com/en-us/comparison/258387/sym-wolf-sb125ni-2016-vs-sym-wolf-sb125ni-2011) podaje bęben dla SB125Ni 2011. Na zdjęciu widać tarczę. Status: do potwierdzenia w dzień.
 3. **Uszczelniacz lagi.** 35 mm (Ariete ARI049) albo 36 mm (OEM 51403-BBA-000). Rozstrzyga suwmiarka i nadruk na starym uszczelniaczu.
 4. **Felgi.** Zakrzywionych ramion ze zdjęć nie ma na rysunkach żadnej wersji z 2012 roku. Felgi mogły zostać zmienione albo rysunek katalogowy jest inny niż wyrób.

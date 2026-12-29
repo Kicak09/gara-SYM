@@ -11,7 +11,7 @@ describe('rozpoznanie wersji', () => {
     const r = rankVariants({ ...PHOTO_ANSWERS, fuel: 'carb' });
     expect(r.filter((x) => !x.excluded).map((x) => x.variant.id)).toEqual(['carb']);
   });
-  it.each([['PD12A1-6', 'efi'], ['pd12 / a1 / 6', 'efi'], ['PU12E1-6', 'carb'], ['PU12EA-EU', 'l8'], ['SBN L4', 'sbn'], ['SB125Ni', null], ['', null]])('kod %s → %s', (code, id) => {
+  it.each([['PD12A1-6', 'efi'], ['pd12 / a1 / 6', 'efi'], ['PU12E1-6', 'carb'], ['PU12EA-EU', 'l8'], ['SBN L4', 'sbn'], ['SB125Ni', null], ['PD, homologacja e4*2002/24*2482*04', 'efi'], ['PU', null], ['', null]])('kod %s → %s', (code, id) => {
     expect(variantFromCode(code)).toBe(id);
   });
   it('tropy wskazują istniejące parametry', () => {

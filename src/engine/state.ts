@@ -1,6 +1,6 @@
 import template from '../../starter-data/my-bike.template.json';
 import type { AppState, Component, ForkLeak, Measurement, ModuleId, ModuleProgress, Origin, RearBrake, ToolSizeKey } from '../types';
-import { cleanAnswers, PHOTO_ANSWERS, VARIANTS } from '../data/variants';
+import { cleanAnswers, PHOTO_ANSWERS, variantFromCode, VARIANTS } from '../data/variants';
 import { MEASUREMENTS } from '../data/measurements';
 import { MODULE_BY_ID, MODULES } from '../data/procedures';
 import { COMPONENT_LABELS, SPEC_BY_ID } from '../data/specs';
@@ -27,7 +27,7 @@ export function initialState(): AppState {
       frontLiftingMethod: '',
       origin: Object.fromEntries(COMPONENTS.map((c) => [c, 'unknown'])) as Record<Component, Origin>,
       changesNote: '',
-      variant: null,
+      variant: variantFromCode(template.bike.oemModelCode ?? ''),
       traits: cleanAnswers(PHOTO_ANSWERS),
       parts: {
         forkOilSealBrandAndCode: parts.forkOilSealBrandAndCode ?? '',

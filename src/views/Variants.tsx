@@ -33,12 +33,13 @@ export function Variants() {
     <div className="space-y-8">
       <div>
         <button type="button" onClick={() => go('motocykl')} className="-ml-2 flex min-h-12 items-center gap-1 px-2 font-semibold text-mute"><Icon name="back" /> Motocykl</button>
-        <PageTitle sub="Rocznik 2012 zostawia dwie wersje. Porównaj rysunki i wskaż swoją.">Który to Wolf?</PageTitle>
+        <PageTitle sub="Rocznik 2012 zostawia dwie wersje. Porównaj rysunki i zmień wybór, jeśli trzeba.">Który to Wolf?</PageTitle>
       </div>
 
       {byCode && (
-        <Note tone={byCode === variant ? 'ok' : 'warn'} title={`Kod ${oemModelCode}: ${VARIANT_BY_ID[byCode].name}`}>
-          <p>Kod z tabliczki albo dowodu jest pewniejszy niż wygląd.</p>
+        <Note tone={byCode === variant ? 'ok' : 'warn'} title={`Kod typu wskazuje: ${VARIANT_BY_ID[byCode].name}`}>
+          <p className="num text-base">{oemModelCode}</p>
+          <p>Kod z dowodu jest pewniejszy niż wygląd. Dla spokoju sprawdź jeszcze zasilanie: wtrysk nie ma ssania.</p>
           {byCode !== variant && <button type="button" className="btn btn-main mt-3" onClick={() => pick(byCode)}>Wybierz tę wersję</button>}
         </Note>
       )}

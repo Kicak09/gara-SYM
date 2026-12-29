@@ -88,7 +88,8 @@ export const PHOTO_ANSWERS: Answers = { year: String(MY_YEAR), rear: 'disc', dis
 const TYPE_CODES: [string, VariantId][] = [['PU12EA', 'l8'], ['PU12E', 'carb'], ['PD12A', 'efi'], ['SBNL4', 'sbn'], ['PA12B', 'classic']];
 export function variantFromCode(code: string): VariantId | null {
   const c = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return TYPE_CODES.find(([k]) => c.includes(k))?.[1] ?? null;
+  // Dowód podaje czasem sam początek kodu. PD ma tylko EFI, a PU dwie wersje, więc samo PU nie rozstrzyga.
+  return TYPE_CODES.find(([k]) => c.includes(k))?.[1] ?? (c.startsWith('PD') ? 'efi' : null);
 }
 
 export function cleanAnswers(raw: Record<string, unknown>): Answers {
