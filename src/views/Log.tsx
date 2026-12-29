@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import { mechanicBrief } from '../engine/brief';
 import { dateText, go, now, useApp } from '../hooks/app';
-import { hosted } from '../hooks/host';
 import { ConfirmButton, Icon, Note, PageTitle } from '../components/ui';
 
 export function Log() {
@@ -58,7 +57,7 @@ export function Brief({ flagId }: { flagId: string }) {
       {flag && <Note tone="stop" title={flag.label}><p>{flag.action}</p></Note>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-main" onClick={async () => { try { await navigator.clipboard.writeText(text); setCopied('yes'); } catch { setCopied('failed'); } }}>{copied === 'yes' ? 'Skopiowane' : 'Kopiuj notatkę'}</button>
-        {!hosted() && typeof navigator.share === 'function' && <button type="button" className="btn btn-quiet" onClick={() => void navigator.share({ text }).catch(() => undefined)}>Wyślij</button>}
+        {typeof navigator.share === 'function' && <button type="button" className="btn btn-quiet" onClick={() => void navigator.share({ text }).catch(() => undefined)}>Wyślij</button>}
       </div>
       {copied === 'failed' && <Note tone="warn"><p>Przeglądarka nie pozwala kopiować. Przytrzymaj tekst i zaznacz go ręcznie.</p></Note>}
       <pre className="panel whitespace-pre-wrap font-sans text-base leading-relaxed select-all">{text}</pre>

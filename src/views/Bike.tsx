@@ -3,7 +3,6 @@ import type { AppState, BikeProfile } from '../types';
 import { VARIANT_BY_ID } from '../data/variants';
 import { exportJson, parseImport, putPhoto, type StoredPhoto } from '../engine/storage';
 import { go, now, useApp } from '../hooks/app';
-import { saveFile } from '../hooks/host';
 import { notifyPhotos, usePhotos } from '../hooks/usePhotos';
 import { BikeView } from '../components/BikeView';
 import { OriginPicker, RearBrakePicker } from '../components/fields';
@@ -93,9 +92,12 @@ function Backup() {
 
   const save = async () => {
     try {
-      await saveFile(`wolf-garaz-${now().slice(0, 10)}.json`, new Blob([await exportJson(state, withPhotos)], { type: 'application/json' }));
-      setMsg({ tone: 'ok', text: 'Kopia zapisana.' });
-    } catch { setMsg({ tone: 'stop', text: 'Plik nie został zapisany. Spróbuj jeszcze raz, najlepiej bez zdjęć.' }); }
+      const url = URL.createObjectURL(new Blob([await exportJson(state, withPhotos)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `wolf-garaz-${now().slice(0, 10)}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setMsg({ tone: 'ok', text: 'Plik kopii jest w pobranych.' });
+    } catch { setMsg({ tone: 'stop', text: 'Nie udało się zapisać pliku. Spróbuj bez zdjęć.' }); }
   };
   const read = async (file: File) => {
     setMsg(null);
