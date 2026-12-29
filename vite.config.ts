@@ -14,7 +14,7 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icons/*.png', 'icons/icon.svg'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,ttf}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

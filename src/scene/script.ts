@@ -5,13 +5,13 @@ import type { V3 } from './kit';
 export interface PartState { p: V3; r: V3; out: number; turn: number; vis: number; ghost: number; lvl: number }
 export type Patch = Partial<PartState>;
 export interface Act { id: string; a: number; b: number; to?: Patch; osc?: { p?: V3; r?: V3; lvl?: number; n: number } }
-export interface ToolAct { tool: ToolKind; on: string; a: number; b: number; mode: 'swing' | 'spin' | 'push' | 'still'; dir: 1 | -1; ang: number; off: V3; axis?: V3; rub?: { p: V3; n: number } }
+export interface ToolAct { tool: ToolKind; on: string; a: number; b: number; mode: 'swing' | 'spin' | 'push' | 'still'; dir: 1 | -1; ang: number; off: V3; axis?: V3; rub?: { p: V3; n: number }; face?: V3 }
 export type Tone = 'info' | 'stop' | 'ok';
 export interface Tag { on: string; text: string; tone: Tone; off: V3; a: number; b: number }
 export interface Glow { id: string; tone: Tone; a: number; b: number }
 export interface Flow { hose: string; a: number; b: number; dir: 1 | -1; old: boolean }
 /** az: 0 = z prawej strony motocykla, 90 = od przodu, 180 = z lewej, -90 = od tyłu. */
-export interface View { t: string | V3; az: number; el: number; d: number }
+export interface View { t: string | V3; az: number; el: number; d: number; off?: V3 }
 export interface Scene { base: Record<string, Patch>; acts: Act[]; tools: ToolAct[]; tags: Tag[]; glows: Glow[]; flows: Flow[]; views: [number, View][]; dur: number }
 
 export interface Part { end: number; acts?: Act[]; tools?: ToolAct[]; tags?: Tag[]; glows?: Glow[]; flows?: Flow[]; views?: [number, View][] }
@@ -61,10 +61,10 @@ export const torque = (id: string | string[], o: BoltOpt = {}): Clip => seq(...l
   const d = o.d ?? 1.5;
   return { end: t + d + 0.2, acts: [{ id: x, a: t + 0.4, b: t + d, to: { turn: 0, out: 0, vis: 1 } }], tools: [tool('torque', x, t, t + d + 0.2, { mode: 'push', dir: 1, ang: o.ang ?? 0 })], glows: [{ id: x, tone: 'ok', a: t + d, b: t + d + 0.8 }] };
 }));
-/** Dowolne narzędzie przy części: szmatka, spray, strzykawka, suwmiarka. */
-export const use = (k: ToolKind, on: string, o: { off?: V3; axis?: V3; ang?: number; rub?: V3; n?: number; d?: number } = {}): Clip => (t) => {
+/** Dowolne narzędzie przy części: szmatka, spray, strzykawka, suwmiarka. Klucz z `dir` kręci: -1 odkręca, 1 dokręca. */
+export const use = (k: ToolKind, on: string, o: { dir?: 1 | -1; off?: V3; axis?: V3; ang?: number; rub?: V3; n?: number; d?: number; face?: V3 } = {}): Clip => (t) => {
   const d = o.d ?? 1.8;
-  return { end: t + d, tools: [tool(k, on, t, t + d, { off: o.off ?? [0, 0, 0], ang: o.ang ?? 0, ...(o.axis ? { axis: o.axis } : {}), ...(o.rub ? { rub: { p: o.rub, n: o.n ?? 3 } } : {}) })] };
+  return { end: t + d, tools: [tool(k, on, t, t + d, { ...(o.dir ? { mode: modeOf(k), dir: o.dir } : {}), off: o.off ?? [0, 0, 0], ang: o.ang ?? 0, ...(o.axis ? { axis: o.axis } : {}), ...(o.face ? { face: o.face } : {}), ...(o.rub ? { rub: { p: o.rub, n: o.n ?? 3 } } : {}) })] };
 };
 
 export function scene(v: View, clip: Clip, base: Record<string, Patch> = {}): Scene {

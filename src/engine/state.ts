@@ -1,7 +1,8 @@
 import template from '../../starter-data/my-bike.template.json';
 import type { AppState, Component, ForkLeak, Measurement, ModuleId, ModuleProgress, Origin, RearBrake, ToolSizeKey } from '../types';
 import { cleanAnswers, PHOTO_ANSWERS, variantFromCode, VARIANTS } from '../data/variants';
-import { MEASUREMENTS, TOOL_SIZE_LABELS } from '../data/measurements';
+import { MEASUREMENTS } from '../data/measurements';
+import { SIZE_KEYS } from '../data/fasteners';
 import { MODULE_BY_ID, MODULES } from '../data/procedures';
 import { COMPONENT_LABELS, SPEC_BY_ID } from '../data/specs';
 import { cleanAddons, toggleAddon } from './addons';
@@ -47,7 +48,7 @@ export function initialState(): AppState {
       const v = tm[m.id]?.value;
       return [m.id, { value: v == null ? null : String(v), status: v == null ? 'UNVERIFIED' : 'USER_MEASURED', note: null }];
     })),
-    toolSizes: { ...Object.fromEntries(Object.keys(TOOL_SIZE_LABELS).map((k) => [k, null])), ...template.confirmedToolSizes } as Record<ToolSizeKey, string | null>,
+    toolSizes: { ...Object.fromEntries(SIZE_KEYS.map((k) => [k, null])), ...template.confirmedToolSizes } as Record<ToolSizeKey, string | null>,
     progress: Object.fromEntries(MODULE_IDS.map((id) => [id, emptyProgress()])) as Record<ModuleId, ModuleProgress>,
     selectedModules: ['forks', 'pads_front', 'fluid_front'],
     packed: [],

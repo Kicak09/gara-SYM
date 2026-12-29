@@ -1,20 +1,19 @@
 import type { ModuleDef } from '../types';
-import { BASIC_JOBS } from '../data/procedures';
+import { BASIC_JOBS, MODULE_BY_ID } from '../data/procedures';
 import { GROUPS, MANUAL_JOBS } from '../data/procedures/manual';
-import { resolveSpec } from '../data/specs';
-import { TOOL_CATEGORIES, type ToolItem } from '../data/tools';
-import { TOOL_SIZE_LABELS } from '../data/measurements';
+import { TOOL_CATEGORIES } from '../data/tools';
 import { bagFor, workableModules } from '../engine/rules';
 import { go, useApp } from '../hooks/app';
 import { CheckRow, ConfirmButton, Note, PageTitle } from '../components/ui';
 import { RearBrakePicker } from '../components/fields';
+import { ToolNote } from './Prepare';
 
 export function Bag() {
   const { state, dispatch } = useApp();
   const rear = state.profile.rear;
   const items = bagFor(state.selectedModules, rear);
   const packed = items.filter((t) => state.packed.includes(t.id)).length;
-  const allowed = workableModules(rear);
+  const allowed = workableModules(rear), mods = state.selectedModules.filter((m) => allowed.includes(m)).map((m) => MODULE_BY_ID[m]);
   const toggle = <T extends string>(list: T[], id: T) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   const pick = (jobs: ModuleDef[]) => (
     <div className="grid gap-2 sm:grid-cols-2">
@@ -60,32 +59,16 @@ export function Bag() {
               <section key={c.id}>
                 <h2 className="mb-2 text-2xl">{c.label}</h2>
                 {c.id === 'parts' && <p className="mb-2 text-mute">Motocykl był przerabiany. Kupuj po zdjętej części i wymiarze, nie po samym numerze.</p>}
-                <div className="space-y-2">{list.map((t) => <CheckRow key={t.id} checked={state.packed.includes(t.id)} onChange={() => dispatch({ type: 'PATCH', patch: { packed: toggle(state.packed, t.id) } })} sub={<Details t={t} />}>{t.label}</CheckRow>)}</div>
+                <div className="space-y-2">{list.map((t) => <CheckRow key={t.id} checked={state.packed.includes(t.id)} onChange={() => dispatch({ type: 'PATCH', patch: { packed: toggle(state.packed, t.id) } })} sub={<><ToolNote t={t} mods={mods} />{mods.every((m) => !t.modules.includes(m.id) || t.optional.includes(m.id)) && <span className="block">Ułatwia pracę, da się bez tego.</span>}</>}>{t.label}</CheckRow>)}</div>
               </section>
             );
           })}
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-quiet" onClick={() => go('pomiary/klucze')}>Uzupełnij rozmiary kluczy</button>
+            <button type="button" className="btn btn-quiet" onClick={() => go('ustawienia/klucze')}>Uzupełnij rozmiary kluczy</button>
             {packed > 0 && <ConfirmButton label="Rozpakuj wszystko" confirmLabel="Tak, odznacz całą listę" onConfirm={() => dispatch({ type: 'PATCH', patch: { packed: [] } })} />}
           </div>
         </>
       )}
     </div>
-  );
-}
-
-function Details({ t }: { t: ToolItem }) {
-  const { state } = useApp();
-  const unknown = t.sizes?.filter((k) => !state.toolSizes[k]) ?? [];
-  return (
-    <>
-      {t.note && <span className="block">{t.note}</span>}
-      {t.sizes?.filter((k) => state.toolSizes[k]).map((k) => <span key={k} className="block">{TOOL_SIZE_LABELS[k]}: <span className="num text-ok">{state.toolSizes[k]}</span></span>)}
-      {unknown.length > 0 && <span className="block text-warn">Rozmiar do sprawdzenia: {unknown.map((k) => TOOL_SIZE_LABELS[k].toLowerCase()).join(', ')}</span>}
-      {t.specs?.map((id) => {
-        const r = resolveSpec(id, state.specOverrides, state.profile.origin);
-        return <span key={id} className="block">{r.spec.label.replace(/ \([^()]*\)$/, '')}: <span className={`num ${r.warning ? 'text-warn' : 'text-ok'}`}>{r.warning ?? r.text}</span></span>;
-      })}
-    </>
   );
 }

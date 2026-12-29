@@ -126,7 +126,8 @@ export const oil: ModuleDef = {
       visual: { kind: 'bike', focus: ['sideStand'] },
     },
     {
-      id: 'oi-plug', title: 'Zakręć śrubę spustową', critical: true, requires: ['oi-look', 'oi-strainer'],
+      id: 'oi-plug',
+      measure: ['drainWasherMm'], title: 'Zakręć śrubę spustową', critical: true, requires: ['oi-look', 'oi-strainer'],
       body: ['Wytrzyj gniazdo i śrubę. Załóż nową podkładkę.', 'Wkręć śrubę palcami przez kilka obrotów. Ma iść lekko.', 'Dociągnij kluczem z wyczuciem.'],
       specs: ['torque_oil_drain'],
       confirm: ['Śruba weszła palcami, bez oporu', 'Podkładka jest nowa', 'Śruba i korek sitka są dokręcone'],

@@ -5,7 +5,7 @@ import { box, cyl, cylZ, extrude, lathe, loft, rounded, sweep, texture, tube, ty
 import { BENCH } from './garage';
 
 /** Narzędzia: koniec roboczy w (0,0,0), oś +Y od śruby na zewnątrz, rękojeść w stronę +X. */
-export type ToolKind = 'ratchet' | 'hexkey' | 'ring' | 'torque' | 'driver' | 'syringe' | 'brush' | 'spray' | 'cloth' | 'gauge' | 'pick' | 'hammer' | 'grease' | 'bottle' | 'tyreGauge' | 'hand' | 'sponge' | 'marker' | 'tester' | 'meter' | 'feeler' | 'puller' | 'drift' | 'clamp' | 'drill';
+export type ToolKind = 'ratchet' | 'hexkey' | 'ring' | 'torque' | 'driver' | 'syringe' | 'brush' | 'spray' | 'cloth' | 'gauge' | 'pick' | 'hammer' | 'grease' | 'bottle' | 'tyreGauge' | 'hand' | 'sponge' | 'marker' | 'tester' | 'meter' | 'feeler' | 'puller' | 'drift' | 'clamp' | 'drill' | 'vernier';
 
 export function buildTools(root: THREE.Object3D, node: NodeFn, m: Mats) {
   const T = (k: ToolKind) => { const n = node(`t:${k}`, root); n.visible = false; return adder(n); };
@@ -20,6 +20,11 @@ export function buildTools(root: THREE.Object3D, node: NodeFn, m: Mats) {
   { const a = T('spray'); a(cyl(0.0012, 0.055, 8), m.toolRed, [0, 0.05, 0]); a(box(0.02, 0.018, 0.016, 0.005), m.toolRed, [0.0, 0.085, 0]); const c = a(lathe([[0.0001, 0.0], [0.028, 0.002], [0.029, 0.15], [0.02, 0.168], [0.012, 0.176], [0.0001, 0.177]], 28), m.yellow, [0.012, 0.085, 0]); c.position.set(0.15, 0.03, 0); c.rotation.z = 0.75; a(cyl(0.0295, 0.05, 28), m.plate, [0.085, 0.09, 0], [0, 0, 0.75]); const cone = a(new THREE.ConeGeometry(0.02, 0.05, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#dff1ff', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }), [0, 0.0, 0]); cone.userData.keep = true; }
   { const a = T('cloth'); a(loft([[-0.045, 0, 0.004, 0.003, 0.02], [-0.025, 0.004, 0.012, 0.006, 0.036, 2.4], [0.0, 0.006, 0.018, 0.007, 0.04, 2], [0.03, 0.003, 0.011, 0.006, 0.034, 2.4], [0.05, 0, 0.003, 0.003, 0.018]], 26, 24), m.cloth); a(sweep([[0.02, 0.012, 0.01], [0.045, 0.02, 0.02], [0.065, 0.012, 0.03]], [0.014, 0.012, 0.004], [0.005, 0.005, 0.002], 12, 10), m.cloth); }
   { const a = T('gauge'); a(box(0.21, 0.014, 0.003, 0.0008), m.toolSteel, [0.08, 0.05, 0]); for (const x of [-0.022, 0.0]) a(extrude(rounded([[x - 0.005, 0.045], [x + 0.005, 0.045], [x + (x < 0 ? 0.005 : -0.004), 0.0], [x + (x < 0 ? 0.003 : -0.004), 0.0]], 0.1), 0.0034, 0.0006), m.toolSteel); a(box(0.055, 0.028, 0.008, 0.003), m.panel, [0.022, 0.052, 0.003]); a(box(0.034, 0.012, 0.001, 0.0004), m.fluidNew, [0.022, 0.055, 0.0075]); }
+  // Suwmiarka do łbów: stała szczęka i osobny suwak, który Rig dosuwa do ścianek śruby.
+  { const a = T('vernier'); const jaw = (s: 1 | -1) => extrude(rounded([[0, 0], [s * 0.004, 0], [s * 0.016, 0.026], [s * 0.016, 0.056], [0, 0.056]], 0.05), 0.0042, 0.0006);
+    a(box(0.19, 0.013, 0.0034, 0.0006), m.alu, [0.079, 0.05, 0]); a(jaw(-1), m.alu);
+    const sl = node('vernierSlide', root); root.getObjectByName('t:vernier')!.add(sl); const b = adder(sl);
+    b(jaw(1), m.alu); b(box(0.056, 0.03, 0.009, 0.003), m.toolRed, [0.034, 0.051, 0.002]); b(box(0.034, 0.013, 0.001, 0.0004), m.plate, [0.036, 0.054, 0.0068]); b(cyl(0.005, 0.006, 18), m.alu, [0.052, 0.034, 0.003], [Math.PI / 2, 0, 0]); }
   { const a = T('pick'); a(cyl(0.0018, 0.09, 10), m.toolSteel, [0, 0.045, 0]); a(box(0.007, 0.012, 0.0012, 0.0005), m.toolSteel, [0, 0.004, 0]); a(lathe([[0.004, 0.088], [0.010, 0.095], [0.0095, 0.17], [0.0001, 0.175]], 18), m.yellow); }
   { const a = T('hammer'); a(cyl(0.017, 0.03, 24), m.rubber, [0, 0.015, 0]); a(cyl(0.014, 0.05, 20), m.toolSteel, [0, 0.055, 0]); a(cyl(0.017, 0.018, 24), m.rubber, [0, 0.088, 0]); a(cyl(0.009, 0.24, 14), m.wood, [0.13, 0.055, 0], [0, 0, Math.PI / 2]); }
   { const a = T('grease'); a(cyl(0.003, 0.012, 12, 0.005), m.rubber, [0, 0.006, 0]); a(loft([[0.012, 0, 0.008, 0.008, 0.008], [0.03, 0, 0.014, 0.014, 0.016], [0.08, 0, 0.009, 0.009, 0.02], [0.115, 0, 0.002, 0.002, 0.022]], 16, 20).rotateZ(Math.PI / 2), m.plate); a(new THREE.SphereGeometry(0.0035, 12, 8), m.clear, [0, 0.0, 0]); }

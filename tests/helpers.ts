@@ -1,4 +1,5 @@
 import type { AppState, ModuleId } from '../src/types';
+import type { Rig } from '../src/scene/rig';
 import { appReducer } from '../src/engine/state';
 import { MODULE_BY_ID } from '../src/data/procedures';
 import { SPEC_BY_ID } from '../src/data/specs';
@@ -21,3 +22,11 @@ export const doAll = (state: AppState, module: ModuleId, until?: string): AppSta
   }
   return s;
 };
+
+/** Cały model 3D bez karty graficznej. */
+export async function buildRig(): Promise<Rig> {
+  // Node nie ma płótna. Rysowanie tekstur zastępuje atrapa, bryły i pozycje liczą się naprawdę.
+  const ctx: unknown = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 10 }) : k === 'getImageData' || k === 'createImageData' ? (...a: number[]) => ({ data: new Uint8ClampedArray((a.length > 2 ? a[2]! * a[3]! : a[0]! * a[1]!) * 4) }) : String(k).startsWith('create') ? () => ({ addColorStop() { /* atrapa */ } }) : () => undefined), set: () => true });
+  (globalThis as { document?: unknown }).document = { createElement: () => ({ width: 1, height: 1, getContext: () => ctx }) };
+  return new (await import('../src/scene/rig')).Rig();
+}

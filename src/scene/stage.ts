@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { buildGarage, contactShadow, makeEnvironment } from './garage';
 import { Rig } from './rig';
+import { ring, sideOf, TURNING, viewAt, wayOf, type Frame, type P2, type Shot } from './photo';
 import { after, evaluate, isActive, type Glow, type Scene, type States, type Tag, type Tone, type View } from './script';
 
 const D = Math.PI / 180, SVG = 'http://www.w3.org/2000/svg';
@@ -17,7 +18,7 @@ export class Stage {
   onMoved: ((moved: boolean) => void) | null = null;
 
   private r: THREE.WebGLRenderer;
-  private world = new THREE.Scene();
+  private world = new THREE.Scene(); private garage: THREE.Group; private sky = new THREE.HemisphereLight('#dfe8f2', '#3b3733', 0.5); private shooting = false;
   private cam = new THREE.PerspectiveCamera(32, 1, 0.03, 30);
   private cur: Cam = { t: new THREE.Vector3(0, 0.55, 0), az: 35, el: 12, d: 4 };
   private from: Cam | null = null; private goal: Cam = this.cur; private k = 1; private kDur = 1;
@@ -39,13 +40,13 @@ export class Stage {
     r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false;
     const dpr = Math.min(window.devicePixelRatio || 1, 2); this.ratios = [dpr, Math.min(dpr, 1.4), 1, 0.7];
     const w = this.world; w.background = new THREE.Color('#23272b'); w.environment = makeEnvironment(r); w.environmentIntensity = 0.62;
-    w.add(buildGarage(this.rig.mats), contactShadow(), this.rig.root);
+    this.garage = buildGarage(this.rig.mats); w.add(this.garage, contactShadow(), this.rig.root);
     this.rig.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = !(o.material as THREE.Material).transparent; o.receiveShadow = true; } });
     const key = new THREE.SpotLight('#fffaf2', 36, 9, 0.62, 0.7, 1.7); key.position.set(0.9, 2.75, 1.7); key.target.position.set(0, 0.3, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.035; key.shadow.radius = 4; w.add(key, key.target);
     const back = new THREE.SpotLight('#dfeaff', 17, 9, 0.8, 0.9, 1.7); back.position.set(-1.2, 2.75, -1.4); back.target.position.set(0, 0.4, 0); w.add(back, back.target);
     // Latarka przy kamerze: rozjaśnia lewą stronę, spód silnika i wnętrze kół, gdy patrzysz z bliska.
     this.torch.intensity = 0.55; w.add(this.torch, this.torch.target);
-    const bench = new THREE.PointLight('#ffd9a0', 5, 4, 1.6); bench.position.set(0.86, 1.6, -2.4); w.add(bench); w.add(new THREE.HemisphereLight('#dfe8f2', '#3b3733', 0.5));
+    const bench = new THREE.PointLight('#ffd9a0', 5, 4, 1.6); bench.position.set(0.86, 1.6, -2.4); w.add(bench); w.add(this.sky);
     this.svg = document.createElementNS(SVG, 'svg'); this.svg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'); overlay.append(this.svg);
     this.listen(); this.resize(); this.invalidate();
   }
@@ -71,7 +72,7 @@ export class Stage {
   wear(on: string[], off: string[]): void { this.rig.wear(on, off); this.invalidate(); }
   highlight(ids: string[]): void { this.picked = ids.map((id) => ({ id, tone: 'info', a: 0, b: 1e9 })); this.invalidate(); }
 
-  private toCam(v: View): Cam { return { t: this.rig.point(v.t), az: v.az, el: v.el, d: v.d }; }
+  private toCam(v: View): Cam { return { t: this.rig.point(v.t, v.off), az: v.az, el: v.el, d: v.d }; }
   private go(c: Cam, dur: number) {
     const a = this.cur; let daz = (c.az - a.az) % 360; if (daz > 180) daz -= 360; if (daz < -180) daz += 360;
     this.goal = { ...c, az: a.az + daz }; this.from = { ...a, t: a.t.clone() }; this.k = dur ? 0 : 1; this.kDur = dur || 1; if (!dur) { this.cur = { ...this.goal, t: this.goal.t.clone() }; this.from = null; } this.invalidate();
@@ -83,9 +84,9 @@ export class Stage {
   private setMoved(m: boolean) { if (this.moved !== m) { this.moved = m; this.onMoved?.(m); } }
 
   /* ---------- rysowanie ---------- */
-  invalidate(): void { this.dirty = true; if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
+  invalidate(): void { this.dirty = true; if (!this.raf && !this.shooting) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
   private loop(now: number) {
-    this.raf = 0; const raw = (now - this.last) / 1000, dt = Math.min(Math.max(raw, 0), 0.12); this.last = now;
+    this.raf = 0; if (this.shooting) return; const raw = (now - this.last) / 1000, dt = Math.min(Math.max(raw, 0), 0.12); this.last = now;
     if (this.w < 2 || this.h < 2) return;
     let busy = false;
     if (this.playing && this.sc) { this.t += dt; if (this.t >= this.sc.dur) { this.t = this.sc.dur; this.playing = false; this.dirty = true; } busy = this.playing; }
@@ -129,7 +130,7 @@ export class Stage {
   private setTags(tags: Tag[]) {
     for (const p of this.pills) { p.el.remove(); p.line.remove(); p.dot.remove(); }
     this.pills = tags.map((tag) => {
-      const el = document.createElement('div'); el.className = `pin pin-${tag.tone}`; el.textContent = tag.text; this.overlay.append(el);
+      const el = document.createElement('div'); el.className = `pin pin-${tag.tone}`; el.textContent = tag.text; el.style.opacity = '0'; this.overlay.append(el);
       const line = document.createElementNS(SVG, 'line'), dot = document.createElementNS(SVG, 'circle'); line.setAttribute('stroke', LINE[tag.tone]); line.setAttribute('stroke-width', '2'); dot.setAttribute('r', '5'); dot.setAttribute('fill', LINE[tag.tone]); dot.setAttribute('stroke', '#111'); dot.setAttribute('stroke-width', '1.5'); this.svg.append(line, dot);
       return { el, line, dot, tag };
     });
@@ -145,6 +146,43 @@ export class Stage {
       boxes.push({ x: bx, y: by, w, h }); p.el.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;
       const ex = Math.max(bx, Math.min(bx + w, x)), ey = Math.max(by, Math.min(by + h, y)); for (const [k, n] of [['x1', x], ['y1', y], ['x2', ex], ['y2', ey]] as const) p.line.setAttribute(k, n.toFixed(1)); p.dot.setAttribute('cx', x.toFixed(1)); p.dot.setAttribute('cy', y.toFixed(1));
     }
+  }
+
+  /* ---------- zdjęcia do instrukcji PDF ---------- */
+  /** Jasne tło bez garażu, stały rozmiar kadru, zatrzymana animacja. Zwraca funkcję, która robi zdjęcia, i sprzątanie. */
+  studio(w: number, h: number): { shoot: (sc: Scene, before: States, f: Frame, glow?: string[]) => Promise<Shot>; close: () => void } {
+    this.shooting = true; cancelAnimationFrame(this.raf); this.raf = 0; this.playing = false; this.setTags([]); this.rig.wear([], []);
+    const wd = this.world, was = { bg: wd.background, env: wd.environmentIntensity, light: this.r.toneMappingExposure, sky: this.sky.intensity, ground: this.sky.groundColor.clone(), inset: this.inset, sc: this.sc, before: this.before, t: this.t, picked: this.picked, cur: this.cur };
+    this.garage.visible = false; wd.background = new THREE.Color('#e0e4e8'); wd.environmentIntensity = 1.5; this.sky.intensity = 3; this.sky.groundColor.set('#a9aeb4'); this.r.toneMappingExposure = 1.15;
+    this.inset = { bottom: 0, right: 0, top: 0 }; this.w = w; this.h = h; this.r.setPixelRatio(1); this.r.setSize(w, h, false);
+    let open = true; const flat = document.createElement('canvas'); flat.width = w; flat.height = h; const ink = flat.getContext('2d')!;
+    const apply = (sc: Scene, before: States, t: number, glows: Glow[]) => { const st = evaluate(before, sc, t); this.rig.apply(st); this.rig.decorate(st, [...sc.glows, ...glows], Math.PI / 10); this.rig.tools(sc.tools, t); this.rig.flow(sc.flows, t); };
+    const flatten = (v: THREE.Vector3): P2 => { const p = v.clone().project(this.cam); return [(p.x + 1) / 2, (1 - p.y) / 2]; };
+    return {
+      shoot: async (sc, before, f, ids = []) => {
+        const glows = ids.map((id): Glow => ({ id, tone: 'info', a: 0, b: 1e9 })), [from, v] = viewAt(sc, f.t);
+        // Kamera celuje tam, gdzie część była na początku ujęcia, tak samo jak w animacji.
+        apply(sc, before, from, glows); this.cur = this.toCam(v); this.k = 1; this.from = null;
+        const ends = f.moves.map((a) => { const at = (t: number) => { apply(sc, before, t, glows); return this.rig.point(a.id); }; return a.osc?.p ? { a, from: at(a.a), to: at(a.a).add(new THREE.Vector3(...a.osc.p)) } : { a, from: at(a.a), to: at(a.b - 0.001) }; });
+        apply(sc, before, f.t, glows); this.place(); this.r.shadowMap.needsUpdate = true; this.r.render(wd, this.cam);
+        ink.drawImage(this.r.domElement, 0, 0, w, h);
+        const blob = await new Promise<Blob | null>((ok) => flat.toBlob(ok, 'image/jpeg', 0.84)); if (!blob) throw new Error('Brak obrazu');
+        const eye = this.cam.position, size = Math.tan((this.cam.fov * D) / 2) * this.cur.d;
+        const turns = f.tools.filter((a) => TURNING.has(a.tool)).map((a) => {
+          const n = this.rig.nodes[`t:${a.tool}`]!, c = n.position.clone(), y = new THREE.Vector3(0, 1, 0).applyQuaternion(n.quaternion);
+          const look = eye.clone().sub(c).normalize(); const way = wayOf(sc, before, a, f.t); return { way, side: sideOf(y, look), pts: way ? ring(c, y, look, size * 0.27, way).map(flatten) : [] };
+        });
+        return {
+          jpeg: new Uint8Array(await blob.arrayBuffer()), w, h, turns,
+          tags: f.tags.map((g) => ({ at: flatten(this.rig.point(g.on, g.off)), text: g.text, tone: g.tone })),
+          moves: ends.map((m) => ({ from: flatten(m.from), to: flatten(m.to), both: !!m.a.osc })),
+        };
+      },
+      close: () => {
+        if (!open) return; open = false; this.shooting = false; this.garage.visible = true; wd.background = was.bg; wd.environmentIntensity = was.env; this.r.toneMappingExposure = was.light; this.sky.intensity = was.sky; this.sky.groundColor.copy(was.ground); this.inset = was.inset;
+        this.sc = was.sc; this.before = was.before; this.t = was.t; this.picked = was.picked; this.cur = was.cur; if (this.sc) this.setTags(this.sc.tags); this.resize(); this.invalidate();
+      },
+    };
   }
 
   /* ---------- palec i mysz ---------- */
@@ -182,6 +220,7 @@ export class Stage {
   /* ---------- rozmiar i koniec ---------- */
   setInsets(i: Partial<Insets>): void { this.inset = { ...this.inset, ...i }; this.invalidate(); }
   resize(): void {
+    if (this.shooting) return;
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (w < 2 || h < 2) { this.w = this.h = 0; return; }
     this.w = w; this.h = h; this.r.setPixelRatio(this.opt.fixedQuality ? window.devicePixelRatio : this.ratios[Math.min(this.level, 3)]!); this.r.setSize(w, h, false); this.invalidate();
   }

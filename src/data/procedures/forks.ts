@@ -86,7 +86,8 @@ export const forks: ModuleDef = {
       visual: { kind: 'bike', focus: ['frontAxle', 'frontCaliper'] },
     },
     {
-      id: 'f-support', stage: 'A', title: 'Wybierz punkt podparcia przodu', critical: true,
+      id: 'f-support',
+      measure: ['supportHeightMm'], stage: 'A', title: 'Wybierz punkt podparcia przodu', critical: true,
       requires: ['f-place'],
       body: [
         'Na zdjęciu przód-lewo pod silnikiem biegnie czarna, wygięta rura. Jest najniższym punktem motocykla i wygląda na kolektor wydechu.',

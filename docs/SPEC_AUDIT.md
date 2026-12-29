@@ -132,6 +132,86 @@ Pliki są tylko lokalnie. Repozytorium jest publiczne, więc `.gitignore` ich ni
 | Wał korbowy, granice zużycia (crankshaft) [mm] | Karter, wał i skrzynia biegów | luz boczny 0,6 mm, luz pionowy 0,05 mm, bicie 0,10 mm | serwisówka PA12B, str. 9-3 | Zapytaj serwis SYM, podając kod z tabliczki znamionowej, albo znajdź serwisówkę z tym kodem. | — |
 | Moment: śruby karteru (crankcase bolts) [Nm] | Karter, wał i skrzynia biegów | 8–12 Nm (0,8–1,2 kgf·m), śruby M6 | serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11 | Zapytaj serwis SYM, podając kod z tabliczki znamionowej, albo znajdź serwisówkę z tym kodem. | — |
 
+## Rozmiary kluczy
+
+Tabela pochodzi z `src/data/fasteners.ts`. **71 śrub i nakrętek, żaden rozmiar nie jest potwierdzony.** Żadna z trzech instrukcji nie podaje rozmiarów kluczy, tylko średnice gwintów i to dla innych wersji.
+
+Przy 39 z nich aplikacja pokazuje trop: gwint z serwisówki i klucz, jaki zwykle ma śruba z takim gwintem według norm JIS i ISO. Łeb na modelu 3D też jest typowy, a nie odczytany z motocykla. Rozmiar wpisuje się w Ustawieniach po zmierzeniu i dopiero wtedy trafia do listy narzędzi i do PDF.
+
+| Śruba | Łeb na modelu | Prace | Trop |
+|---|---|---|---|
+| Śruby górnej półki (upper pinch bolt) | Sześciokąt | Lagi, Łożyska główki, Kontrola śrub | Gwint M8: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. Zwykła śruba z takim gwintem ma klucz 12 (norma JIS) albo 13 (norma ISO).<br>Gwint M10: serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma klucz 14 (norma JIS) albo 16 (norma ISO). |
+| Śruby dolnej półki (lower pinch bolt) | Sześciokąt | Lagi, Kontrola śrub | Gwint M8: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. Zwykła śruba z takim gwintem ma klucz 12 (norma JIS) albo 13 (norma ISO).<br>Gwint M10: serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma klucz 14 (norma JIS) albo 16 (norma ISO). |
+| Górny korek lagi (fork cap) | Sześciokąt | Lagi | — |
+| Dolna śruba tłumika (socket bolt) | Imbus | Lagi | — |
+| Śruby przedniego błotnika (fender bolts) | Sześciokąt | Lagi | — |
+| Nakrętka i łeb osi przedniej (front axle) | Sześciokąt | Kontrola śrub, Tarcze, Lagi, Łożyska główki, Łożyska przodu | Gwint M12: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11 i serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma klucz 17 (norma JIS) albo 18 (norma ISO). |
+| Śruby obejm kierownicy (handlebar bolts) | Imbus | Kontrola śrub, Kierownica | Gwint M8: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11 i serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma imbus 6. |
+| Wkręty ciężarków kierownicy (bar ends) | Krzyżak | Kierownica | — |
+| Środkowa nakrętka górnej półki (stem nut) | Sześciokąt | Łożyska główki | Gwint M22: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. |
+| Pierścień łożyska główki (cone race) | Klucz hakowy | Łożyska główki | — |
+| Śruby przedniego zacisku (caliper bolts) | Sześciokąt | Kontrola śrub, Zacisk i przewód, Tarcze, Lagi, Klocki przód, Łożyska główki, Łożyska przodu | Gwint M8: serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma klucz 12 (norma JIS) albo 13 (norma ISO). |
+| Pin klocków, przód (pad pin) | Imbus | Klocki przód | — |
+| Odpowietrznik, przód (bleeder valve) | Sześciokąt | Zacisk i przewód, Płyn przód, Pompa przednia | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11 i serwisówka PA12B, str. 1-12. |
+| Śruby tylnego zacisku (caliper bolts) | Sześciokąt | Kontrola śrub, Klocki tył | — |
+| Pin klocków, tył (pad pin) | Imbus | Klocki tył | — |
+| Odpowietrznik, tył (bleeder valve) | Sześciokąt | Płyn tył, Pompa tylna | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. |
+| Wkręty wieczka zbiorniczka (reservoir screws) | Krzyżak | Zacisk i przewód, Płyn przód, Pompa przednia, Płyn tył, Pompa tylna | — |
+| Śruba przewodu hamulcowego (hose bolt) | Sześciokąt | Zacisk i przewód, Pompa przednia, Pompa tylna | Gwint M10: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11 i serwisówka PA12B, str. 1-12. |
+| Śruby obejmy pompy przy kierownicy (master clamp) | Sześciokąt | Kierownica, Pompa przednia | — |
+| Śruba klamki hamulca (lever bolt) | Sześciokąt | Pompa przednia | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. Zwykła śruba z takim gwintem ma klucz 10. |
+| Śruby tylnej pompy (rear master bolts) | Imbus | Pompa tylna | — |
+| Śruby tarczy hamulcowej (disc bolts) | Imbus | Tarcze | Gwint M8: serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma imbus 6. |
+| Śruba pedału hamulca (pedal bolt) | Sześciokąt | Pedał i światło stopu | — |
+| Nakrętka czujnika stopu (stop switch nut) | Sześciokąt | Pedał i światło stopu | — |
+| Nakrętka tylnej osi (rear axle nut) | Sześciokąt | Kontrola śrub, Łańcuch, Wyjęcie silnika, Zestaw napędowy, Wahacz, Łożyska i gumy tyłu | Gwint M14: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11.<br>Gwint M16: serwisówka PA12B, str. 1-12. |
+| Napinacze łańcucha (chain adjusters) | Sześciokąt | Łańcuch, Łożyska i gumy tyłu | — |
+| Śruby osłony przedniej zębatki (sprocket cover) | Sześciokąt | Wyjęcie silnika, Zestaw napędowy | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10. Zwykła śruba z takim gwintem ma klucz 10. |
+| Śruby płytki przedniej zębatki (sprocket plate) | Sześciokąt | Wyjęcie silnika, Zestaw napędowy | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10. Zwykła śruba z takim gwintem ma klucz 10. |
+| Nakrętki tylnej zębatki (sprocket nuts) | Sześciokąt | Kontrola śrub, Zestaw napędowy | Gwint M8: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. Zwykła śruba z takim gwintem ma klucz 12 (norma JIS) albo 13 (norma ISO). |
+| Śruby amortyzatora (shock bolts) | Sześciokąt | Tylny amortyzator, Kontrola śrub, Wahacz | Gwint M10: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11 i serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma klucz 14 (norma JIS) albo 16 (norma ISO).<br>Gwint M8: serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma klucz 12 (norma JIS) albo 13 (norma ISO). |
+| Pierścień napięcia sprężyny (preload ring) | Klucz hakowy | Tylny amortyzator | — |
+| Nakrętka osi wahacza (swingarm pivot) | Sześciokąt | Kontrola śrub, Wahacz | Gwint M10: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11 i serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma klucz 14 (norma JIS) albo 16 (norma ISO). |
+| Obejma przewodu na wahaczu (hose clip) | Krzyżak | Wahacz | — |
+| Śruba spustowa oleju (drain bolt) | Sześciokąt | Tarcze sprzęgła, Wyjęcie silnika, Olej | Gwint M12: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. Zwykła śruba z takim gwintem ma klucz 17 (norma JIS) albo 18 (norma ISO). |
+| Korek sitka oleju (strainer cap) | Sześciokąt | Olej | Gwint M30: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. |
+| Świeca (spark plug) | Klucz do świec | Kompresja, Świeca, Luz zaworowy | Gwint M10: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. |
+| Śruby kanapy (seat bolts) | Sześciokąt | Filtr powietrza, Wyjęcie silnika, Kody usterek, Zbiornik i pompa paliwa, Zapłon, Wtryskiwacz, Tylny amortyzator, Luz zaworowy | — |
+| Wkręty pokrywy filtra (air box screws) | Krzyżak | Filtr powietrza | Gwint M6: serwisówka PA12B, str. 1-12. |
+| Śruby pokrywy zaworów (head cover) | Sześciokąt | Głowica, Luz zaworowy | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10. Zwykła śruba z takim gwintem ma klucz 10. |
+| Śruby pompy paliwa (fuel pump) | Sześciokąt | Zbiornik i pompa paliwa | — |
+| Wkręty czujnika paliwa (fuel unit) | Krzyżak | Zbiornik i pompa paliwa | — |
+| Mocowanie wtryskiwacza (injector) | Sześciokąt | Wtryskiwacz | — |
+| Obejma gumy dolotu (intake clamp) | Krzyżak | Wtryskiwacz | — |
+| Nakrętka linki gazu (throttle adjuster) | Sześciokąt | Linka gazu | — |
+| Nakrętka linki sprzęgła przy silniku (clutch adjuster) | Sześciokąt | Linka sprzęgła | — |
+| Wkręty przełączników kierownicy (switch housing) | Krzyżak | Kierownica, Przełączniki i klakson, Linka gazu | — |
+| Śruby klem akumulatora (battery terminals) | Krzyżak | Akumulator i ładowanie, Zbiornik i pompa paliwa, Rozrusznik, Przełączniki i klakson, Zima i wiosna | — |
+| Śruby rozrusznika (starter bolts) | Sześciokąt | Rozrusznik | — |
+| Nakrętka grubego przewodu rozrusznika | Sześciokąt | Rozrusznik | — |
+| Śruby cewki zapłonowej (ignition coil) | Sześciokąt | Zapłon | — |
+| Śruba klaksonu (horn) | Sześciokąt | Przełączniki i klakson | — |
+| Śruby reflektora (headlight bolts) | Sześciokąt | Żarówki i reflektor | — |
+| Wkręt klosza kierunkowskazu (winker lens) | Krzyżak | Żarówki i reflektor | — |
+| Nakrętki wydechu przy głowicy (exhaust nuts) | Sześciokąt | Wyjęcie silnika, Wydech | Gwint M8: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11 i serwisówka PA12B, str. 1-11. Zwykła śruba z takim gwintem ma klucz 12 (norma JIS) albo 13 (norma ISO). |
+| Śruba mocowania tłumika (muffler bolt) | Sześciokąt | Kontrola śrub, Wyjęcie silnika, Wydech | Gwint M8: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. Zwykła śruba z takim gwintem ma klucz 12 (norma JIS) albo 13 (norma ISO).<br>Gwint M10: serwisówka PA12B, str. 1-11. Zwykła śruba z takim gwintem ma klucz 14 (norma JIS) albo 16 (norma ISO). |
+| Przednie śruby silnika (engine mounts) | Sześciokąt | Kontrola śrub, Wyjęcie silnika | Gwint M8: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. Zwykła śruba z takim gwintem ma klucz 12 (norma JIS) albo 13 (norma ISO).<br>Gwint M12: serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma klucz 17 (norma JIS) albo 18 (norma ISO). |
+| Tylne śruby silnika (engine mounts) | Sześciokąt | Kontrola śrub, Wyjęcie silnika | Gwint M10: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. Zwykła śruba z takim gwintem ma klucz 14 (norma JIS) albo 16 (norma ISO).<br>Gwint M12: serwisówka PA12B, str. 1-12. Zwykła śruba z takim gwintem ma klucz 17 (norma JIS) albo 18 (norma ISO). |
+| Śruba dźwigni biegów (gear lever) | Sześciokąt | Kontrola śrub | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-11. Zwykła śruba z takim gwintem ma klucz 10. |
+| Śruby bocznych pokryw silnika (crankcase covers) | Sześciokąt | Tarcze sprzęgła, Pompa oleju, Zmiana biegów, Alternator | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. Zwykła śruba z takim gwintem ma klucz 10. |
+| Śruby sprężyn sprzęgła (lifter plate) | Sześciokąt | Tarcze sprzęgła | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10. Zwykła śruba z takim gwintem ma klucz 10. |
+| Nakrętka kosza sprzęgła (clutch nut) | Sześciokąt | Tarcze sprzęgła | Gwint M16: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10.<br>Gwint M14: serwisówka PA12B, str. 1-11. |
+| Wkręty pompy oleju (oil pump) | Krzyżak | Pompa oleju | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. |
+| Śruby mechanizmu zmiany biegów (shift cam) | Sześciokąt | Zmiana biegów | — |
+| Nakrętka koła magnesowego (flywheel nut) | Sześciokąt | Alternator, Luz zaworowy | Gwint M14: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. |
+| Śruby stojana (stator bolts) | Sześciokąt | Alternator | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10. Zwykła śruba z takim gwintem ma klucz 10. |
+| Nakrętka i śruba regulacji zaworu (tappet nut) | Sześciokąt | Luz zaworowy | Gwint M5: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. |
+| Nakrętki głowicy (cylinder head nuts) | Sześciokąt | Głowica | Gwint M10: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10. Zwykła śruba z takim gwintem ma klucz 14 (norma JIS) albo 16 (norma ISO).<br>Gwint M8: serwisówka PA12B, str. 1-11. Zwykła śruba z takim gwintem ma klucz 12 (norma JIS) albo 13 (norma ISO). |
+| Małe śruby z boku głowicy (head side bolts) | Sześciokąt | Głowica | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. Zwykła śruba z takim gwintem ma klucz 10. |
+| Śruby napinacza rozrządu (cam chain tensioner) | Sześciokąt | Głowica | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. Zwykła śruba z takim gwintem ma klucz 10. |
+| Śruby zębatki wałka rozrządu (cam sprocket) | Sześciokąt | Głowica | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10. Zwykła śruba z takim gwintem ma klucz 10. |
+| Śruby karteru (crankcase bolts) | Sześciokąt | Skrzynia i wał | Gwint M6: serwisówka Wolf SB 250 Ni (PD25A1), str. 1-10 i serwisówka PA12B, str. 1-11. Zwykła śruba z takim gwintem ma klucz 10. |
+
 ## Rozbieżności
 
 1. **Wersja.** Rocznik 2012 pasuje do EFI i do gaźnikowej. Typ PD z rejestracji, okrągła tylna tarcza i rura załamana w „V” wskazują na EFI (`PD12A1-6`).
@@ -146,6 +226,6 @@ Pliki są tylko lokalnie. Repozytorium jest publiczne, więc `.gitignore` ich ni
 
 ## Jak zmienić status
 
-- **Pomiar lub odczyt własny**: wpisz w aplikacji razem ze źródłem. Status: `USER_MEASURED`.
+- **Pomiar lub odczyt własny**: wpisz w aplikacji, zakładka Ustawienia, razem ze źródłem. Status: `USER_MEASURED`.
 - **Serwisówka dla PD12**: dodaj plik do `sources/manuals/`, a w `specs.ts` ustaw `status: 'VERIFIED'` i `sourceRef` ze stroną. Test odrzuci `VERIFIED` bez źródła.
 - Jeśli podzespół jest oznaczony jako zmieniany, dane z serwisówki Wolfa wracają do `DO ZWERYFIKOWANIA`.

@@ -6,11 +6,13 @@ import { MEASUREMENTS } from '../data/measurements';
 import { canFinishModule, isRearModule, moduleNotice, rearModuleMode, stepGate } from '../engine/rules';
 import { go, now, useApp } from '../hooks/app';
 import { useWakeLock } from '../hooks/useWakeLock';
-import { ForkLeakPicker, MeasureGroup, RearBrakePicker, SpecCard, ToolSizeField } from '../components/fields';
+import { FastenerRow, ForkLeakPicker, MeasureGroup, RearBrakePicker, SpecCard } from '../components/fields';
 import { ForkSim, GreaseGame, HydraulicSim } from '../components/Sims';
 import { BleedSteps, Confirms, FlagButtons } from '../components/step';
 import { CheckRow, ConfirmButton, Icon, Note } from '../components/ui';
+import { Prepare } from './Prepare';
 import { Simulator } from './Simulator';
+import { PdfExport } from './PdfExport';
 
 /** Czy ten adres pokazuje model 3D na całym ekranie. */
 export const isPreview = (id: ModuleId, sub: string | undefined, rear: Parameters<typeof rearModuleMode>[0]) => sub !== 'motocykl' && sub !== 'sprawdz' && !(isRearModule(id) && rearModuleMode(rear) === 'info_only');
@@ -18,7 +20,7 @@ export const isPreview = (id: ModuleId, sub: string | undefined, rear: Parameter
 export function ModuleView({ id, sub, stepId }: { id: ModuleId; sub?: string; stepId?: string }) {
   const { state } = useApp();
   const mod = MODULE_BY_ID[id];
-  if (isPreview(id, sub, state.profile.rear)) return <Simulator mod={mod} stepId={stepId} />;
+  if (isPreview(id, sub, state.profile.rear)) return sub === 'podglad' ? <Simulator mod={mod} stepId={stepId} /> : sub === 'pdf' ? <PdfExport mod={mod} /> : <Prepare mod={mod} />;
   const notice = moduleNotice(state, id);
   const drum = isRearModule(id) && rearModuleMode(state.profile.rear) === 'info_only';
   return (
@@ -70,7 +72,7 @@ function Checklist({ mod }: { mod: ModuleDef }) {
                       <ul className="list-disc space-y-1 pl-5">{s.body.map((b) => <li key={b}>{b}</li>)}</ul>
                       {s.measure && <MeasureGroup ids={s.measure} />}
                       {s.specs?.map((x) => <SpecCard key={x} id={x} />)}
-                      {s.tools?.map((t) => <ToolSizeField key={t} k={t} />)}
+                      {s.tools?.map((t) => <FastenerRow key={t} k={t} job={mod.id} />)}
                       {s.confirm && <Confirms mod={mod} step={s} />}
                       <FlagButtons mod={mod} step={s} />
                       {gate.level === 'block' && <Note tone="stop">{gate.reasons.map((r) => <p key={r}>{r}</p>)}</Note>}

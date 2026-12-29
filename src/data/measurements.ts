@@ -1,4 +1,4 @@
-import type { ModuleId, ToolSizeKey, PartKey } from '../types';
+import type { ModuleId, PartKey } from '../types';
 
 export interface MeasurementDef { id: string; label: string; unit: string; hint: string; modules: ModuleId[]; numeric: boolean }
 
@@ -19,27 +19,24 @@ export const MEASUREMENTS: MeasurementDef[] = [
   { id: 'chainSlackMm', label: 'Luz łańcucha w najciaśniejszym miejscu', unit: 'mm', hint: 'Dolny bieg, w połowie między zębatkami. Od najniższego do najwyższego położenia.', modules: ['chain'], numeric: true },
   { id: 'oilChangeOdometerKm', label: 'Przebieg przy tej wymianie', unit: 'km', hint: 'Od niego liczysz następną wymianę.', modules: ['oil'], numeric: true },
   { id: 'batteryVoltageV', label: 'Napięcie akumulatora', unit: 'V', hint: 'Multimetr, pół godziny po ładowaniu, bez obciążenia.', modules: ['winter'], numeric: true },
+
+  // Potrzebne do dobrania narzędzi i części, zanim zaczniesz pracę
+  { id: 'supportHeightMm', label: 'Wysokość punktu podparcia nad ziemią', unit: 'mm', hint: 'Mierz na stopce bocznej, do miejsca z instrukcji, nigdy do rury wydechu. Do tej wysokości dobierasz lewarek i kloc.', modules: ['forks', 'shock', 'engine_out'], numeric: true },
+  { id: 'bleederTipMm', label: 'Końcówka odpowietrznika, średnica', unit: 'mm', hint: 'Suwmiarka pod gumowym kapturkiem. Wężyk ma mieć minimalnie mniejszy otwór, żeby siedział ciasno.', modules: ['fluid_front', 'fluid_rear', 'caliper', 'master_front', 'master_rear'], numeric: true },
+  { id: 'hoseBoltThreadMm', label: 'Śruba przewodu hamulcowego, średnica gwintu', unit: 'mm', hint: 'Do niej dobierasz miedziane podkładki, po dwie na śrubę.', modules: ['caliper', 'master_front', 'master_rear'], numeric: true },
+  { id: 'drainWasherMm', label: 'Podkładka śruby spustowej, średnica otworu', unit: 'mm', hint: 'Zmierz starą podkładkę po wykręceniu śruby. Nową kup z takim samym otworem.', modules: ['oil'], numeric: true },
+  { id: 'plugThreadMm', label: 'Świeca, średnica gwintu', unit: 'mm', hint: 'Suwmiarka na gwincie wykręconej świecy. Dobierasz do niej końcówkę manometru i nową świecę.', modules: ['plug', 'compression'], numeric: true },
+  { id: 'frontBearingMark', label: 'Numer na łożysku przedniego koła', unit: '', hint: 'Wybity na boku pierścienia. Po nim kupisz to samo łożysko w każdym sklepie.', modules: ['wheel_front'], numeric: false },
+  { id: 'frontBearingOuterMm', label: 'Łożysko przodu, średnica zewnętrzna', unit: 'mm', hint: 'Dobijak lub nasadka ma mieć prawie taką samą średnicę i opierać się tylko na zewnętrznym pierścieniu.', modules: ['wheel_front'], numeric: true },
+  { id: 'rearBearingMark', label: 'Numer na łożysku tylnego koła', unit: '', hint: 'Wybity na boku pierścienia. Z obu stron koła mogą być różne łożyska.', modules: ['wheel_rear'], numeric: false },
+  { id: 'rearBearingOuterMm', label: 'Łożysko tyłu, średnica zewnętrzna', unit: 'mm', hint: 'Dobijak lub nasadka ma mieć prawie taką samą średnicę i opierać się tylko na zewnętrznym pierścieniu.', modules: ['wheel_rear'], numeric: true },
+  { id: 'shockLengthMm', label: 'Amortyzator, odległość między śrubami', unit: 'mm', hint: 'Od środka górnego otworu do środka dolnego, bez obciążenia.', modules: ['shock'], numeric: true },
+  { id: 'exhaustGasketMm', label: 'Uszczelka wydechu, średnica zewnętrzna', unit: 'mm', hint: 'Zmierz starą uszczelkę albo gniazdo w głowicy. Wydech był wymieniany, więc nie kupuj po modelu.', modules: ['exhaust'], numeric: true },
+  { id: 'clutchCableMm', label: 'Linka sprzęgła, długość pancerza', unit: 'mm', hint: 'Mierz prostą linkę, od końca do końca pancerza.', modules: ['clutch_cable'], numeric: true },
+  { id: 'throttleCableMm', label: 'Linka gazu, długość pancerza', unit: 'mm', hint: 'Mierz prostą linkę, od końca do końca pancerza.', modules: ['throttle_cable'], numeric: true },
+  { id: 'flywheelThreadMm', label: 'Koło magnesowe, gwint na ściągacz', unit: 'mm', hint: 'Zmierz średnicę otworu z gwintem i policz odstęp między zwojami. Zapisz też, czy gwint jest wewnątrz, czy na zewnątrz.', modules: ['generator'], numeric: false },
 ];
 export const MEASUREMENT_BY_ID = Object.fromEntries(MEASUREMENTS.map((m) => [m.id, m]));
-
-export const TOOL_SIZE_LABELS: Record<ToolSizeKey, string> = {
-  forkUpperPinchBoltMm: 'Śruba górnej półki',
-  forkLowerPinchBoltMm: 'Śruba dolnej półki',
-  forkTopCapMm: 'Górny korek lagi',
-  forkBottomDamperAllenMm: 'Imbus dolnej śruby tłumika',
-  frontAxleNutAndBoltMm: 'Nakrętka i łeb osi przedniej',
-  frontCaliperMountBoltsMm: 'Śruby przedniego zacisku',
-  frontCaliperPadPinMm: 'Pin klocków, przód',
-  frontBleederValveHexMm: 'Odpowietrznik, przód',
-  rearCaliperMountBoltsMm: 'Śruby tylnego zacisku',
-  rearCaliperPadPinMm: 'Pin klocków, tył',
-  rearBleederValveHexMm: 'Odpowietrznik, tył',
-  masterCylinderCoverScrewsType: 'Wkręty wieczka zbiorniczka',
-  rearAxleNutMm: 'Nakrętka tylnej osi',
-  chainAdjusterMm: 'Napinacze łańcucha',
-  oilDrainBoltMm: 'Śruba spustowa oleju',
-  oilStrainerCapMm: 'Korek sitka oleju',
-};
 
 export const PART_LABELS: Record<PartKey, string> = {
   forkOilSealBrandAndCode: 'Uszczelniacze olejowe lag',

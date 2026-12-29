@@ -5,15 +5,13 @@ import { MODULES } from '../src/data/procedures';
 import { cleanAddons, toggleAddon, wearing } from '../src/engine/addons';
 import { hydrate, initialState } from '../src/engine/state';
 import type { Rig } from '../src/scene/rig';
+import { buildRig } from './helpers';
 import { SCENES, sceneFor } from '../src/scene/steps';
 import { after, evaluate, isActive } from '../src/scene/script';
 
 let rig: Rig;
 beforeAll(async () => {
-  // Node nie ma płótna. Rysowanie tekstur zastępuje atrapa, bryły i pozycje liczą się naprawdę.
-  const ctx: unknown = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 10 }) : k === 'getImageData' || k === 'createImageData' ? (...a: number[]) => ({ data: new Uint8ClampedArray((a.length > 2 ? a[2]! * a[3]! : a[0]! * a[1]!) * 4) }) : String(k).startsWith('create') ? () => ({ addColorStop() { /* atrapa */ } }) : () => undefined), set: () => true });
-  (globalThis as { document?: unknown }).document = { createElement: () => ({ width: 1, height: 1, getContext: () => ctx }) };
-  rig = new (await import('../src/scene/rig')).Rig();
+  rig = await buildRig();
 }, 60_000);
 const known = (id: string) => id in rig.nodes;
 

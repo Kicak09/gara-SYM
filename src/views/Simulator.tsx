@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ModuleDef, Step } from '../types';
-import { listOf, STAGE_LABEL } from '../data/procedures';
+import { STAGE_LABEL } from '../data/procedures';
 import { moduleNotice } from '../engine/rules';
 import { go, useApp } from '../hooks/app';
 import { calm, useInsets, useStage } from '../three/stage';
 import { StepVisual } from '../components/StepVisual';
-import { ForkLeakPicker, MeasureGroup, RearBrakePicker, SpecCard, ToolSizeField } from '../components/fields';
+import { FastenerRow, ForkLeakPicker, MeasureGroup, RearBrakePicker, SpecCard } from '../components/fields';
 import { BleedSteps, FlagButtons, StepPhotos } from '../components/step';
 import { ViewButtons } from '../components/ViewButtons';
 import { Icon, Note } from '../components/ui';
@@ -18,6 +18,7 @@ export function Simulator({ mod, stepId }: { mod: ModuleDef; stepId?: string }) 
   const [open, setOpen] = useState(false), [list, setList] = useState(false), [playing, setPlaying] = useState(false);
   const wanted = stepId ?? state.lastStep[mod.id], found = mod.steps.findIndex((s) => s.id === wanted), i = Math.max(0, found);
   const step = mod.steps[i]!, last = i === mod.steps.length - 1, notice = moduleNotice(state, mod.id);
+  const turned = three ? three.fastenersIn(mod.id, i).map((f) => f.key) : step.tools ?? [];
   const to = (n: number) => { setList(false); go(`praca/${mod.id}/podglad/${mod.steps[n]!.id}`); };
   useInsets(sheet, 72);
   useEffect(() => { dispatch({ type: 'LOOK', module: mod.id, step: step.id }); body.current?.scrollTo(0, 0); setOpen(false); }, [dispatch, mod.id, step.id]);
@@ -33,7 +34,7 @@ export function Simulator({ mod, stepId }: { mod: ModuleDef; stepId?: string }) 
     <>
       <header className="hud-top pointer-events-none fixed inset-x-0 top-0 z-20 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <div className="flex items-start gap-2 *:pointer-events-auto">
-          <button type="button" className="hud-btn" aria-label={mod.kind === 'manual' ? 'Wróć do serwisu' : 'Wróć do garażu'} onClick={() => go(listOf(mod))}><Icon name="back" /></button>
+          <button type="button" className="hud-btn" aria-label="Wróć do przygotowania" onClick={() => go(`praca/${mod.id}`)}><Icon name="back" /></button>
           <button type="button" className="hud-btn min-w-0" aria-expanded={list} onClick={() => setList(!list)}><Icon name="list" className="size-5" /><span className="num text-wolf">{i + 1}/{mod.steps.length}</span><span className="hidden truncate sm:inline">{mod.short}</span></button>
           <span className="pointer-events-none! flex-1" /><ViewButtons />
         </div>
@@ -58,15 +59,15 @@ export function Simulator({ mod, stepId }: { mod: ModuleDef; stepId?: string }) 
         </div>
         <div ref={body} className="sheet-scroll space-y-4">
           {i === 0 && notice.level !== 'ok' && <Note tone={notice.level === 'block' ? 'stop' : 'warn'}>{notice.reasons.map((r) => <p key={r}>{r}</p>)}</Note>}
-          {i === 0 && mod.kind === 'manual' && <div className="max-w-prose space-y-2"><p>{mod.intro}</p>{mod.shop && (mod.level === 4 ? <Note tone="warn"><p>{mod.shop}</p></Note> : <p>{mod.shop}</p>)}<p className="text-base text-mute">Podstawa: {mod.basis}.</p></div>}
           {status === 'none' && step.visual && <StepVisual key={step.id} visual={step.visual} />}
           {step.warn?.map((w) => <Note key={w.text} tone={w.level === 'stop' ? 'stop' : 'warn'}><p>{w.text}</p></Note>)}
           {step.widget === 'bleedMethod' && <BleedSteps />}
           {step.body.length > 0 && <ol className="max-w-prose space-y-2">{step.body.map((b, n) => <li key={b} className="flex gap-3 leading-snug"><span className="num text-wolf">{n + 1}</span><span>{b}</span></li>)}</ol>}
+          {turned.length > 0 && <div className="space-y-2"><h3 className="text-xl">Czym odkręcasz</h3>{turned.map((k) => <FastenerRow key={k} k={k} job={mod.id} />)}</div>}
           <Details mod={mod} step={step} />
         </div>
         <div className="flex gap-2 border-t border-line p-3">
-          <button type="button" aria-label="Poprzedni krok" className="btn btn-quiet min-h-14 w-14 px-0" disabled={i === 0} onClick={() => to(i - 1)}><Icon name="back" /></button>
+          <button type="button" aria-label="Poprzedni krok" className="btn btn-quiet min-h-14 w-14 px-0" onClick={() => (i === 0 ? go(`praca/${mod.id}`) : to(i - 1))}><Icon name="back" /></button>
           {stage && <button type="button" className="btn btn-quiet min-h-14 px-4" onClick={() => (playing ? stage.pause() : stage.resume())}><Icon name={playing ? 'pause' : 'replay'} className="size-5" />{playing ? 'Pauza' : 'Powtórz'}</button>}
           <button type="button" className="btn btn-main min-h-14 flex-1 text-lg" onClick={() => (last ? go(`praca/${mod.id}/motocykl`) : to(i + 1))}>{last ? 'Lista do pracy' : 'Dalej'}{!last && <Icon name="next" />}</button>
         </div>
@@ -84,7 +85,6 @@ function Details({ mod, step }: { mod: ModuleDef; step: Step }) {
       {step.widget === 'rearBrake' && <RearBrakePicker />}
       {step.specs?.map((s) => <SpecCard key={s} id={s} />)}
       {step.measure && <div className="space-y-5"><h3 className="text-xl">Zmierz i zapisz</h3><MeasureGroup ids={step.measure} /></div>}
-      {step.tools && <div className="space-y-4"><h3 className="text-xl">Rozmiary kluczy</h3>{step.tools.map((t) => <ToolSizeField key={t} k={t} />)}</div>}
       <FlagButtons mod={mod} step={step} />
       <StepPhotos step={step} />
       <div className="grid gap-2 border-t border-line pt-4">

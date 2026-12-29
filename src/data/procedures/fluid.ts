@@ -28,7 +28,8 @@ export const fluidFront: ModuleDef = {
       visual: { kind: 'bike', focus: ['frontMaster'] },
     },
     {
-      id: 'ff-bleeder', title: 'Przygotuj odpowietrznik', requires: ['ff-ppe'],
+      id: 'ff-bleeder',
+      measure: ['bleederTipMm'], title: 'Przygotuj odpowietrznik', requires: ['ff-ppe'],
       body: ['Zdejmij kapturek i oczyść odpowietrznik na prawym zacisku.', 'Najpierw załóż klucz oczkowy 6-kątny, dopiero potem wężyk.', 'Koniec wężyka zanurz w słoiczku z odrobiną świeżego płynu.', 'Sprawdź, czy odpowietrznik rusza, i od razu go zamknij.'],
       tools: ['frontBleederValveHexMm'], photoSlots: ['08'],
       redFlags: [{ id: 'front-bleeder-stuck', label: 'Odpowietrznik nie rusza albo obrabia się', action: 'Przestań. Penetrant, noc czekania i lekkie opukanie. Nadal stoi? Zostaw go, bo urwany oznacza nowy zacisk.' }],
@@ -89,7 +90,8 @@ export const fluidRear: ModuleDef = {
       visual: { kind: 'bike', focus: ['rearMaster'] },
     },
     {
-      id: 'fr-bleeder', title: 'Przygotuj odpowietrznik', requires: ['fr-ppe', 'fr-cool'],
+      id: 'fr-bleeder',
+      measure: ['bleederTipMm'], title: 'Przygotuj odpowietrznik', requires: ['fr-ppe', 'fr-cool'],
       body: ['Odpowietrznik musi być najwyższym punktem zacisku. Jeśli nie jest, zdejmij zacisk i obróć go, z klinem między klockami.', 'Klucz oczkowy 6-kątny, potem wężyk zanurzony w płynie.'],
       tools: ['rearBleederValveHexMm'],
       redFlags: [{ id: 'rear-bleeder-stuck', label: 'Odpowietrznik nie rusza albo obrabia się', action: 'Przestań. Penetrant, noc czekania i lekkie opukanie. Nadal stoi? Zostaw go, bo urwany oznacza nowy zacisk.' }],

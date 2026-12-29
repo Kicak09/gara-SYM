@@ -8,10 +8,13 @@ Garaż 3D na telefon dla jednego motocykla: żółtego SYM Wolf 125 SB125Ni z 20
 - **Naprawy:** uszczelniacze i olej w lagach, klocki przód i tył, płyn hamulcowy przód i tył
 - **Pielęgnacja:** łańcuch, olej silnikowy, mycie, zimowanie
 - **Serwis:** 37 dalszych napraw z serwisówek, od świecy i filtra po wnętrze silnika
+- **Zanim zaczniesz:** przed każdą pracą lista niezbędnych narzędzi i pokaz na modelu, jak zmierzyć śrubę, żeby dobrać klucz
+- **PDF:** każda praca jako instrukcja obrazkowa krok po kroku, z obrazkami z modelu 3D i Twoimi rozmiarami. Powstaje w telefonie, też bez internetu
+- **Ustawienia:** miejsce na rozmiary kluczy, pomiary, momenty i płyny z Twojego motocykla
 - **Dodatki:** 26 części do przymierzenia na modelu, z linkami do źródeł
-- **Lista do pracy, Torba, Pomiary, Dziennik**, notatka dla mechanika, kopia danych
+- **Lista do pracy, Torba, Dziennik**, notatka dla mechanika, kopia danych
 
-> **Żaden moment dokręcania ani ilość oleju nie jest jeszcze potwierdzona.** Aplikacja pokazuje liczby z pokrewnych serwisówek z etykietą `DO ZWERYFIKOWANIA` i źródłem. Zobacz [docs/SPEC_AUDIT.md](docs/SPEC_AUDIT.md).
+> **Żaden moment dokręcania ani ilość oleju nie jest jeszcze potwierdzona.** Aplikacja pokazuje liczby z pokrewnych serwisówek z etykietą `DO ZWERYFIKOWANIA` i źródłem. To samo dotyczy rozmiarów kluczy. Zobacz [docs/SPEC_AUDIT.md](docs/SPEC_AUDIT.md).
 
 ## Uruchomienie
 

@@ -47,7 +47,6 @@ Otwarte: czytelność w pełnym słońcu i obsługa w grubych rękawicach wymaga
 | Rozwinięta lista kroków chowała się pod panelem | Lista jest nad panelem, a panel zwija się przy zmianie kroku |
 | Ciemny pas na ekranie w poziomie | Płótno kończy się nad dolnym paskiem |
 | Na wolnym telefonie animacja szła w zwolnionym tempie | Trzyma czas rzeczywisty, dopóki klatka trwa krócej niż 0,12 s |
-
 | Po ostatniej klatce przycisk zostawał na „Pauza” | Koniec animacji jest teraz zawsze zgłaszany, więc pokazuje się „Powtórz” |
 | Kilka części nie wracało po pracy na miejsce, na przykład panel boczny przy tylnym hamulcu | Test sprawdza każdą część modelu, a nie wybraną listę |
 | Zębatka zdawcza i koła skrzyni wchodziły w obudowę | Obudowa i średnice kół poprawione |
@@ -59,14 +58,34 @@ Otwarte:
 - **Wnętrze silnika to układ typowy**, narysowany z opisów w serwisówkach innych wersji. Kolejność prac jest wzorem, a nie instrukcją dla silnika PD12.
 - Sceny pokazują układ typowy dla tego rodzaju zacisku i lagi. Twój może się różnić po przeróbkach.
 
+## Przygotowanie, ustawienia i PDF
+
+| Uwaga | Co zrobiono |
+|---|---|
+| Praca zaczynała się od pierwszego kroku, a klucze wychodziły w trakcie | Przed każdą pracą jest ekran z narzędziami, śrubami do zmierzenia, chemią i częściami |
+| W kilku pracach animacja używała narzędzia, którego nie było na liście | Lista uzupełniona, test porównuje ją z animacją |
+| Brakowało rozmiarów kluczy | Żadna z instrukcji ich nie podaje. Aplikacja pokazuje na modelu, jak zmierzyć każdą z 71 śrub, i zapamiętuje wynik |
+| Strzałka w PDF pokazywała dokręcanie przy odpinaniu akumulatora | Kierunek bierze się teraz z ruchu śruby. Dwa testy pilnują zgodności |
+| Śruba widziana od spodu kręci się na obrazku w drugą stronę | Podpis mówi, skąd patrzeć: „od spodu” albo „od strony łba” |
+| Krótkie odkręcanie nie trafiało na obrazki | Każde odkręcanie i dokręcanie ma obrazek, pilnuje tego test |
+| Drugi eksport zaraz po pierwszym dawał ciemne, ściśnięte obrazki | Dokumenty powstają po kolei |
+
+Otwarte:
+
+- Łby śrub na modelu są typowe. Na motocyklu mogą być inne, dlatego przy wpisywaniu rozmiaru można zmienić rodzaj łba.
+- Udostępnianie i drukowanie PDF z telefonu zależy od systemu. Sprawdzone jest zapisanie pliku w Chromium, na prawdziwym telefonie nie.
+
 ## Co było uruchomione
 
-- `npm test` (76 testów), `npm run typecheck`, `npm run build`
+- `npm test` (98 testów), `npm run typecheck`, `npm run build`
 - Wszystkie 37 prac z zakładki Serwis w symulatorze od pierwszego do ostatniego kroku, razem z listą do pracy i pytaniami. Dziewięć podstawowych prac tak samo, przy poprzedniej wersji
 - 374 scen obejrzanych na zrzutach
 - Dotknięcie części w garażu, zakładanie dodatków i zapis po odświeżeniu
 - Wszystkie ekrany przy szerokości 320 px: nic nie wystaje, przyciski mają co najmniej 44 px
-- Start bez sieci razem z modelem 3D
+- Start bez sieci razem z modelem 3D i eksportem PDF
+- Eksport PDF wszystkich 46 prac, strony obejrzane. Bez WebGL powstaje instrukcja tekstowa
+- Zmierzony rozmiar przechodzi na listę narzędzi, do licznika w Ustawieniach i do PDF
+- Ustawienie kamery przy mierzeniu każdej z 71 śrub
 - Brak rysowania w spoczynku i na innych zakładkach
 
 Wcześniej, na wersji bez 3D: przejście listy do pracy przy motocyklu, blokada klocków przy cieknącej ladze, notatka dla mechanika, eksport i import, przełączenie na bęben. Logikę tych blokad sprawdzają nadal testy.

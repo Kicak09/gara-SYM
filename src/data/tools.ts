@@ -1,4 +1,5 @@
-import type { ManualId, ModuleId, ToolSizeKey } from '../types';
+import type { ManualId, ModuleId } from '../types';
+import { FASTENERS } from './fasteners';
 
 export type ToolCategory = 'tools' | 'chem' | 'safety' | 'parts';
 export const TOOL_CATEGORIES: { id: ToolCategory; label: string }[] = [
@@ -14,8 +15,9 @@ export interface ToolItem {
   label: string;
   note?: string;
   modules: ModuleId[];
-  sizes?: ToolSizeKey[];
   specs?: string[];
+  /** Prace, które da się zrobić bez tej rzeczy. Reszta jest niezbędna. */
+  optional: ModuleId[];
 }
 
 const FORKS: ModuleId[] = ['forks'];
@@ -28,7 +30,7 @@ const WASH: ModuleId[] = ['wash'];
 const WINTER: ModuleId[] = ['winter'];
 
 /** Rzeczy potrzebne tylko w pracach z zakładki Serwis. */
-const EXTRA: Omit<ToolItem, 'modules'>[] = [
+const EXTRA: Omit<ToolItem, 'modules' | 'optional'>[] = [
   { id: 'meter', category: 'tools', label: 'Miernik elektryczny (multimetr)', note: 'Napięcie, opór i brzęczyk ciągłości. Najtańszy wystarczy.' },
   { id: 'spark-tester', category: 'tools', label: 'Tester iskry' },
   { id: 'fuse-puller', category: 'tools', label: 'Szczypce do bezpieczników', note: 'Zwykle leżą w pudełku bezpieczników.' },
@@ -99,21 +101,21 @@ const BAG: Record<ManualId, string> = {
   fuses: 'fuse-puller meter screwdrivers phone lamp contact-spray p-fuses',
   bulbs: 'screwdrivers sockets phone rags gloves contact-spray p-bulbs',
   switches: 'meter screwdrivers sockets contact-spray grease magnet-tray phone',
-  starter: 'meter sockets keys torque engine-oil gloves glasses rags',
+  starter: 'screwdrivers meter sockets keys torque engine-oil gloves glasses rags',
   ignition: 'spark-tester meter plug-socket sockets contact-spray phone gloves',
   wheel_front: 'headstock-stand sockets torque allen tie puller bearing-drift rubber-hammer grease brake-cleaner gloves glasses rags p-bearings',
   wheel_rear: 'rear-stand sockets keys torque tie puller bearing-drift rubber-hammer grease gloves glasses rags p-bearings p-cush',
   sprockets: 'rear-stand sockets keys torque chain-tool pliers ruler chain-lube chain-cleaner gloves rags helper p-chain-kit',
   shock: 'frame-support hook-key sockets keys torque chock grease gloves p-shock',
-  swingarm: 'frame-support sockets keys torque rubber-hammer tie kerosene grease gloves rags helper p-bearings',
+  swingarm: 'screwdrivers frame-support sockets keys torque rubber-hammer tie kerosene grease gloves rags helper p-bearings',
   exhaust: 'sockets keys torque penetrant screwdrivers gloves rags rubber-hammer p-pipe-gasket',
   bolts: 'torque sockets allen keys marker lamp thread-glue',
   discs: 'micrometer headstock-stand allen torque sockets thread-glue brake-cleaner gloves rags p-disc',
-  caliper: 'sockets keys torque hose syringe dot water cover gloves glasses rags p-hose-washers',
+  caliper: 'screwdrivers sockets keys torque hose syringe dot water cover gloves glasses rags p-hose-washers',
   master_front: 'sockets keys pliers screwdrivers syringe hose dot water cover gloves glasses rags magnet-tray p-master-kit p-hose-washers',
-  master_rear: 'sockets keys pliers syringe hose dot water cover gloves glasses rags magnet-tray p-master-kit p-hose-washers',
+  master_rear: 'screwdrivers allen sockets keys pliers syringe hose dot water cover gloves glasses rags magnet-tray p-master-kit p-hose-washers',
   clutch: 'sockets torque clutch-holder rubber-hammer caliper-gauge feeler drain-pan funnel engine-oil magnet-tray phone gloves rags waste p-clutch p-gaskets',
-  oil_pump: 'sockets torque clutch-holder feeler straightedge drain-pan funnel engine-oil kerosene magnet-tray phone gloves rags waste p-gaskets',
+  oil_pump: 'screwdrivers sockets torque clutch-holder feeler straightedge drain-pan funnel engine-oil kerosene magnet-tray phone gloves rags waste p-gaskets',
   shifter: 'sockets torque clutch-holder pliers drain-pan funnel engine-oil magnet-tray phone gloves rags waste p-gaskets',
   generator: 'meter sockets torque clutch-holder fly-puller rubber-hammer drain-pan engine-oil magnet-tray phone gloves rags p-gaskets',
   engine_out: 'frame-support jack helper sockets keys torque pliers drain-pan phone marker blanket extinguisher gloves rags engine-oil p-pipe-gasket',
@@ -122,33 +124,33 @@ const BAG: Record<ManualId, string> = {
   gearbox: 'sockets torque rubber-hammer puller bearing-drift feeler micrometer magnet-tray phone engine-oil gloves rags p-gaskets p-engine',
 };
 
-const BASIC: ToolItem[] = [
+const BASIC: Omit<ToolItem, 'optional'>[] = [
   // Narzędzia
-  { id: 'sockets', category: 'tools', label: 'Zestaw nasadek z grzechotką i przedłużką', modules: [...FORKS, ...PADS, ...CHAIN, ...OIL], sizes: ['forkTopCapMm', 'frontAxleNutAndBoltMm', 'frontCaliperMountBoltsMm', 'rearAxleNutMm', 'oilDrainBoltMm', 'oilStrainerCapMm'] },
-  { id: 'torque', category: 'tools', label: 'Klucz dynamometryczny', note: 'Bez potwierdzonego momentu klucz niczego nie rozstrzyga. Uzupełnij Pomiary.', modules: [...FORKS, ...PADS, ...CHAIN, ...OIL] },
-  { id: 'allen', category: 'tools', label: 'Imbusy nasadowe, w tym długi do spodu lagi', modules: [...FORKS, ...PADS], sizes: ['forkUpperPinchBoltMm', 'forkLowerPinchBoltMm', 'forkBottomDamperAllenMm', 'frontCaliperPadPinMm'] },
-  { id: 'caliper-gauge', category: 'tools', label: 'Suwmiarka', modules: [...FORKS, ...PADS] },
+  { id: 'sockets', category: 'tools', label: 'Zestaw nasadek z grzechotką i przedłużką', modules: [...FORKS, ...PADS, ...CHAIN, ...OIL] },
+  { id: 'torque', category: 'tools', label: 'Klucz dynamometryczny', note: 'Bez potwierdzonego momentu klucz niczego nie rozstrzyga. Wpisz go w Ustawieniach.', modules: [...FORKS, ...PADS, ...CHAIN, ...OIL] },
+  { id: 'allen', category: 'tools', label: 'Imbusy nasadowe, w tym długi do spodu lagi', modules: [...FORKS, ...PADS] },
+  { id: 'caliper-gauge', category: 'tools', label: 'Suwmiarka', note: 'Do dobrania kluczy, uszczelniaczy i klocków.', modules: [...FORKS, ...PADS] },
   { id: 'jack', category: 'tools', label: 'Lewarek i wąski kloc z twardego drewna', note: 'Wąski, nie szeroka deska: na Twoim zdjęciu rura pod silnikiem wisi najniżej i deska oparłaby się na niej.', modules: FORKS },
   { id: 'second-support', category: 'tools', label: 'Druga, niezależna podpora (kobyłka lub skrzynia + kliny)', modules: FORKS },
-  { id: 'headstock-stand', category: 'tools', label: 'Opcja: stojak przedni pod główkę ramy', note: 'Całkowicie omija problem wydechu. Sprawdź, czy sworzeń główki ma od dołu otwór na trzpień.', modules: FORKS },
+  { id: 'headstock-stand', category: 'tools', label: 'Stojak przedni pod główkę ramy', note: 'Całkowicie omija problem wydechu. Sprawdź, czy sworzeń główki ma od dołu otwór na trzpień.', modules: FORKS },
   { id: 'seal-pick', category: 'tools', label: 'Mały płaski wkrętak z zaokrągloną końcówką', note: 'Do pierścienia przeciwpyłowego i drucianego zabezpieczenia.', modules: FORKS },
   { id: 'pvc', category: 'tools', label: 'Rura PVC jako dobijak uszczelniacza', note: 'Średnicę wewnętrzną dobierz do zmierzonej rury nośnej.', modules: FORKS },
   { id: 'measuring-cup', category: 'tools', label: 'Dwie menzurki', note: 'Osobna na lewą i prawą lagę.', modules: FORKS },
   { id: 'gap-ruler', category: 'tools', label: 'Długa miarka lub strzykawka z rurką do poziomu oleju', modules: FORKS },
   { id: 'tie', category: 'tools', label: 'Sznurek lub grube trytytki do podwieszenia zacisku', modules: [...FORKS, ...PADS] },
   { id: 'soft-brush', category: 'tools', label: 'Miękka szczoteczka', modules: PADS },
-  { id: 'ring6', category: 'tools', label: 'Klucz oczkowy 6-kątny do odpowietrznika', note: 'Nie płaski i nie 12-kątny.', modules: FLUID, sizes: ['frontBleederValveHexMm', 'rearBleederValveHexMm'] },
+  { id: 'ring6', category: 'tools', label: 'Klucz oczkowy 6-kątny do odpowietrznika', note: 'Nie płaski i nie 12-kątny.', modules: FLUID },
   { id: 'hose', category: 'tools', label: 'Przezroczysty wężyk i słoiczek', modules: FLUID },
-  { id: 'check-valve', category: 'tools', label: 'Opcja: wężyk z zaworkiem zwrotnym', modules: FLUID },
+  { id: 'check-valve', category: 'tools', label: 'Wężyk z zaworkiem zwrotnym', modules: FLUID },
   { id: 'syringe', category: 'tools', label: 'Duża strzykawka', note: 'Do odessania starego płynu ze zbiorniczka.', modules: [...PADS, ...FLUID] },
-  { id: 'screwdriver', category: 'tools', label: 'Dobrze dopasowany wkrętak do wieczka zbiorniczka', modules: [...PADS, ...FLUID, ...WINTER], sizes: ['masterCylinderCoverScrewsType'] },
-  { id: 'rear-wrenches', category: 'tools', label: 'Klucze do tylnego zacisku i obejmy tłumika', modules: ['pads_rear', 'fluid_rear'], sizes: ['rearCaliperMountBoltsMm', 'rearCaliperPadPinMm'] },
+  { id: 'screwdriver', category: 'tools', label: 'Dobrze dopasowany wkrętak do wieczka zbiorniczka', modules: [...PADS, ...FLUID, ...WINTER] },
+  { id: 'rear-wrenches', category: 'tools', label: 'Klucze do tylnego zacisku i obejmy tłumika', modules: ['pads_rear', 'fluid_rear'] },
   { id: 'marker', category: 'tools', label: 'Pisak do znaczenia dokręconych śrub', modules: [...ALL, ...CHAIN, ...OIL] },
 
-  { id: 'rear-stand', category: 'tools', label: 'Opcja: stojak pod tylny wahacz', note: 'Bez niego przetaczasz motocykl po kawałku na stopce bocznej.', modules: [...CHAIN, ...WASH, ...WINTER] },
+  { id: 'rear-stand', category: 'tools', label: 'Stojak pod tylny wahacz', note: 'Bez niego przetaczasz motocykl po kawałku na stopce bocznej.', modules: [...CHAIN, ...WASH, ...WINTER] },
   { id: 'chain-brush', category: 'tools', label: 'Szczotka do łańcucha', note: 'Trzymaj ją osobno. Nie dotyka lakieru ani hamulców.', modules: [...CHAIN, ...WASH, ...WINTER] },
   { id: 'ruler', category: 'tools', label: 'Miarka lub linijka', modules: CHAIN },
-  { id: 'adjuster-keys', category: 'tools', label: 'Dwa klucze płaskie do napinaczy łańcucha', modules: CHAIN, sizes: ['chainAdjusterMm'] },
+  { id: 'adjuster-keys', category: 'tools', label: 'Dwa klucze płaskie do napinaczy łańcucha', modules: CHAIN },
   { id: 'drain-pan', category: 'tools', label: 'Miska na olej', note: 'Większa, niż wynosi pojemność silnika.', modules: OIL },
   { id: 'funnel', category: 'tools', label: 'Lejek i miarka do oleju', modules: OIL },
   { id: 'buckets', category: 'tools', label: 'Dwa wiadra i miękka gąbka', note: 'Jedno z szamponem, drugie do płukania gąbki.', modules: WASH },
@@ -200,7 +202,19 @@ const BASIC: ToolItem[] = [
   { id: 'p-cotter', category: 'parts', label: 'Zawleczka nakrętki tylnej osi', note: 'Tylko jeśli u Ciebie jest. Sprawdź przed zakupem.', modules: CHAIN },
 ];
 
-const usedIn = (id: string) => (Object.keys(BAG) as ManualId[]).filter((m) => BAG[m].split(' ').includes(id));
-export const TOOL_ITEMS: ToolItem[] = [...BASIC, ...EXTRA.map((t) => ({ ...t, modules: [] }))].map((t) => ({ ...t, modules: [...t.modules, ...usedIn(t.id)] }));
+/** Rzeczy, które ułatwiają pracę, ale jej nie blokują. Lista prac zawęża to do wybranych. */
+const EASIER: Record<string, ModuleId[] | 'all'> = {
+  'headstock-stand': ['forks'], 'rear-stand': ['chain', 'wash', 'winter'], 'thread-glue': ['bolts'],
+  'check-valve': 'all', marker: 'all', lamp: 'all', phone: 'all', 'magnet-tray': 'all', 'fuse-puller': 'all', cardboard: 'all', 'bike-cover': 'all', wax: 'all', penetrant: 'all', 'contact-spray': 'all',
+  'soft-brush': 'all', 'p-cap-orings': 'all', 'p-bleeder': 'all', 'p-strainer-oring': 'all', 'p-cotter': 'all', straightedge: ['oil_pump'],
+};
+const manualIds = Object.keys(BAG) as ManualId[];
+/** Suwmiarka jest potrzebna wszędzie tam, gdzie trzeba dobrać klucz do łba. */
+const MEASURED = [...new Set(FASTENERS.filter((f) => f.drive !== 'cross').flatMap((f) => f.jobs))];
+const usedIn = (id: string): ModuleId[] => [...manualIds.filter((m) => BAG[m].split(' ').includes(id)), ...(id === 'caliper-gauge' ? MEASURED : [])];
+export const TOOL_ITEMS: ToolItem[] = [...BASIC, ...EXTRA.map((t) => ({ ...t, modules: [] as ModuleId[] }))].map((t) => {
+  const modules = [...new Set([...t.modules, ...usedIn(t.id)])], e = EASIER[t.id];
+  return { ...t, modules, optional: e === 'all' ? modules : modules.filter((m) => e?.includes(m)) };
+});
 /** Tylko do testu: każda nazwa z listy musi istnieć. */
-export const BAG_IDS = [...new Set(Object.values(BAG).flatMap((x) => x.split(' ')))];
+export const BAG_IDS = [...new Set([...Object.values(BAG).flatMap((x) => x.split(' ')), ...Object.keys(EASIER)])];

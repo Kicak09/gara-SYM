@@ -1,11 +1,12 @@
 import { useId, useState } from 'react';
-import type { Component, ForkLeak, Origin, RearBrake, ToolSizeKey } from '../types';
+import type { Component, ForkLeak, ModuleId, Origin, RearBrake, ToolSizeKey } from '../types';
 import { COMPONENT_LABELS, resolveSpec } from '../data/specs';
 import { VARIANT_BY_ID } from '../data/variants';
-import { MEASUREMENT_BY_ID, TOOL_SIZE_LABELS } from '../data/measurements';
+import { MEASUREMENT_BY_ID } from '../data/measurements';
+import { DRIVES, drivesFor, FASTENER_BY_KEY, HOW, parseSize, shortName, sizeLeads, sizeText, writeSize, type Drive } from '../data/fasteners';
 import { discVerdict } from '../engine/rules';
-import { now, useApp } from '../hooks/app';
-import { Badge, Note, Segmented } from './ui';
+import { go, now, useApp } from '../hooks/app';
+import { Badge, Icon, Note, Segmented } from './ui';
 
 /** Parametr z jawnym statusem. Edytor wymaga źródła, bez niego wartość pozostaje niepotwierdzona. */
 export function SpecCard({ id }: { id: string }) {
@@ -93,14 +94,80 @@ export function MeasureGroup({ ids }: { ids: string[] }) {
   );
 }
 
-export function ToolSizeField({ k }: { k: ToolSizeKey }) {
+/** Wybór rozmiaru palcem: rodzaj łba, typowe rozmiary i pole na inny. */
+export function SizeEditor({ k }: { k: ToolSizeKey }) {
   const { state, dispatch } = useApp();
-  const uid = useId();
-  const v = state.toolSizes[k];
+  const f = FASTENER_BY_KEY[k], kinds = drivesFor(f), uid = useId();
+  const saved = state.toolSizes[k] ?? '', now0 = parseSize(f, saved);
+  const [drive, setDrive] = useState<Drive>(now0.drive);
+  const size = saved && now0.drive === drive ? now0.size : '', d = DRIVES[drive];
+  const save = (v: string) => dispatch({ type: 'TOOL_SIZE', key: k, value: writeSize(f, drive, v) });
+  const change = (to: Drive) => { setDrive(to); if (saved && to !== now0.drive) dispatch({ type: 'TOOL_SIZE', key: k, value: '' }); };
   return (
-    <div className="flex items-center gap-3">
-      <label htmlFor={uid} className="min-w-0 flex-1 leading-snug">{TOOL_SIZE_LABELS[k]}{!v && <span className="block text-base text-warn">rozmiar do sprawdzenia</span>}</label>
-      <input id={uid} className={`field num max-w-28 ${v ? 'border-ok/60' : 'border-warn/60'}`} value={v ?? ''} placeholder="?" onChange={(e) => dispatch({ type: 'TOOL_SIZE', key: k, value: e.target.value })} />
+    <div className="space-y-3">
+      {kinds.length > 1 && <Segmented<Drive> label="Jaki łeb ma śruba" value={drive} onChange={change} options={kinds.map((x) => ({ id: x, label: DRIVES[x].label }))} />}
+      {d.sizes.length > 0 && (
+        <div role="group" aria-label={`Rozmiar: ${d.word}`} className="grid grid-cols-[repeat(auto-fill,minmax(3.75rem,1fr))] gap-2">
+          {d.sizes.map((s) => <button key={s} type="button" aria-pressed={size === s} onClick={() => save(size === s ? '' : s)} className={`num min-h-12 rounded-md border px-1 text-lg ${size === s ? 'border-ok bg-ok/15 text-ok' : 'border-line bg-raised active:bg-line'}`}>{s}</button>)}
+        </div>
+      )}
+      <div className="flex items-center gap-3">
+        <label htmlFor={uid} className="flex-1 leading-snug">{d.sizes.length ? 'Inny rozmiar' : 'Zmierzona średnica'}</label>
+        <input id={uid} className={`field num max-w-36 ${size ? 'border-ok/60' : ''}`} value={d.sizes.includes(size) ? '' : size} placeholder={d.placeholder} autoComplete="off" onChange={(e) => save(e.target.value)} />
+        {drive !== 'cross' && drive !== 'torx' && <span className="num text-mute">mm</span>}
+      </div>
+    </div>
+  );
+}
+
+/** Trop z serwisówek. Nigdy nie jest rozmiarem, dopóki ktoś go nie zmierzy. */
+export function SizeLeads({ k }: { k: ToolSizeKey }) {
+  const leads = sizeLeads(FASTENER_BY_KEY[k]);
+  if (!leads.length) return null;
+  return <div className="text-base text-mute"><p className="font-semibold text-warn">Trop z innych wersji Wolfa, do sprawdzenia</p><ul className="mt-1 list-disc space-y-1 pl-5">{leads.map((l) => <li key={l}>{l}</li>)}</ul></div>;
+}
+
+export function HowTo({ drive }: { drive: Drive }) {
+  const h = HOW[drive];
+  return (
+    <div className="space-y-2">
+      <p className="text-base text-mute">Czym: {h.tool.charAt(0).toLowerCase() + h.tool.slice(1)}.</p>
+      <ol className="space-y-2">{h.steps.map((s, i) => <li key={s} className="flex gap-3 leading-snug"><span className="num text-wolf">{i + 1}</span><span>{s}</span></li>)}</ol>
+      {h.without && <p className="border-l-2 border-wolf pl-3 text-mute">{h.without}</p>}
+    </div>
+  );
+}
+
+/** Wiersz z jedną śrubą: nazwa, rozmiar albo brak, dotknięcie prowadzi do pomiaru na modelu. */
+export function FastenerRow({ k, job }: { k: ToolSizeKey; job: ModuleId }) {
+  const { state } = useApp();
+  const f = FASTENER_BY_KEY[k], v = state.toolSizes[k];
+  return (
+    <button type="button" onClick={() => go(`zmierz/${k}/${job}`)} className={`flex min-h-14 w-full items-center gap-3 rounded-md border px-3 py-2 text-left leading-snug active:bg-line ${v ? 'border-ok/50 bg-ok/8' : 'border-line bg-raised'}`}>
+      <span className="min-w-0 flex-1">{shortName(f)}{f.hidden && !v && <span className="block text-base text-mute">{f.hidden}</span>}</span>
+      <span className={`shrink-0 text-right font-semibold ${v ? 'num text-ok' : 'text-warn'}`}>{v ? sizeText(f, v) : 'zmierz'}</span><Icon name="next" className="size-5 text-mute" />
+    </button>
+  );
+}
+
+/** Ta sama śruba w ustawieniach: rozwijana, z polem i skrótem do pokazu 3D. */
+export function FastenerCard({ k }: { k: ToolSizeKey }) {
+  const { state } = useApp();
+  const f = FASTENER_BY_KEY[k], v = state.toolSizes[k];
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`rounded-lg border bg-panel ${v ? 'border-ok/50' : 'border-warn/60'}`}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left leading-snug">
+        <span className="min-w-0 flex-1 font-semibold">{shortName(f)}</span><span className={v ? 'num text-ok' : 'text-warn'}>{v ? sizeText(f, v) : 'brak'}</span><Icon name={open ? 'up' : 'down'} className="size-5 text-mute" />
+      </button>
+      {open && (
+        <div className="space-y-4 px-4 pb-4">
+          {f.hidden && <p className="text-mute">{f.hidden}</p>}{f.note && <p>{f.note}</p>}
+          <SizeEditor k={k} />
+          <button type="button" className="btn btn-quiet w-full" onClick={() => go(`zmierz/${k}`)}><Icon name="play" className="size-5" />Pokaż, jak to zmierzyć</button>
+          <SizeLeads k={k} />
+        </div>
+      )}
     </div>
   );
 }

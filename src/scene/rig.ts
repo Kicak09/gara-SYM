@@ -131,7 +131,26 @@ export class Rig {
       pos.add(new THREE.Vector3(...a.off)).addScaledVector(y, (free ? 0 : 0.004) + (1 - e) * 0.05);
       if (a.rub) pos.addScaledVector(new THREE.Vector3(...a.rub.p), Math.sin(k * a.rub.n * Math.PI * 2));
       n.position.copy(pos); n.scale.setScalar(Math.max(0.01, e)); n.visible = true;
+      if (a.tool === 'vernier') {
+        // Szczęki zamykają się na dwóch równoległych ściankach łba, a jego środek zostaje pośrodku.
+        const h = this.headOf(a.on, target), shut = Math.min(1, Math.max(0, (k - 0.22) / 0.3)), gap = h.r * Math.sqrt(3) + (1 - shut * shut * (3 - 2 * shut)) * 0.014;
+        // Sześciokąt ma trzy pary ścianek. Wybiera tę, przy której suwmiarka stoi twarzą do kamery.
+        const seen = a.face ? new THREE.Vector3(...a.face) : z, best = [0, 1, 2, 3, 4, 5].map((i) => h.turn + (i * Math.PI) / 3).sort((p, q) => z.clone().applyAxisAngle(y, q).dot(seen) - z.clone().applyAxisAngle(y, p).dot(seen))[0]!;
+        n.rotateY(best); n.position.addScaledVector(y, h.base).addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(n.quaternion), -gap / 2); this.nodes.vernierSlide!.position.set(gap, 0, 0);
+      }
     }
+  }
+
+  private heads = new Map<string, { r: number; base: number; turn: number }>();
+  /** Łeb śruby odczytany z siatki: promień sześciokąta, wysokość podstawy i obrót ścianek. */
+  headOf(id: string, n: THREE.Object3D): { r: number; base: number; turn: number } {
+    const hit = this.heads.get(id); if (hit) return hit;
+    const src = id.includes('#') ? n.parent! : n, off = id.includes('#') ? n.position : new THREE.Vector3(), p: THREE.Vector3[] = [], v = new THREE.Vector3(), reach = id.includes('#') ? 0.011 : 0.03;
+    if (n.userData.bolt) for (const c of src.children) if (c instanceof THREE.Mesh) { const a = c.geometry.getAttribute('position'); c.updateMatrix(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(c.matrix).sub(off); if (Math.hypot(v.x, v.z) < reach && v.y > -0.004) p.push(v.clone()); } }
+    const top = p.reduce((m, q) => Math.max(m, q.y), -1), ring = p.filter((q) => q.y > top - 0.0004), r = ring.reduce((m, q) => Math.max(m, Math.hypot(q.x, q.z)), 0), corner = ring.find((q) => Math.hypot(q.x, q.z) > r * 0.995);
+    // Ścianka leży w połowie drogi między rogami, stąd pół kroku sześciokąta.
+    const out = r > 0.002 ? { r: Math.min(r, 0.024), base: Math.max(0, top * 0.35), turn: corner ? Math.atan2(-corner.z, corner.x) + Math.PI / 6 : 0 } : { r: 0.007, base: 0, turn: 0 };
+    this.heads.set(id, out); return out;
   }
 
   /** Płynące krople w przewodzie hamulcowym. */

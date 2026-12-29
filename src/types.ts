@@ -53,11 +53,23 @@ export interface Measurement {
   note: string | null;
 }
 
+/** Każde mocowanie, które coś w instrukcji odkręca. Opis jest w `data/fasteners.ts`. */
 export type ToolSizeKey =
-  | 'forkUpperPinchBoltMm' | 'forkLowerPinchBoltMm' | 'forkTopCapMm' | 'forkBottomDamperAllenMm'
-  | 'frontAxleNutAndBoltMm' | 'frontCaliperMountBoltsMm' | 'frontCaliperPadPinMm' | 'frontBleederValveHexMm'
-  | 'rearCaliperMountBoltsMm' | 'rearCaliperPadPinMm' | 'rearBleederValveHexMm' | 'masterCylinderCoverScrewsType'
-  | 'rearAxleNutMm' | 'chainAdjusterMm' | 'oilDrainBoltMm' | 'oilStrainerCapMm';
+  | 'forkUpperPinchBoltMm' | 'forkLowerPinchBoltMm' | 'forkTopCapMm' | 'forkBottomDamperAllenMm' | 'frontFenderBolts'
+  | 'frontAxleNutAndBoltMm' | 'handlebarClampBolts' | 'barEndScrews' | 'stemNut' | 'steeringRingNut'
+  | 'frontCaliperMountBoltsMm' | 'frontCaliperPadPinMm' | 'frontBleederValveHexMm' | 'rearCaliperMountBoltsMm' | 'rearCaliperPadPinMm'
+  | 'rearBleederValveHexMm' | 'masterCylinderCoverScrewsType' | 'brakeHoseBolt' | 'masterClampBolts' | 'brakeLeverPivot'
+  | 'rearPumpBolts' | 'discBolts' | 'brakePedalBolt' | 'stopSwitchNut' | 'rearAxleNutMm'
+  | 'chainAdjusterMm' | 'sprocketCoverBolts' | 'frontSprocketBolts' | 'rearSprocketNuts' | 'shockBolts'
+  | 'shockPreloadRing' | 'swingarmPivot' | 'rearHoseClip' | 'oilDrainBoltMm' | 'oilStrainerCapMm'
+  | 'sparkPlug' | 'seatBolts' | 'airboxScrews' | 'headCoverBolts' | 'fuelPumpBolts'
+  | 'fuelUnitScrews' | 'injectorBolt' | 'intakeClamp' | 'throttleAdjuster' | 'clutchAdjuster'
+  | 'switchScrews' | 'batteryTerminals' | 'starterBolts' | 'starterCableNut' | 'coilBolts'
+  | 'hornBolt' | 'headlightBolts' | 'winkerScrew' | 'exhaustNuts' | 'mufflerBolt'
+  | 'engineFrontBolts' | 'engineRearBolts' | 'gearLeverBolt' | 'engineCoverBolts' | 'clutchSpringBolts'
+  | 'clutchNut' | 'oilPumpScrews' | 'shiftBolts' | 'flywheelNut' | 'statorBolts'
+  | 'tappetNut' | 'headNuts' | 'headSideBolts' | 'camChainTensioner' | 'camSprocketBolts'
+  | 'crankcaseBolts';
 
 export interface BikeProfile {
   oemModelCode: string;

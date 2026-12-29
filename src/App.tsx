@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
-import type { ModuleId } from './types';
+import type { ModuleId, ToolSizeKey } from './types';
 import { MODULE_BY_ID } from './data/procedures';
 import { AppProvider, useApp, useRoute } from './hooks/app';
 import { Icon } from './components/ui';
@@ -10,7 +10,9 @@ import { Addons } from './views/Addons';
 import { Service } from './views/Service';
 import { isPreview, ModuleView } from './views/ModuleView';
 import { Bag } from './views/Bag';
-import { Measurements } from './views/Measurements';
+import { Settings } from './views/Settings';
+import { Measure } from './views/Measure';
+import { FASTENER_BY_KEY } from './data/fasteners';
 import { Bike } from './views/Bike';
 import { Brief, Log } from './views/Log';
 import { Variants } from './views/Variants';
@@ -18,7 +20,7 @@ import { Safety } from './views/Safety';
 
 const TABS = [
   { id: '', label: 'Garaż', icon: 'garage' }, { id: 'serwis', label: 'Serwis', icon: 'wrench' }, { id: 'dodatki', label: 'Dodatki', icon: 'plus' }, { id: 'torba', label: 'Torba', icon: 'bag' },
-  { id: 'pomiary', label: 'Pomiary', icon: 'gauge' }, { id: 'motocykl', label: 'Motocykl', icon: 'bike' },
+  { id: 'ustawienia', label: 'Ustawienia', icon: 'sliders' }, { id: 'motocykl', label: 'Motocykl', icon: 'bike' },
 ];
 const decode = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 
@@ -29,16 +31,18 @@ function Shell() {
   const [page = '', a, b, c] = useRoute();
   const main = useRef<HTMLElement>(null);
   const inJob = page === 'praca' && !!a && a in MODULE_BY_ID;
-  const tab = ['wersja', 'dziennik', 'bhp'].includes(page) ? 'motocykl' : TABS.some((t) => t.id === page) ? page : '';
-  const is3d = inJob ? isPreview(a as ModuleId, b, state.profile.rear) : page === 'dodatki' || page === 'serwis' || tab === '';
+  const measuring = page === 'zmierz' && !!a && a in FASTENER_BY_KEY, full = inJob || measuring;
+  const tab = page === 'pomiary' ? 'ustawienia' : ['wersja', 'dziennik', 'bhp'].includes(page) ? 'motocykl' : TABS.some((t) => t.id === page) ? page : '';
+  const is3d = inJob ? isPreview(a as ModuleId, b, state.profile.rear) : measuring || page === 'dodatki' || page === 'serwis' || tab === '';
   const key = [page, a, b, c].join('/');
   useEffect(() => { if (!is3d) main.current?.focus({ preventScroll: true }); }, [key, is3d]);
 
   const view = inJob ? <ModuleView key={a} id={a as ModuleId} sub={b} stepId={c} />
+    : measuring ? <Measure k={a as ToolSizeKey} {...(b && b in MODULE_BY_ID ? { job: b as ModuleId } : {})} />
     : page === 'dodatki' ? <Addons id={a} />
       : page === 'serwis' ? <Service sub={a} />
       : page === 'torba' ? <Bag />
-        : page === 'pomiary' ? <Measurements sub={a} />
+        : tab === 'ustawienia' ? <Settings sub={a} job={b} />
           : page === 'motocykl' ? <Bike />
             : page === 'wersja' ? <Variants />
               : page === 'bhp' ? <Safety />
@@ -46,14 +50,14 @@ function Shell() {
                   : <Garage />;
   const unsaved = !saved && <p role="alert" className="mb-4 rounded-md border border-stop bg-panel p-3">Ta przeglądarka nie zapisuje danych, np. w trybie prywatnym. Zapisz kopię w zakładce Motocykl, zanim zamkniesz stronę.</p>;
   return (
-    <div className={inJob ? 'no-nav' : 'with-nav'}>
+    <div className={full ? 'no-nav' : 'with-nav'}>
       <StageProvider active={is3d}>
-        {!inJob && (
+        {!full && (
           <nav aria-label="Główna nawigacja" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:top-0 lg:bottom-auto lg:border-t-0 lg:border-b">
             <div className="mx-auto flex max-w-5xl">
               {TABS.map((t) => (
                 <a key={t.id} href={`#/${t.id}`} aria-current={tab === t.id ? 'page' : undefined}
-                  className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold min-[400px]:text-sm lg:flex-row lg:gap-2 lg:text-base ${tab === t.id ? 'text-wolf' : 'text-mute'}`}><Icon name={t.icon} />{t.label}</a>
+                  className={`flex min-h-16 flex-auto flex-col items-center justify-center gap-0.5 text-xs font-semibold min-[400px]:text-sm lg:flex-row lg:gap-2 lg:text-base ${tab === t.id ? 'text-wolf' : 'text-mute'}`}><Icon name={t.icon} />{t.label}</a>
               ))}
             </div>
           </nav>
