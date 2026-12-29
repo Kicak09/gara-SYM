@@ -35,7 +35,7 @@ export function Garage() {
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-(--nav-top) z-10 flex lg:right-[27rem] items-start justify-between gap-3 p-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
-        <div><h1 className="text-4xl">Wolf 125</h1><p className="text-mute">SB125Ni, 2012</p></div>
+        <div><h1 className="hud-text text-4xl">Wolf 125</h1><p className="hud-text">SB125Ni, 2012</p></div>
         <ViewButtons />
       </header>
       <section ref={sheet} className="sheet" aria-label="Praca w garażu">

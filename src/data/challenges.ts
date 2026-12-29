@@ -147,4 +147,85 @@ export const CHALLENGES: Challenge[] = [
       { text: 'Kupuję nową, zamkniętą', ok: true, feedback: 'Starą oddaj w PSZOK.' },
     ],
   },
+  {
+    id: 'chain-finger', modules: ['chain', 'wash'], critical: true, title: 'Szybciej na włączonym silniku',
+    situation: 'Motocykl stoi na tylnym stojaku. Czyszczenie łańcucha szmatką idzie wolno.',
+    options: [
+      { text: 'Odpalam silnik, wrzucam jedynkę i trzymam szmatkę', ok: false, feedback: 'Zębatka wciąga szmatkę razem z palcami. Tak ludzie tracą palce.' },
+      { text: 'Kręcę kołem ręką, kluczyk mam w kieszeni', ok: true, feedback: 'Wolniej, ale bezpiecznie. Nikt nie uruchomi silnika.' },
+    ],
+  },
+  {
+    id: 'chain-tight', modules: ['chain'], title: 'Jak mocno napiąć',
+    situation: 'Łańcuch wisi. Kręcisz napinaczami i zastanawiasz się, kiedy przestać.',
+    options: [
+      { text: 'Napinam, aż przestanie się ruszać', ok: false, feedback: 'Gdy zawieszenie się ugnie, taki łańcuch rozerwie się albo zniszczy łożyska.' },
+      { text: 'Zostawiam luz z Pomiarów w najciaśniejszym miejscu', ok: true, feedback: 'Łańcuch zużywa się nierówno. Najciaśniejsze miejsce decyduje.' },
+      { text: 'Mierzę raz i ustawiam', ok: false, feedback: 'Pół obrotu dalej luz może być dwa razy mniejszy.' },
+    ],
+  },
+  {
+    id: 'chain-marks', modules: ['chain'], title: 'Różne kreski',
+    situation: 'Lewy znacznik na wahaczu pokazuje trzecią kreskę, prawy czwartą.',
+    options: [
+      { text: 'Dokręcam oś, luz się zgadza', ok: false, feedback: 'Koło stoi krzywo. Motocykl będzie ściągał, a łańcuch zje zębatkę.' },
+      { text: 'Wyrównuję napinacze i mierzę luz od nowa', ok: true, feedback: 'Najpierw prosto, potem luz, na końcu oś.' },
+    ],
+  },
+  {
+    id: 'oil-window', modules: ['oil'], title: 'Okienko jest puste',
+    situation: 'Motocykl stoi na stopce bocznej. W okienku po prawej nie widać oleju.',
+    options: [
+      { text: 'Dolewam, aż się pojawi', ok: false, feedback: 'Na stopce olej ucieka na lewą stronę. Przelejesz silnik.' },
+      { text: 'Proszę kogoś, żeby trzymał motocykl pionowo, i patrzę jeszcze raz', ok: true, feedback: 'Poziom ma sens tylko na prosto stojącym motocyklu.' },
+    ],
+  },
+  {
+    id: 'oil-drain-force', modules: ['oil'], critical: true, title: 'Śruba spustowa jeszcze trochę idzie',
+    situation: 'Śruba jest dociągnięta z nową podkładką. Czujesz, że pójdzie jeszcze ćwierć obrotu.',
+    options: [
+      { text: 'Dociągam, na pewno nie wycieknie', ok: false, feedback: 'Gwint jest w aluminium. Zerwiesz go i silnik trzeba naprawiać.' },
+      { text: 'Zostawiam i po uruchomieniu sprawdzam, czy jest sucho', ok: true, feedback: 'Uszczelnia podkładka, nie siła.' },
+    ],
+  },
+  {
+    id: 'oil-car', modules: ['oil'], title: 'Olej z samochodu',
+    situation: 'W garażu stoi pełna bańka oleju do samochodu o tej samej lepkości.',
+    options: [
+      { text: 'Lepkość się zgadza, wlewam', ok: false, feedback: 'Sprzęgło pracuje w tym oleju. Dodatki z oleju samochodowego mogą sprawić, że będzie się ślizgać.' },
+      { text: 'Kupuję olej motocyklowy z oznaczeniem JASO MA', ok: true, feedback: 'To oznaczenie dla mokrych sprzęgieł.' },
+    ],
+  },
+  {
+    id: 'wash-pressure', modules: ['wash'], title: 'Myjka pod ręką',
+    situation: 'Na myjni samoobsługowej lanca pod ciśnieniem zmyłaby błoto w minutę.',
+    options: [
+      { text: 'Celuję w piasty i główkę ramy, tam jest najgorzej', ok: false, feedback: 'Woda przejdzie za uszczelnienia i wypłucze smar z łożysk.' },
+      { text: 'Biorę słaby strumień i omijam łożyska, licznik i wtyczki', ok: true, feedback: 'Błoto odmięknie od piany, nie od ciśnienia.' },
+    ],
+  },
+  {
+    id: 'wash-brakes', modules: ['wash'], critical: true, title: 'Prosto z mycia na drogę',
+    situation: 'Motocykl jest czysty i jeszcze mokry. Wyjeżdżasz na ulicę.',
+    options: [
+      { text: 'Jadę normalnie, wiatr wysuszy', ok: false, feedback: 'Pierwsze hamowanie będzie dużo słabsze, niż pamiętasz.' },
+      { text: 'Najpierw powoli i kilka lekkich hamowań przodem i tyłem', ok: true, feedback: 'Tarcze wyschną i hamulce wrócą do siły.' },
+    ],
+  },
+  {
+    id: 'battery-order', modules: ['winter'], critical: true, title: 'Która klema pierwsza',
+    situation: 'Wyjmujesz akumulator na zimę. Klucz masz na klemie plus.',
+    options: [
+      { text: 'Odkręcam plus, kolejność nie ma znaczenia', ok: false, feedback: 'Jeśli klucz dotknie ramy, zrobisz zwarcie. Minus jest nadal połączony z całą ramą.' },
+      { text: 'Przechodzę na minus i dopiero potem odkręcam plus', ok: true, feedback: 'Bez minusa klucz może dotknąć ramy i nic się nie stanie. Przy zakładaniu odwrotnie.' },
+    ],
+  },
+  {
+    id: 'winter-start', modules: ['winter'], title: 'Odpalanie co tydzień',
+    situation: 'Motocykl stoi całą zimę. Myślisz, żeby co tydzień odpalić go na pięć minut.',
+    options: [
+      { text: 'Tak, silnik się nie zastoi', ok: false, feedback: 'W zimnym silniku i tłumiku zbiera się woda, a akumulator traci więcej, niż dostaje.' },
+      { text: 'Nie ruszam go, a akumulator ładuję raz w miesiącu', ok: true, feedback: 'Spokojny postój po dobrym przygotowaniu szkodzi mniej.' },
+    ],
+  },
 ];

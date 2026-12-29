@@ -33,7 +33,7 @@ export class Stage {
   private svg: SVGSVGElement; private pills: { el: HTMLDivElement; line: SVGLineElement; dot: SVGCircleElement; tag: Tag }[] = [];
   private off: (() => void)[] = [];
 
-  constructor(private canvas: HTMLCanvasElement, private overlay: HTMLElement, private opt: { fixedQuality?: boolean } = {}) {
+  constructor(readonly canvas: HTMLCanvasElement, private overlay: HTMLElement, private opt: { fixedQuality?: boolean } = {}) {
     this.loop = this.loop.bind(this);
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.fixedQuality }));
     r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false;
@@ -85,7 +85,7 @@ export class Stage {
   /* ---------- rysowanie ---------- */
   invalidate(): void { this.dirty = true; if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
   private loop(now: number) {
-    this.raf = 0; const raw = (now - this.last) / 1000, dt = Math.min(Math.max(raw, 0), 0.05); this.last = now;
+    this.raf = 0; const raw = (now - this.last) / 1000, dt = Math.min(Math.max(raw, 0), 0.12); this.last = now;
     if (this.w < 2 || this.h < 2) return;
     let busy = false;
     if (this.playing && this.sc) { this.t += dt; if (this.t >= this.sc.dur) { this.t = this.sc.dur; this.playing = false; } busy = this.playing; }

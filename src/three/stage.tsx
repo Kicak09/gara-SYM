@@ -30,7 +30,7 @@ export function StageProvider({ active, children }: { active: boolean; children:
   }, [s]);
   return (
     <Ctx.Provider value={s}>
-      <div className={`fixed inset-0 z-0 bg-bg ${active ? '' : 'hidden'}`}>
+      <div className={`fixed inset-x-0 top-(--nav-top) bottom-(--nav) z-0 bg-bg ${active ? '' : 'hidden'}`}>
         <canvas ref={canvas} className="absolute inset-0 size-full" role="img" aria-label="Garaż z modelem motocykla Wolf 125. Opis tego, co widać, jest w panelu obok." />
         <div ref={overlay} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true" />
         {s.status === 'loading' && <p role="status" className="absolute inset-x-0 top-1/3 text-center font-head text-3xl text-mute">Otwieram garaż</p>}
@@ -46,8 +46,8 @@ export function useInsets(sheet: RefObject<HTMLElement | null>, top = 56): void 
   useEffect(() => {
     const el = sheet.current; if (!stage || !el) return;
     const f = () => {
-      const r = el.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, side = getComputedStyle(el).getPropertyValue('--side').trim() === '1';
-      stage.setInsets(side ? { right: W - r.left, bottom: 0, top } : { right: 0, bottom: Math.min(H - r.top, H * 0.62), top });
+      const r = el.getBoundingClientRect(), c = stage.canvas.getBoundingClientRect(), side = getComputedStyle(el).getPropertyValue('--side').trim() === '1';
+      stage.setInsets(side ? { right: c.right - r.left, bottom: 0, top } : { right: 0, bottom: Math.max(0, Math.min(c.bottom - r.top, c.height * 0.62)), top });
     };
     const o = new ResizeObserver(f); o.observe(el); window.addEventListener('resize', f); f();
     return () => { o.disconnect(); window.removeEventListener('resize', f); };

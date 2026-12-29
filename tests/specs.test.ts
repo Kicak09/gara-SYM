@@ -74,5 +74,6 @@ describe('spójność danych', () => {
 
   it('każde pytanie ma dokładnie jedną dobrą odpowiedź', () => {
     for (const c of CHALLENGES) expect(c.options.filter((o) => o.ok), c.id).toHaveLength(1);
+    for (const m of MODULES) { expect(CHALLENGES.filter((c) => c.modules.includes(m.id)).length, m.id).toBeGreaterThan(1); expect(TOOL_ITEMS.filter((t) => t.modules.includes(m.id)).length, m.id).toBeGreaterThan(5); }
   });
 });

@@ -33,7 +33,7 @@ export function Addons({ id }: { id?: string }) {
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-(--nav-top) z-10 flex lg:right-[27rem] items-start justify-between gap-3 p-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
-        <div><h1 className="text-4xl">Dodatki</h1><p className="text-mute">{on.length ? `Na motocyklu: ${on.length}` : 'Przymierz na swoim Wolfie'}</p></div>
+        <div><h1 className="hud-text text-4xl">Dodatki</h1><p className="hud-text">{on.length ? `Na motocyklu: ${on.length}` : 'Przymierz na swoim Wolfie'}</p></div>
         <ViewButtons />
       </header>
       <section ref={sheet} className="sheet" aria-label="Dodatki do motocykla">

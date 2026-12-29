@@ -20,7 +20,7 @@ export function Simulator({ mod, stepId }: { mod: ModuleDef; stepId?: string }) 
   const step = mod.steps[i]!, last = i === mod.steps.length - 1, notice = moduleNotice(state, mod.id);
   const to = (n: number) => { setList(false); go(`praca/${mod.id}/podglad/${mod.steps[n]!.id}`); };
   useInsets(sheet, 72);
-  useEffect(() => { dispatch({ type: 'LOOK', module: mod.id, step: step.id }); body.current?.scrollTo(0, 0); }, [dispatch, mod.id, step.id]);
+  useEffect(() => { dispatch({ type: 'LOOK', module: mod.id, step: step.id }); body.current?.scrollTo(0, 0); setOpen(false); }, [dispatch, mod.id, step.id]);
   useEffect(() => {
     if (!stage || !three) return;
     stage.wear([], []); // instrukcja pokazuje motocykl taki, jaki jest, bez przymierzanych dodatków
@@ -31,14 +31,14 @@ export function Simulator({ mod, stepId }: { mod: ModuleDef; stepId?: string }) 
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-10 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:right-[27rem]">
-        <div className="flex items-start gap-2">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:right-[27rem]">
+        <div className="flex items-start gap-2 *:pointer-events-auto">
           <button type="button" className="hud-btn" aria-label="Wróć do garażu" onClick={() => go('')}><Icon name="back" /></button>
           <button type="button" className="hud-btn min-w-0" aria-expanded={list} onClick={() => setList(!list)}><Icon name="list" className="size-5" /><span className="num text-wolf">{i + 1}/{mod.steps.length}</span><span className="hidden truncate sm:inline">{mod.short}</span></button>
-          <span className="flex-1" /><ViewButtons />
+          <span className="pointer-events-none! flex-1" /><ViewButtons />
         </div>
         {list && (
-          <nav aria-label="Kroki" className="mt-2 max-h-[60dvh] overflow-y-auto rounded-xl border border-line bg-panel p-2 sm:max-w-md">
+          <nav aria-label="Kroki" className="pointer-events-auto mt-2 max-h-[60dvh] overflow-y-auto rounded-xl border border-line bg-panel p-2 sm:max-w-md">
             <p className="px-3 pt-1 font-head text-xl">{mod.title}</p>
             <ol>{mod.steps.map((s, n) => (
               <li key={s.id}>

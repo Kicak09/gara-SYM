@@ -63,9 +63,10 @@
   .sheet-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 0 1rem 1rem; }
   @media (min-width: 64rem), (orientation: landscape) and (max-height: 32rem) {
     .sheet, .sheet[data-open='true'] { --side: 1; left: auto; right: 0; top: var(--nav-top, 0px); width: min(27rem, 46vw); max-height: none; border-radius: 0; border-top: 0; border-left: 1px solid var(--color-line); }
-    .sheet-grab { display: none; }
+    .sheet .sheet-grab { display: none; }
   }
   .hud-btn { @apply inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full border border-line bg-bg/85 px-3 font-semibold text-ink active:bg-raised; }
+  .hud-text { text-shadow: 0 1px 3px #000, 0 0 14px #000; }
   .pin { position: absolute; left: 0; top: 0; max-width: min(15rem, 52vw); border-radius: 8px; border: 2px solid var(--color-wolf); background: rgb(23 25 27 / 0.93); padding: 0.3rem 0.6rem; font-weight: 600; font-size: 1rem; line-height: 1.2; transition: opacity 0.2s; }
   .pin-stop { border-color: var(--color-stop); }
   .pin-ok { border-color: var(--color-ok); }

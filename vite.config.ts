@@ -22,7 +22,7 @@ export default defineConfig({
         id: './',
         name: 'Wolf SB125Ni — Wirtualny Garaż DIY',
         short_name: 'Wolf Garaż',
-        description: 'Lagi, klocki i płyn hamulcowy w żółtym SYM Wolf 125 SB125Ni (2012) — krok po kroku, offline.',
+        description: 'Garaż 3D żółtego SYM Wolf 125 SB125Ni (2012): naprawy i pielęgnacja krok po kroku, dodatki do przymierzenia, offline.',
         lang: 'pl',
         start_url: './',
         scope: './',
