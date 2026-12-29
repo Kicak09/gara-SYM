@@ -1,8 +1,9 @@
 name: Publikacja na GitHub Pages
 
-# Uruchamiana ręcznie: Actions -> Publikacja na GitHub Pages -> Run workflow.
-# Wcześniej trzeba włączyć Settings -> Pages -> Source: GitHub Actions.
 on:
+  push:
+    branches: [claude/trusting-cray-o9ui6l]
+    paths-ignore: ['docs/**', '*.md']
   workflow_dispatch:
 
 permissions:
