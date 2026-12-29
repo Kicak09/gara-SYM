@@ -149,6 +149,8 @@ export function buildBike(m: Mats): Bike {
   buildAddons(node, m, { tilt, face: faceG, swing: sw, wheelF: wf, wheelR: wr, frame: fr, stand, shellTank, rearAxle: R, shock: (root, spring) => buildShock(root, m, spring), tyre: (root, r, w) => buildTyre(root, r, w, 0.09) });
 
   /* ---------- przewody hamulcowe śledzą zaciski ---------- */
+  // Przykład przecieku: mokry pierścień nad golenią i smuga. Widoczny tylko w kroku diagnozy.
+  for (const k of ['R', 'L']) { const l = node(`leak${k}`, nodes[`fork${k}`]!), a = adder(l); a(new THREE.TorusGeometry(0.0182, 0.0022, 8, 36).rotateX(Math.PI / 2), m.fluidOld, [0, 0.384, 0]); a(box(0.007, 0.17, 0.002, 0.001), m.fluidOld, [0.004, 0.27, k === 'R' ? 0.0245 : -0.0245]); a(new THREE.SphereGeometry(0.0045, 12, 10), m.fluidOld, [0.004, 0.184, k === 'R' ? 0.025 : -0.025]); l.visible = false; }
   root.updateMatrixWorld(true); steer.attach(faceG);
   const dyn = (id: string, pts: (THREE.Object3D | V3)[], anchor: V3[], r: number): Hose => {
     const h = new THREE.Mesh(new THREE.BufferGeometry(), m.rubber); h.name = id; h.userData.node = true; h.userData.keep = true; h.castShadow = true; tilt.add(h); nodes[id] = h; let key = '';

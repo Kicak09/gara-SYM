@@ -1,8 +1,11 @@
 import { MODULE_BY_ID } from '../../data/procedures';
 import type { ModuleId } from '../../types';
+import { FLUIDS, PADS } from './brakes';
+import { CHAIN, OIL, WASH, WINTER } from './care';
+import { FORKS } from './forks';
 import { after, scene, wait, type Scene, type States } from '../script';
 
-export const SCENES: Record<string, Scene> = {};
+export const SCENES: Record<string, Scene> = { ...FORKS, ...PADS, ...FLUIDS, ...CHAIN, ...OIL, ...WASH, ...WINTER };
 
 const FALLBACK = scene({ t: [0, 0.55, 0], az: 40, el: 12, d: 3.4 }, wait(1));
 const cache = new Map<string, States>();

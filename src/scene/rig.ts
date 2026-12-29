@@ -27,6 +27,7 @@ export class Rig {
     const extra = new THREE.Group(); this.root.add(extra);
     const node = (id: string, parent: THREE.Object3D = extra) => { const g = new THREE.Group(); g.name = id; g.userData.node = true; parent.add(g); this.nodes[id] = g; return g; };
     buildTools(extra, node, m); buildProps(extra, node, m); buildBenchFork(extra, node, m); bake(extra);
+    for (const k of ['F', 'R']) { const h = new THREE.Mesh(new THREE.BufferGeometry(), m.clear); h.name = `bleed${k}`; h.visible = false; h.userData.node = true; this.root.add(h); this.nodes[h.name] = h; }
     this.dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0042, 10, 8), this.dotMat.old, 26); this.dots.visible = false; this.dots.renderOrder = 5; this.dots.frustumCulled = false; this.root.add(this.dots);
     for (const [id, n] of Object.entries(this.nodes)) this.rest.set(id, { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone(), v: n.visible });
     this.nodes.bike = this.bike.root; this.nodes.pose = this.bike.tilt;
@@ -61,7 +62,14 @@ export class Rig {
     }
     this.last = states; this.mask();
     this.root.updateMatrixWorld(true);
-    this.bike.hoses.forEach((h) => h.update());
+    this.bike.hoses.forEach((h) => h.update()); this.bleedHose('F'); this.bleedHose('R');
+  }
+  /** Przezroczysty wężyk od odpowietrznika do słoika. Końce idą za częściami. */
+  private bleedHose(k: 'F' | 'R') {
+    const h = this.nodes[`bleed${k}`] as THREE.Mesh; if (!h.visible) return;
+    const b = this.nodes[`cal${k}_bleeder`]!, tip = b.localToWorld(new THREE.Vector3(0, 0.024, 0)), out = b.localToWorld(new THREE.Vector3(0, 0.07, 0)), j = this.nodes.jar!.getWorldPosition(new THREE.Vector3());
+    const P = [tip, out, new THREE.Vector3(j.x * 0.75 + out.x * 0.25, Math.max(out.y * 0.7, 0.2), j.z * 0.8 + out.z * 0.2), new THREE.Vector3(j.x, 0.12, j.z), new THREE.Vector3(j.x, 0.014, j.z)];
+    h.geometry.dispose(); h.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, false, 'catmullrom', 0.5), 60, 0.0045, 10); h.userData.curve = P;
   }
 
   /** r[0] = pochylenie na stopkę, r[2] = uniesienie przodu, p[1] = uniesienie całości (stopnie i metry). */
@@ -104,7 +112,7 @@ export class Rig {
     for (const a of acts) {
       if (!isActive(a, t)) continue;
       const n = this.nodes[`t:${a.tool}`]!, target = this.nodes[a.on]; if (!target) continue;
-      const pos = new THREE.Vector3(), q = new THREE.Quaternion(); target.getWorldPosition(pos); target.getWorldQuaternion(q);
+      const pos = new THREE.Vector3(), q = new THREE.Quaternion(); pos.copy(a.on === 'cupLOil' ? target.getWorldPosition(pos) : this.anchor(a.on, target)); target.getWorldQuaternion(q);
       const y = a.axis ? new THREE.Vector3(...a.axis).normalize() : UP.clone().applyQuaternion(q);
       const free = !!a.axis || !target.userData.bolt;
       let x = Math.abs(y.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3().crossVectors(y, UP); x.addScaledVector(y, -x.dot(y)).normalize();
@@ -128,22 +136,28 @@ export class Rig {
     this.dots.material = f.old ? this.dotMat.old : this.dotMat.new; this.dots.instanceMatrix.needsUpdate = true; return true;
   }
 
+  private centres = new Map<string, V3>();
+  private anchor(id: string, n: THREE.Object3D): THREE.Vector3 {
+    const v = new THREE.Vector3(), c = FIXED[id] ?? this.centres.get(id); if (c) return v.set(...c).applyMatrix4(n.matrixWorld);
+    if (n.userData.bolt) return n.getWorldPosition(v);
+    // Środek bryły w układzie części. Liczony raz, bo części są sztywne.
+    const inv = n.matrixWorld.clone().invert(), box = new THREE.Box3();
+    n.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.computeBoundingBox(); if (o.geometry.boundingBox) box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld.clone().premultiply(inv))); } });
+    if (box.isEmpty()) return n.getWorldPosition(v);
+    box.getCenter(v); if (id !== 'hoseF' && id !== 'hoseR' && !id.startsWith('bleed')) this.centres.set(id, v.toArray()); return v.applyMatrix4(n.matrixWorld);
+  }
+
   /** Punkt w świecie: nazwa części albo współrzędne. */
   point(t: string | V3, off: V3 = [0, 0, 0]): THREE.Vector3 {
     if (typeof t !== 'string') return new THREE.Vector3(...t).add(new THREE.Vector3(...off));
     const n = this.nodes[t]; if (!n) return new THREE.Vector3(...off);
-    const v = new THREE.Vector3(); const anchor = ANCHORS[t];
-    if (anchor) v.set(...anchor).applyMatrix4(n.matrixWorld); else n.getWorldPosition(v);
-    return v.add(new THREE.Vector3(...off));
+    return this.anchor(t, n).add(new THREE.Vector3(...off));
   }
 }
 
-/** Środki części, których układ współrzędnych zaczyna się gdzie indziej. */
-export const ANCHORS: Record<string, V3> = {
-  tank: [0.13, 0.86, 0], seat: [-0.17, 0.8, 0], pillion: [-0.47, 0.9, 0], tail: [-0.62, 0.84, 0], engine: [0.09, 0.4, 0.09], pipe: [0.27, 0.3, -0.06], muffler: [-0.42, 0.36, 0.2],
-  swingarm: [-0.42, 0.36, 0.11], frame: [0.1, 0.69, 0.06], headlight: [0.64, 0.8, 0], visor: [0.58, 0.96, 0], fender: [0.1, 0.33, 0], shroudR: [0.3, 0.63, 0.17], shroudL: [0.3, 0.63, -0.17], sideR: [-0.05, 0.63, 0.13], sideL: [-0.05, 0.63, -0.13],
-  forkR: [0, 0.42, 0], forkL: [0, 0.42, 0], legR: [0, 0.2, 0], legL: [0, 0.2, 0], tubeR: [0, 0.44, 0], tubeL: [0, 0.44, 0], dustR: [0, 0.36, 0], dustL: [0, 0.36, 0], chain: [-0.4, 0.27, -0.082], sprocketCover: [-0.08, 0.39, -0.11], rests: [-0.17, 0.33, 0.15],
-  pumpR: [-0.185, 0.385, 0.112], calBracketR: [0.02, 0.03, 0.095], headStand: [0.6, 0.2, 0.27], rearStand: [-0.8, 0.1, 0.24], axleStand: [-0.05, 0.2, 0.2], jack: [0, 0.17, 0], cover: [0.13, 0.94, 0], coverTail: [-0.55, 0.92, 0], string: [0.39, 0.64, 0.13], plasticFilm: [0.35, 1.03, 0],
-  hoseF: [0.38, 0.6, 0.09], hoseR: [-0.3, 0.44, 0.112], pan: [0, 0.06, 0], steer: [0.03, 0.6, 0], gear: [0.05, 0.316, -0.17],
-  bfLeg: [0, 0.18, 0], bfTube: [0, 0.5, 0], bfDamper: [0, 0.2, 0], bfSpring: [0, 0.43, 0], bfSpacer: [0, 0.64, 0], bfCap: [0, 0.73, 0], bfBolt: [0, -0.03, 0], bfCopper: [0, -0.028, 0], bfBush: [0, 0.326, 0], bfWasher: [0, 0.336, 0], bfOld: [0, 0.343, 0], bfSeal: [0, 0.343, 0], bfClip: [0, 0.3515, 0], bfDust: [0, 0.365, 0], bfFilm: [0, 0.69, 0], bfPvc: [0, 0.5, 0], bfOil: [0, 0.6, 0],
+/** Punkty, na które patrzy kamera i do których idą etykiety. Reszta części ma tu wyliczony środek bryły. */
+const FIXED: Record<string, V3> = {
+  engine: [0.12, 0.42, 0.13], pipe: [0.02, 0.19, 0.03], muffler: [-0.56, 0.37, 0.2], frame: [-0.07, 0.3, 0.1], swingarm: [-0.45, 0.33, 0.115], headStand: [0.6, 0.2, 0.27], rearStand: [-0.9, 0.05, 0.24], axleStand: [-0.05, 0.2, 0.17],
+  jack: [0, 0.17, 0], rests: [-0.3, 0.36, 0.2], gear: [-0.2, 0.32, -0.18], steer: [0.03, 0.6, 0], bfOil: [0, 1, 0], tail: [-0.8, 0.86, 0.1], seat: [-0.3, 0.82, 0], chain: [-0.4, 0.235, -0.082],
+  bfLeg: [0, 0.18, 0], bfTube: [0, 0.5, 0], bfOld: [0, 0.343, 0], bfSeal: [0, 0.343, 0], bfDust: [0, 0.365, 0],
 };

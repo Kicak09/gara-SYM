@@ -21,6 +21,7 @@ export class Stage {
   private cam = new THREE.PerspectiveCamera(32, 1, 0.03, 30);
   private cur: Cam = { t: new THREE.Vector3(0, 0.55, 0), az: 35, el: 12, d: 4 };
   private from: Cam | null = null; private goal: Cam = this.cur; private k = 1; private kDur = 1;
+  private torch = new THREE.DirectionalLight('#fff4e4');
   private home: View = { t: [0, 0.55, 0], az: 35, el: 12, d: 4 };
   private inset: Insets = { bottom: 0, right: 0, top: 0 };
   private w = 1; private h = 1;
@@ -42,6 +43,8 @@ export class Stage {
     this.rig.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = !(o.material as THREE.Material).transparent; o.receiveShadow = true; } });
     const key = new THREE.SpotLight('#fffaf2', 36, 9, 0.62, 0.7, 1.7); key.position.set(0.9, 2.75, 1.7); key.target.position.set(0, 0.3, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.035; key.shadow.radius = 4; w.add(key, key.target);
     const back = new THREE.SpotLight('#dfeaff', 17, 9, 0.8, 0.9, 1.7); back.position.set(-1.2, 2.75, -1.4); back.target.position.set(0, 0.4, 0); w.add(back, back.target);
+    // Latarka przy kamerze: rozjaśnia lewą stronę, spód silnika i wnętrze kół, gdy patrzysz z bliska.
+    this.torch.intensity = 0.55; w.add(this.torch, this.torch.target);
     const bench = new THREE.PointLight('#ffd9a0', 5, 4, 1.6); bench.position.set(0.86, 1.6, -2.4); w.add(bench); w.add(new THREE.HemisphereLight('#dfe8f2', '#3b3733', 0.5));
     this.svg = document.createElementNS(SVG, 'svg'); this.svg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'); overlay.append(this.svg);
     this.listen(); this.resize(); this.invalidate();
@@ -111,7 +114,7 @@ export class Stage {
     const half = Math.tan(16 * D) * (af < 1.15 ? 1.15 / af : 1);
     const p = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(c.d).add(c.t);
     p.y = Math.max(0.05, Math.min(2.7, p.y)); p.x = Math.max(-3.4, Math.min(3.4, p.x)); if (c.t.z > -1.9) p.z = Math.max(-2.1, p.z);
-    this.cam.position.copy(p); this.cam.lookAt(c.t);
+    this.cam.position.copy(p); this.cam.lookAt(c.t); this.torch.position.copy(this.cam.position); this.torch.position.y += 0.35; this.torch.target.position.copy(this.cur.t);
     this.cam.fov = (2 * Math.atan((half * h) / fh)) / D; this.cam.aspect = w / h;
     this.cam.setViewOffset(w, h, this.inset.right / 2, (this.inset.bottom - this.inset.top) / 2, w, h);
     this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(true);
