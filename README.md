@@ -1,13 +1,14 @@
 # Wolf SB125Ni: Wirtualny Garaż DIY
 
-Aplikacja na telefon, która prowadzi przez serwis jednego motocykla: żółtego SYM Wolf 125 SB125Ni z 2012 roku, bez profesjonalnego garażu. Działa bez internetu.
+Garaż 3D na telefon dla jednego motocykla: żółtego SYM Wolf 125 SB125Ni z 2012 roku. Pokazuje na modelu, jak poprawnie zrobić każdy krok, zanim weźmiesz się do pracy przy prawdziwym motocyklu. Działa bez internetu.
 
-- **Prace:** uszczelniacze i olej w lagach, klocki przód i tył, płyn hamulcowy przód i tył
-- **Trzy tryby:** Przewodnik, Egzamin z symulatorami, Przy motocyklu
-- **Który to Wolf?:** makiety wersji do porównania i rozpoznanie kodu typu z dowodu
-- **Torba, Pomiary, Dziennik**, notatka dla mechanika, kopia danych
+- **Garaż:** obracasz motocykl i dotykasz części, żeby zobaczyć, czym są
+- **Naprawy:** uszczelniacze i olej w lagach, klocki przód i tył, płyn hamulcowy przód i tył
+- **Pielęgnacja:** łańcuch, olej silnikowy, mycie, zimowanie
+- **Dodatki:** 26 części do przymierzenia na modelu, z linkami do źródeł
+- **Lista do pracy, Torba, Pomiary, Dziennik**, notatka dla mechanika, kopia danych
 
-> **Żaden moment dokręcania ani ilość oleju nie jest jeszcze potwierdzona.** Aplikacja oznacza je `DO ZWERYFIKOWANIA`. Zobacz [docs/SPEC_AUDIT.md](docs/SPEC_AUDIT.md).
+> **Żaden moment dokręcania ani ilość oleju nie jest jeszcze potwierdzona.** Aplikacja pokazuje liczby z pokrewnych serwisówek z etykietą `DO ZWERYFIKOWANIA` i źródłem. Zobacz [docs/SPEC_AUDIT.md](docs/SPEC_AUDIT.md).
 
 ## Uruchomienie
 
@@ -55,6 +56,8 @@ Repozytorium jest publiczne, więc `.gitignore` nie wpuszcza zdjęć z `sources/
 ## Dokumenty
 
 - [Audyt danych](docs/SPEC_AUDIT.md)
+- [Porównanie serwisówek](docs/MANUALS_COMPARISON.md)
+- [Dodatki i przeróbki](docs/ADDONS_RESEARCH.md)
 - [Porównanie wersji OEM](docs/OEM_PARTS_COMPARISON.md)
 - [Architektura](docs/ARCHITECTURE.md)
 - [Przegląd jakości](docs/QA_REVIEW.md)

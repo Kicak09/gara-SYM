@@ -13,7 +13,7 @@ Przegląd zrobiony na kodzie i w emulowanym Chromium (Pixel 7, 320 px i 1280 px)
 | Smar miedziany przy gumowych osłonach | Zamieniony na silikonowy lub ceramiczny |
 | Kolejność części w ladze to układ typowy | Ostrzeżenie w kroku i pod rysunkiem |
 
-Otwarte: procedur nie sprawdził mechanik, a żaden moment ani ilość oleju nie jest potwierdzona.
+Otwarte: procedur nie sprawdził mechanik, a żaden moment ani ilość oleju nie jest potwierdzona. Aplikacja pokazuje tropy z pokrewnych serwisówek.
 
 ## Amator w rękawiczkach na parkingu
 
@@ -21,7 +21,7 @@ Otwarte: procedur nie sprawdził mechanik, a żaden moment ani ilość oleju nie
 |---|---|
 | Przyciski | Co najmniej 44 px, główne 56–64 px. Sprawdzone automatycznie na wszystkich ekranach |
 | Ekran gaśnie | Wake Lock w trybie „Przy motocyklu”, z komunikatem, gdy telefon odmówi |
-| Pytanie „co teraz?” | Ekran startowy pokazuje jeden następny krok |
+| Pytanie „co teraz?” | Lista do pracy pokazuje jeden następny krok |
 | Przypadkowe skasowanie | Usuwanie wymaga drugiego dotknięcia |
 | Brak zasięgu | Pełny start offline sprawdzony po odcięciu sieci |
 
@@ -37,10 +37,31 @@ Otwarte: czytelność w pełnym słońcu i obsługa w grubych rękawicach wymaga
 | Pas ostrzegawczy traci znaczenie, gdy jest wszędzie | Tylko przy bramkach krytycznych |
 | Sam kolor nie wystarczy | Statusy mają też tekst lub znak |
 
+## Model 3D i symulator
+
+| Uwaga | Co zrobiono |
+|---|---|
+| Aplikacja wyglądała jak instrukcja | Garaż 3D jako ekran główny, każdy krok jako scena na modelu |
+| Podgląd wymagał odhaczania | Symulator niczego nie blokuje. Blokady są tylko na liście do pracy przy motocyklu |
+| Po skończonej pracy jakaś część mogłaby zostać na stole | Test sprawdza, czy po każdej pracy motocykl jest złożony. Celowo zepsuta scena go nie przechodzi |
+| Rozwinięta lista kroków chowała się pod panelem | Lista jest nad panelem, a panel zwija się przy zmianie kroku |
+| Ciemny pas na ekranie w poziomie | Płótno kończy się nad dolnym paskiem |
+| Na wolnym telefonie animacja szła w zwolnionym tempie | Trzyma czas rzeczywisty, dopóki klatka trwa krócej niż 0,12 s |
+
+Otwarte:
+
+- **Płynność na prawdziwym telefonie nie była zmierzona.** Chromium w teście rysował bez karty graficznej. Zmierzyłem tylko część liczoną przez procesor: poniżej 3 ms na klatkę na komputerze testowym.
+- Kształty są odwzorowane ze zdjęć na oko. Wymiary główne porównuje [MANUALS_COMPARISON.md](MANUALS_COMPARISON.md).
+- Sceny pokazują układ typowy dla tego rodzaju zacisku i lagi. Twój może się różnić po przeróbkach.
+
 ## Co było uruchomione
 
-- `npm test`, `npm run typecheck`, `npm run build`
-- Przejście wszystkich pięciu modułów od pierwszego do ostatniego kroku
-- Blokada klocków przy cieknącej ladze, czerwona flaga i notatka dla mechanika, VIN poza notatką
-- Eksport, odrzucenie złego pliku, import, dodanie zdjęcia, przełączenie na bęben
-- Ponowne otwarcie bez sieci, ze zdjęciami i czcionkami
+- `npm test` (73 testy), `npm run typecheck`, `npm run build`
+- Dziewięć prac w symulatorze od pierwszego do ostatniego kroku, z ograniczonym ruchem
+- 117 scen obejrzanych na zrzutach
+- Dotknięcie części w garażu, zakładanie dodatków i zapis po odświeżeniu
+- Wszystkie ekrany przy szerokości 320 px: nic nie wystaje, przyciski mają co najmniej 44 px
+- Start bez sieci razem z modelem 3D
+- Brak rysowania w spoczynku i na innych zakładkach
+
+Wcześniej, na wersji bez 3D: przejście listy do pracy przy motocyklu, blokada klocków przy cieknącej ladze, notatka dla mechanika, eksport i import, przełączenie na bęben. Logikę tych blokad sprawdzają nadal testy.

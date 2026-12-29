@@ -32,6 +32,8 @@ Podane przez właściciela: typ **PD**, homologacja `e4*2002/24*2482*04`, 124,5 
 - Numeru homologacji nie znalazłem w publicznych wynikach.
 - Rejestracja mówi, co wyjechało z fabryki. O późniejszych przeróbkach nie mówi nic.
 
+Momenty, ilości i wymiary z trzech dokumentów są w [porównaniu serwisówek](MANUALS_COMPARISON.md).
+
 ## Co widać na Twoich zdjęciach
 
 - Okrągła, nawiercana tarcza z tyłu: tak jak EFI.
