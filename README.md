@@ -2,6 +2,8 @@
 
 Garaż 3D na telefon dla jednego motocykla: żółtego SYM Wolf 125 SB125Ni z 2012 roku. Pokazuje na modelu, jak poprawnie zrobić każdy krok, zanim weźmiesz się do pracy przy prawdziwym motocyklu. Działa bez internetu.
 
+**Aplikacja: https://kicak09.github.io/gara-SYM/**
+
 - **Garaż:** obracasz motocykl i dotykasz części, żeby zobaczyć, czym są
 - **Naprawy:** uszczelniacze i olej w lagach, klocki przód i tył, płyn hamulcowy przód i tył
 - **Pielęgnacja:** łańcuch, olej silnikowy, mycie, zimowanie
@@ -40,12 +42,16 @@ npm test
 
 ## Instalacja na telefonie
 
-Aplikacja musi być pod adresem `https://`. Wystarczy dowolny hosting plików statycznych, na który trafi zawartość `dist/`.
+Otwórz w telefonie: **https://kicak09.github.io/gara-SYM/**
 
 - **Android (Chrome):** menu ⋮, potem „Dodaj do ekranu głównego” lub „Zainstaluj aplikację”.
 - **iPhone (Safari):** Udostępnij, potem „Do ekranu początkowego”.
 
 Otwórz ją raz z internetem. Potem działa offline.
+
+## Publikacja
+
+Po każdej zmianie w aplikacji GitHub sam ją testuje, buduje i publikuje (`.github/workflows/pages.yml`). Jeśli w paczce znajdzie się zdjęcie lub PDF, publikacja się zatrzyma.
 
 ## Zdjęcia
 
