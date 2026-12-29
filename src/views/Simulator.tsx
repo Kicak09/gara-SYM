@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ModuleDef, Step } from '../types';
-import { STAGE_LABEL } from '../data/procedures';
+import { listOf, STAGE_LABEL } from '../data/procedures';
 import { moduleNotice } from '../engine/rules';
 import { go, useApp } from '../hooks/app';
 import { calm, useInsets, useStage } from '../three/stage';
@@ -31,9 +31,9 @@ export function Simulator({ mod, stepId }: { mod: ModuleDef; stepId?: string }) 
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:right-[27rem]">
+      <header className="hud-top pointer-events-none fixed inset-x-0 top-0 z-20 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <div className="flex items-start gap-2 *:pointer-events-auto">
-          <button type="button" className="hud-btn" aria-label="Wróć do garażu" onClick={() => go('')}><Icon name="back" /></button>
+          <button type="button" className="hud-btn" aria-label={mod.kind === 'manual' ? 'Wróć do serwisu' : 'Wróć do garażu'} onClick={() => go(listOf(mod))}><Icon name="back" /></button>
           <button type="button" className="hud-btn min-w-0" aria-expanded={list} onClick={() => setList(!list)}><Icon name="list" className="size-5" /><span className="num text-wolf">{i + 1}/{mod.steps.length}</span><span className="hidden truncate sm:inline">{mod.short}</span></button>
           <span className="pointer-events-none! flex-1" /><ViewButtons />
         </div>
@@ -58,6 +58,7 @@ export function Simulator({ mod, stepId }: { mod: ModuleDef; stepId?: string }) 
         </div>
         <div ref={body} className="sheet-scroll space-y-4">
           {i === 0 && notice.level !== 'ok' && <Note tone={notice.level === 'block' ? 'stop' : 'warn'}>{notice.reasons.map((r) => <p key={r}>{r}</p>)}</Note>}
+          {i === 0 && mod.kind === 'manual' && <div className="max-w-prose space-y-2"><p>{mod.intro}</p>{mod.shop && (mod.level === 4 ? <Note tone="warn"><p>{mod.shop}</p></Note> : <p>{mod.shop}</p>)}<p className="text-base text-mute">Podstawa: {mod.basis}.</p></div>}
           {status === 'none' && step.visual && <StepVisual key={step.id} visual={step.visual} />}
           {step.warn?.map((w) => <Note key={w.text} tone={w.level === 'stop' ? 'stop' : 'warn'}><p>{w.text}</p></Note>)}
           {step.widget === 'bleedMethod' && <BleedSteps />}

@@ -3,9 +3,13 @@ import { forks } from './forks';
 import { padsFront, padsRear } from './pads';
 import { fluidFront, fluidRear } from './fluid';
 import { chain, oil, wash, winter } from './care';
+import { MANUAL_JOBS } from './manual';
 
-export const MODULES: ModuleDef[] = [forks, padsFront, padsRear, fluidFront, fluidRear, chain, oil, wash, winter];
+export const MODULES: ModuleDef[] = [forks, padsFront, padsRear, fluidFront, fluidRear, chain, oil, wash, winter, ...MANUAL_JOBS];
+export const BASIC_JOBS: ModuleDef[] = MODULES.filter((m) => m.kind !== 'manual');
 export const MODULE_BY_ID = Object.fromEntries(MODULES.map((m) => [m.id, m])) as Record<ModuleId, ModuleDef>;
+/** Skąd przyszła praca i dokąd prowadzi przycisk powrotu. */
+export const listOf = (m: ModuleDef): string => (m.kind === 'manual' ? `serwis/${m.group}` : '');
 export const STAGE_LABEL: Record<NonNullable<Step['stage']>, string> = {
   A: 'Etap A: parking, demontaż',
   B: 'Etap B: czysty stół w domu',

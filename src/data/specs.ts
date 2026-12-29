@@ -1,4 +1,6 @@
 import type { Component, ModuleId, Origin, Spec, SpecOverride } from '../types';
+import { MANUAL_JOBS } from './procedures/manual';
+import { MANUAL_ROWS, OWN, PA, S250 } from './specs-manual';
 
 /**
  * Żaden parametr nie jest tu VERIFIED. W ./sources/manuals/ są trzy dokumenty, ale żaden nie jest dla kodu PD12:
@@ -8,9 +10,6 @@ import type { Component, ModuleId, Origin, Spec, SpecOverride } from '../types';
  * Dlatego ich liczby są tropami (BEST), zawsze z ostrzeżeniem. Porównanie: docs/MANUALS_COMPARISON.md.
  * Zmiana na VERIFIED wymaga sourceRef: plik + strona/sekcja/nr rysunku (pilnuje tego tests/specs.test.ts).
  */
-const OWN = (p: string) => `instrukcja SB125Ni (seria PU12EA-EU), str. ${p}`;
-const S250 = (p: string) => `serwisówka Wolf SB 250 Ni (PD25A1), str. ${p}`;
-const PA = (p: string) => `serwisówka PA12B, str. ${p}`;
 const BEST: Record<string, { text: string; from: string }> = {
   fork_oil_seal_size: { text: 'średnica wewnętrzna 36 mm', from: 'zestaw do Wolfa 125 EFI 2011–2020 u sprzedawcy Pyramid Parts. Inne katalogi podają 35, więc rozstrzyga suwmiarka' },
   fork_oil_capacity_per_leg: { text: '160–180 ml', from: `${S250('12-10')} i ${PA('11-17')}. Tylko do fabrycznej lagi` },
@@ -67,7 +66,9 @@ const CONFLICT = 'CONFLICT_ACROSS_VARIANTS';
 const byManual = (page: string) => `Bez warsztatu: zapytaj mailem lub telefonicznie serwis SYM, podając kod z tabliczki znamionowej. Albo znajdź serwisówkę z tym kodem (w ManualsLib rozdział: ${page}).`;
 const BOLTS = 'Ogólna tabela śrub SYM (SB 250 Ni str. 1-11): M6 8–12 Nm, M8 18–25 Nm, M10 29–39 Nm, M12 49–59 Nm. Liczy się średnica gwintu, nie rozmiar klucza.';
 
-export const SPECS: Spec[] = [
+const ASK = 'Zapytaj serwis SYM, podając kod z tabliczki znamionowej, albo znajdź serwisówkę z tym kodem.';
+
+const BASIC: Spec[] = [
   // Moduł 1 — lagi
   spec('fork_oil_seal_size', ['forks'], 'Wymiar uszczelniacza olejowego lagi (oil seal)', 'mm', CONFLICT,
     'Odczytaj nadruk na starym uszczelniaczu i zmierz suwmiarką chromowaną rurę.', [
@@ -178,6 +179,15 @@ export const SPECS: Spec[] = [
     'Instrukcja z kodem z tabliczki.', ['SB 250 Ni str. 2-6 podaje to samo.']),
   spec('battery_type', ['winter'], 'Akumulator (battery)', '', PDF,
     'Napis na akumulatorze, który jest w motocyklu.', ['SB 250 Ni ma inny: GT12A-BS.']),
+];
+
+const usedBy = (id: string): ModuleId[] => MANUAL_JOBS.filter((m) => m.steps.some((x) => x.specs?.includes(id))).map((m) => m.id);
+/** Wartości z zakładki Serwis. Listę prac dopisują same kroki, w których wartość jest potrzebna. */
+export const SPECS: Spec[] = [
+  ...BASIC.map((s) => ({ ...s, modules: [...s.modules, ...usedBy(s.id)] })),
+  ...MANUAL_ROWS.map(({ id, component, label, unit, text, from, how, leads }): Spec => ({
+    id, component, modules: usedBy(id), label, unit, modelApplicability: leads ? CONFLICT : PDF, howToConfirm: how ?? ASK, knownLeads: leads ?? [], value: null, best: { text, from }, status: 'UNVERIFIED', sourceRef: null,
+  })),
 ];
 
 export const SPEC_BY_ID: Record<string, Spec> = Object.fromEntries(SPECS.map((s) => [s.id, s]));

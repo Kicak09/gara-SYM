@@ -53,6 +53,8 @@
 }
 
 /* ---------- garaż 3D ---------- */
+/* Poza warstwą, bo musi wygrać z inset-x-0. */
+@media (min-width: 64rem), (orientation: landscape) and (max-height: 32rem) { .hud-top { right: min(27rem, 46vw); } }
 @layer components {
   /* Panel gry: na telefonie od dołu, na szerokim ekranie z prawej. */
   .with-nav { --nav: calc(4rem + 1px + env(safe-area-inset-bottom)); --nav-top: 0px; }

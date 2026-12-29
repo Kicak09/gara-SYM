@@ -1,4 +1,5 @@
 import type { ModuleId } from '../types';
+import { MANUAL_CHALLENGES } from './challenges-manual';
 
 export interface Challenge {
   id: string;
@@ -228,4 +229,5 @@ export const CHALLENGES: Challenge[] = [
       { text: 'Nie ruszam go, a akumulator ładuję raz w miesiącu', ok: true, feedback: 'Spokojny postój po dobrym przygotowaniu szkodzi mniej.' },
     ],
   },
+  ...MANUAL_CHALLENGES,
 ];

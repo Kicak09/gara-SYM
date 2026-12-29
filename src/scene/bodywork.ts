@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { box, cyl, extrude, loft, mesh, mirrorZ, rounded, shell, smooth, surf, sweep, texture, tube, type Mats, type Sec, type V3 } from './kit';
+import { ringBolts } from './mechanics';
+import { box, cyl, extrude, lathe, loft, mesh, mirrorZ, rounded, shell, smooth, surf, sweep, texture, tube, type Mats, type Sec, type V3 } from './kit';
 
 type Add = (g: THREE.BufferGeometry, m: THREE.Material, p?: V3, r?: V3) => THREE.Mesh;
 export const adder = (parent: THREE.Object3D): Add => (g, m, p, r) => { const o = mesh(g, m, p, r); parent.add(o); return o; };
+/** Przenosi początek układu części w dany punkt, żeby obracała się wokół siebie, a nie wokół środka motocykla. */
+export const pivot = (n: THREE.Object3D, p: V3) => { const v = new THREE.Vector3(...p); for (const c of n.children) c.position.sub(v); n.position.add(v); };
 /** Ten sam element po prawej (+z) i lewej (-z). */
 export const both = (parent: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material) => { parent.add(new THREE.Mesh(g, m), new THREE.Mesh(mirrorZ(g), m)); };
 
@@ -29,12 +32,14 @@ const TANK: Sec[] = [
   [-0.04, 0.85, 0.114, 0.056, 0.136, 2.3, 3], [0.04, 0.86, 0.118, 0.066, 0.166, 2.4, 3], [0.12, 0.86, 0.11, 0.088, 0.182, 2.5, 3], [0.20, 0.857, 0.094, 0.087, 0.186, 2.6, 3],
   [0.275, 0.852, 0.074, 0.082, 0.177, 2.8, 3.2], [0.33, 0.846, 0.058, 0.076, 0.156, 3, 3.4], [0.358, 0.838, 0.046, 0.066, 0.137, 3.4, 3.6], [0.367, 0.835, 0.036, 0.056, 0.122, 3.4, 3.6],
 ];
+/** Środek zbiornika: wokół niego się obraca po zdjęciu. */
+export const TANK_C: V3 = [0.08, 0.85, 0];
 const st = (v: number, a0: number, b0: number) => { const t = Math.min(1, Math.max(0, (v - a0) / (b0 - a0))); return t * t * (3 - 2 * t); };
 
 /** Liść kierunkowskazu: czarna obudowa z ostrym końcem na zewnątrz i klosz z jednej strony. `face` = +1 klosz do przodu, -1 do tyłu. */
-export function winker(add: Add, m: Mats, p: V3, sg: 1 | -1, face: 1 | -1, lens: THREE.Material) {
+export function winker(add: Add, m: Mats, p: V3, sg: 1 | -1, face: 1 | -1, lens: THREE.Material, lensAdd: Add = add) {
   const leaf = (k: number) => loft([[-0.048, 0, 0.004 * k, 0.004 * k, 0.005 * k], [-0.034, 0, 0.018 * k, 0.018 * k, 0.017 * k, 2.4, 2.4], [-0.006, 0, 0.025 * k, 0.024 * k, 0.023 * k, 2.4, 2.4], [0.026, 0.002, 0.018 * k, 0.016 * k, 0.016 * k, 2.2, 2.2], [0.05, 0.006, 0.003 * k, 0.003 * k, 0.003 * k]], 22, 24).rotateY(sg > 0 ? -Math.PI / 2 : Math.PI / 2);
-  add(leaf(1), m.plastic, p); add(leaf(0.86).scale(1, 0.95, 0.92), lens, [p[0] + 0.0065 * face, p[1], p[2]]);
+  add(leaf(1), m.plastic, p); lensAdd(leaf(0.86).scale(1, 0.95, 0.92), lens, [p[0] + 0.0065 * face, p[1], p[2]]);
 }
 
 /** Zbiornik, kanapa, owiewki. Wymiary w metrach, przód w stronę +x, prawa strona w stronę +z. */
@@ -108,7 +113,7 @@ export function buildBody(node: (id: string, parent?: THREE.Object3D) => THREE.G
   t(sweep([[-0.60, 0.868, 0.138], [-0.70, 0.898, 0.128], [-0.82, 0.934, 0.103], [-0.912, 0.966, 0.058], [-0.938, 0.975, 0], [-0.912, 0.966, -0.058], [-0.82, 0.934, -0.103], [-0.70, 0.898, -0.128], [-0.60, 0.868, -0.138]], [0.005, 0.014, 0.017, 0.022, 0.026, 0.022, 0.017, 0.014, 0.005], [0.01, 0.019, 0.017, 0.012, 0.010, 0.012, 0.017, 0.019, 0.01], 64, 18), m.yellow);
   // dolna obudowa z miejscem na akumulator pod kanapą pasażera
   t(loft([[-0.18, 0.655, 0.035, 0.05, 0.10], [-0.42, 0.715, 0.03, 0.045, 0.118], [-0.56, 0.745, 0.026, 0.035, 0.112], [-0.74, 0.785, 0.024, 0.03, 0.086], [-0.86, 0.845, 0.022, 0.028, 0.058], [-0.905, 0.868, 0.012, 0.02, 0.036]]), m.plastic);
-  t(loft([[-0.97, 0.903, 0.006, 0.008, 0.022, 3, 3], [-0.962, 0.902, 0.02, 0.021, 0.042, 3, 3], [-0.945, 0.900, 0.026, 0.026, 0.049, 3, 3], [-0.915, 0.899, 0.026, 0.026, 0.050, 3, 3]]), m.red);
+  adder(node('tailLamp', tail))(loft([[-0.97, 0.903, 0.006, 0.008, 0.022, 3, 3], [-0.962, 0.902, 0.02, 0.021, 0.042, 3, 3], [-0.945, 0.900, 0.026, 0.026, 0.049, 3, 3], [-0.915, 0.899, 0.026, 0.026, 0.050, 3, 3]]), m.red);
   const hang = node('plateHolder', tail), h = adder(hang);
   h(loft([[-0.66, 0.758, 0.02, 0.022, 0.07, 3], [-0.80, 0.766, 0.02, 0.022, 0.058, 3], [-0.92, 0.768, 0.018, 0.02, 0.048, 3], [-0.975, 0.752, 0.018, 0.024, 0.044, 3], [-1.0, 0.725, 0.014, 0.02, 0.036, 3]]), m.plastic);
   h(sweep([[-0.955, 0.75, 0], [-0.975, 0.68, 0], [-1.0, 0.62, 0]], [0.05, 0.045, 0.04], [0.012, 0.01, 0.007], 14, 14), m.plastic);
@@ -117,6 +122,26 @@ export function buildBody(node: (id: string, parent?: THREE.Object3D) => THREE.G
   adder(pg)(new THREE.PlaneGeometry(0.19, 0.15), new THREE.MeshStandardMaterial({ map: plate, roughness: 0.5 }), [-0.0062, 0, 0], [0, -Math.PI / 2, 0]); adder(pg)(box(0.012, 0.018, 0.06, 0.004), m.plastic, [-0.012, 0.09, 0]);
   const wr = node('winkRear', hang);
   for (const s of [1, -1] as const) { adder(wr)(tube([[-0.95, 0.752, 0.03 * s], [-0.952, 0.752, 0.12 * s]], 0.0075, 6), m.plastic); winker(adder(wr), m, [-0.952, 0.752, 0.158 * s], s, -1, m.reflector); }
+  /* spód zbiornika: pompa paliwa i czujnik poziomu */
+  { const n = node('fuelPump', tank), p = adder(n); n.position.set(0, 0.7865, 0); n.rotation.x = Math.PI; p(cyl(0.0445, 0.005, 44), m.steel, [0, 0.0025, 0]); p(cyl(0.02, 0.012, 28), m.plastic, [0, 0.009, 0]); p(cyl(0.0045, 0.018, 14), m.gold, [0.002, 0.011, -0.003]); p(box(0.02, 0.014, 0.014, 0.002), m.dark, [-0.022, 0.012, 0]); p(cyl(0.0165, 0.07, 26), m.plastic, [0, -0.037, 0.004]); p(cyl(0.0175, 0.02, 26), m.alu, [0, -0.02, 0.004]); p(cyl(0.013, 0.026, 22), m.cloth, [0.016, -0.05, -0.014]); }
+  { const n = node('pumpSeal', tank); n.position.set(0, 0.787, 0); adder(n)(new THREE.TorusGeometry(0.0305, 0.0018, 8, 44).rotateX(Math.PI / 2), m.seal); }
+  ringBolts(node, 'fuelPumpBolts', tank, m);
+  { const n = node('fuelUnit', tank), p = adder(n); n.position.set(0.112, 0.7665, -0.078); n.rotation.x = Math.PI; p(cyl(0.027, 0.004, 36), m.steel, [0, 0.002, 0]); p(box(0.018, 0.012, 0.012, 0.002), m.dark, [0, 0.009, 0]); p(cyl(0.004, 0.03, 12), m.plastic, [0, -0.015, 0]); p(tube([[0, -0.028, 0], [-0.02, -0.032, 0.004], [-0.052, -0.03, 0.01]], 0.0012, 16, 6), m.steel); p(box(0.022, 0.012, 0.014, 0.003), m.rubber, [-0.058, -0.03, 0.011]); }
+  ringBolts(node, 'fuelUnitScrews', tank, m);
+  { const p = adder(node('fuelPlug')); p(box(0.02, 0.012, 0.016, 0.002), m.plate, [-0.03, 0.768, 0.0]); p(tube([[-0.04, 0.768, 0], [-0.07, 0.75, 0.02], [-0.1, 0.71, 0.04]], 0.0028, 14, 8), m.rubber); }
+  pivot(tank, TANK_C);
+  /* pod kanapą: filtr powietrza w skrzynce i złącze testowe */
+  const boxC: V3 = [-0.33, 0.7575, 0];
+  { const n = node('airbox'), p = adder(n); n.position.set(...boxC); n.rotation.z = -0.127; for (const [w, d, x, z] of [[0.15, 0.006, 0, 0.066], [0.15, 0.006, 0, -0.066], [0.006, 0.135, 0.073, 0], [0.006, 0.135, -0.073, 0]] as const) p(box(w, 0.034, d, 0.002), m.plastic, [x, -0.014, z]); p(box(0.15, 0.002, 0.135, 0.0005), m.dark, [0, -0.028, 0]); for (const [x, z] of [[0.065, 0.058], [-0.065, 0.058], [-0.065, -0.058], [0.065, -0.058]] as const) p(cyl(0.006, 0.03, 16), m.plastic, [x, -0.013, z]); p(cyl(0.02, 0.003, 26), m.cover, [0.03, -0.026, 0]); }
+  { const n = node('airFilter'), p = adder(n); n.position.set(...boxC); n.rotation.z = -0.127; p(box(0.125, 0.018, 0.105, 0.006), new THREE.MeshStandardMaterial({ color: '#7d6b45', roughness: 1 }), [0, -0.014, 0]); for (let i = 0; i < 5; i++) p(box(0.112, 0.002, 0.004, 0.0008), m.dark, [0, -0.0045, -0.04 + i * 0.02]); }
+  { const n = node('airCover'), p = adder(n); n.position.set(...boxC); n.rotation.z = -0.127; p(box(0.158, 0.008, 0.142, 0.004), m.panel, [0, 0.007, 0]); for (let i = 0; i < 4; i++) p(box(0.09, 0.003, 0.006, 0.001), m.panel, [0, 0.012, -0.03 + i * 0.02]); }
+  ringBolts(node, 'airCoverScrews', node('airScrewsAt'), m); ringBolts(node, 'seatBolts', node('seatBoltsAt'), m);
+  { const p = adder(node('diagPlug')); p(box(0.022, 0.014, 0.02, 0.002), m.plate, [-0.46, 0.775, -0.045]); for (const z of [-0.004, 0.004]) p(box(0.001, 0.006, 0.004, 0.0004), m.dark, [-0.4485, 0.775, -0.045 + z]); p(tube([[-0.472, 0.775, -0.045], [-0.49, 0.77, -0.06], [-0.51, 0.76, -0.085]], 0.003, 12, 8), m.rubber); }
+  { const n = node('jumper'), p = adder(n); n.visible = false; p(tube([[-0.448, 0.776, -0.049], [-0.425, 0.792, -0.052], [-0.415, 0.796, -0.045], [-0.425, 0.792, -0.038], [-0.448, 0.776, -0.041]], 0.0013, 30, 8), m.steel); }
+  /* bezpieczniki za lewym panelem */
+  { const p = adder(node('fuseBox')); p(box(0.05, 0.034, 0.018, 0.003), m.plastic, [-0.245, 0.655, -0.112]); p(tube([[-0.225, 0.645, -0.112], [-0.19, 0.625, -0.108], [-0.17, 0.66, -0.095]], 0.0035, 14, 8), m.toolRed); }
+  { const n = node('fuseLid'), p = adder(n); n.position.set(-0.245, 0.655, -0.122); n.rotation.x = -Math.PI / 2; p(box(0.052, 0.006, 0.036, 0.002), m.panel, [0, 0.003, 0]); }
+  for (const [id, x] of [['fuseA', -0.255], ['fuseB', -0.236]] as const) { const n = node(id), p = adder(n); n.position.set(x, 0.655, -0.1215); n.rotation.x = -Math.PI / 2; const c = id === 'fuseA' ? new THREE.MeshPhysicalMaterial({ color: '#4aa3ff', transparent: true, opacity: 0.75, roughness: 0.1 }) : new THREE.MeshPhysicalMaterial({ color: '#4aa3ff', transparent: true, opacity: 0.75, roughness: 0.12 }); p(box(0.013, 0.012, 0.005, 0.001), c, [0, 0.003, 0]); for (const s of [1, -1]) p(box(0.004, 0.01, 0.0008, 0.0002), m.steel, [0.0042 * s, -0.006, 0]); }
   return { shellTank };
 }
 
@@ -151,6 +176,11 @@ export function buildFace(g: THREE.Group, node: (id: string, parent?: THREE.Obje
   const bulb = l(new THREE.SphereGeometry(0.0125, 24, 16), new THREE.MeshStandardMaterial({ color: '#fff3d8', emissive: '#ffcf7a', emissiveIntensity: 0.9, roughness: 0.3 }), [0.567, 0.866, 0]); bulb.name = 'bulb'; bulb.userData.keep = true;
   l(surf((u, v) => { const f = face(1.02, v, 0.0, 0), [z, y] = out(v), k = u * u * (3 - 2 * u); return [f[0] + (0.435 - f[0]) * u, f[1] + (0.868 + y * 0.78 - f[1]) * k, f[2] + (z * 1.0 - f[2]) * k]; }, 16, 60), m.panel);
 
+  { const n = node('lampBoot', lamp), p = adder(n); n.position.set(0.468, 0.866, 0); n.rotation.z = Math.PI / 2; p(lathe([[0.017, 0.01], [0.022, 0.004], [0.05, -0.002], [0.054, -0.012], [0.05, -0.014], [0.017, 0.004], [0.017, 0.01]], 40), m.rubber); }
+  { const n = node('bulbH', lamp), p = adder(n); n.position.set(0.478, 0.866, 0); n.rotation.z = Math.PI / 2; p(cyl(0.0195, 0.0022, 34), m.steel); p(cyl(0.0085, 0.014, 20), m.steel, [0, -0.008, 0]); p(cyl(0.0075, 0.042, 22), new THREE.MeshPhysicalMaterial({ color: '#dfeaf2', transparent: true, opacity: 0.4, roughness: 0.04 }), [0, -0.034, 0]); p(cyl(0.0075, 0.008, 20), m.cover, [0, -0.055, 0]); for (const [x, z] of [[0, 0.006], [0.005, -0.003], [-0.005, -0.003]] as const) p(box(0.0045, 0.012, 0.0009, 0.0002), m.steel, [x, 0.007, z]); }
+  { const n = node('bulbClip', lamp), p = adder(n); n.position.set(0.474, 0.866, 0); n.rotation.z = Math.PI / 2; p(tube([[0.026, 0.001, 0.012], [0.018, 0.0025, 0.014], [-0.018, 0.0025, 0.014], [-0.024, 0.001, 0.0], [-0.018, 0.0025, -0.014], [0.018, 0.0025, -0.014], [0.026, 0.001, -0.012]], 0.0009, 40, 8), m.steel); }
+  { const n = node('bulbPlug', lamp), p = adder(n); n.position.set(0.462, 0.866, 0); n.rotation.z = Math.PI / 2; p(box(0.024, 0.016, 0.022, 0.003), m.dark, [0, 0.008, 0]); p(tube([[0, 0.015, 0], [0.006, 0.035, 0.004], [-0.03, 0.055, 0.012]], 0.0045, 16, 10), m.rubber); }
+  pivot(lamp, C);
   const vz = (y0: number, x: number[], dy: number[], z: number[]): V3[] => [3, 2, 1, 0, 1, 2, 3].map((k, i): V3 => [x[k]!, y0 + dy[k]!, z[k]! * (i < 3 ? -1 : 1)]);
   const visor = shell([
     vz(0.936, [0.615, 0.592, 0.55, 0.52], [0, 0.016, 0.036, 0.052], [0, 0.052, 0.102, 0.126]), vz(0.984, [0.598, 0.579, 0.534, 0.496], [0, 0.006, 0.018, 0.03], [0, 0.056, 0.110, 0.134]),
@@ -169,6 +199,7 @@ export function buildFace(g: THREE.Group, node: (id: string, parent?: THREE.Obje
   const flat = (w: number, h: number, map: THREE.Texture, p: V3, round = false) => { const o = d(round ? new THREE.CircleGeometry(w, 48) : new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: 0.25, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.25 }), p); o.rotation.set(-Math.PI / 2, 0, -Math.PI / 2, 'XYZ'); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0))); return o; };
   flat(0.04, 0, dial, [0.002, 0.061, -0.038], true); flat(0.066, 0.046, lcd, [0.004, 0.061, 0.042]);
   d(new THREE.TorusGeometry(0.0415, 0.0035, 10, 48), m.alu, [0.002, 0.061, -0.038], [Math.PI / 2, 0, 0]);
+  { const n = node('checkLamp', dash); n.visible = false; adder(n)(cyl(0.0042, 0.0016, 24), new THREE.MeshStandardMaterial({ color: '#ffb020', emissive: '#ff9a00', emissiveIntensity: 2.6 }), [0.0305, 0.0625, 0.03]); }
   return { bulb };
 }
 

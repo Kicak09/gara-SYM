@@ -30,6 +30,7 @@ export class Rig {
     for (const k of ['F', 'R']) { const h = new THREE.Mesh(new THREE.BufferGeometry(), m.clear); h.name = `bleed${k}`; h.visible = false; h.userData.node = true; this.root.add(h); this.nodes[h.name] = h; }
     this.dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0042, 10, 8), this.dotMat.old, 26); this.dots.visible = false; this.dots.renderOrder = 5; this.dots.frustumCulled = false; this.root.add(this.dots);
     for (const [id, n] of Object.entries(this.nodes)) this.rest.set(id, { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone(), v: n.visible });
+    this.root.updateMatrixWorld(true); this.measure();
     this.nodes.bike = this.bike.root; this.nodes.pose = this.bike.tilt;
     this.root.updateMatrixWorld(true);
   }
@@ -50,7 +51,7 @@ export class Rig {
     for (const id of new Set([...states.keys(), ...this.last.keys()])) {
       const raw = states.get(id), b = this.base(id);
       if (id === 'pose') { this.pose(raw ?? ZERO); continue; }
-      if (id === 'chain') { const s = raw ?? { ...ZERO, lvl: 1 }; this.bike.chain.set(0.012 * s.lvl, s.turn); this.nodes.chain!.position.set(...s.p); continue; }
+      if (id === 'chain') { const s = raw ?? { ...ZERO, lvl: 1 }; this.bike.chain.set(0.012 * s.lvl, s.turn); this.nodes.chain!.position.set(...s.p); this.nodes.chain!.visible = s.vis > 0.02; continue; }
       const n = this.nodes[id], r = this.rest.get(id); if (!n || !r) continue;
       const s = raw ?? b, vis = raw ? s.vis : b.vis;
       const q = r.q.clone(); if (s.r[0] || s.r[1] || s.r[2]) q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(s.r[0] * D, s.r[1] * D, s.r[2] * D)));
@@ -91,17 +92,23 @@ export class Rig {
   private dress(id: string, key: string) {
     if ((this.dressed.get(id) ?? '') === key) return; this.dressed.set(id, key);
     const n = this.nodes[id]; if (!n) return;
-    const walk = (o: THREE.Object3D) => { for (const c of o.children) { if (c.userData.node && c.name !== o.name && key !== 'ghost' && c.userData.bolt) continue; if (c instanceof THREE.Mesh) { const orig = this.originals.get(c) ?? (c.material as THREE.Material); this.originals.set(c, orig); c.material = key ? this.variant(orig, key) : orig; c.castShadow = key === 'ghost' ? false : !orig.transparent; } walk(c); } };
-    if (n instanceof THREE.Mesh) { const o = this.originals.get(n) ?? (n.material as THREE.Material); this.originals.set(n, o); n.material = key ? this.variant(o, key) : o; }
+    const walk = (o: THREE.Object3D) => { for (const c of o.children) { if (c.userData.node && c.name !== o.name && key !== 'ghost' && c.userData.bolt) continue; if (c instanceof THREE.Mesh) { const orig = this.originals.get(c) ?? (c.material as THREE.Material); this.originals.set(c, orig); c.material = key && key !== 'solid' ? this.variant(orig, key) : orig; c.castShadow = key === 'ghost' ? false : !orig.transparent; } walk(c); } };
+    if (n instanceof THREE.Mesh) { const o = this.originals.get(n) ?? (n.material as THREE.Material); this.originals.set(n, o); n.material = key && key !== 'solid' ? this.variant(o, key) : o; }
     walk(n);
   }
   /** Podświetlenia i przezroczystość. Zwraca, czy coś pulsuje. */
   decorate(states: States, glows: Glow[], t: number): boolean {
     const want = new Map<string, string>();
     for (const [id, s] of states) if (s.ghost > 0.5) want.set(id, 'ghost');
+    for (const [id, s] of states) if (s.ghost < -0.5) want.set(id, 'solid');
     for (const g of glows) if (isActive(g, t)) want.set(g.id, g.tone);
-    for (const id of new Set([...this.dressed.keys(), ...want.keys()])) if (!want.has(id)) this.dress(id, '');
-    for (const [id, k] of want) this.dress(id, k);
+    // Część może siedzieć w innej części, więc każda zmiana przebiera wszystko od nowa: najpierw całość, potem wyjątki.
+    const worn = [...this.dressed].filter(([, k]) => k);
+    if (worn.length !== want.size || worn.some(([id, k]) => want.get(id) !== k)) {
+      for (const [id] of worn) this.dress(id, '');
+      this.dressed.clear();
+      for (const [id, k] of want) this.dress(id, k);
+    }
     const p = 0.28 + 0.22 * Math.sin(t * 5); for (const v of this.variants.values()) if (v.userData.pulse) (v as THREE.MeshStandardMaterial).emissiveIntensity = p;
     return glows.some((g) => isActive(g, t));
   }
@@ -137,14 +144,20 @@ export class Rig {
   }
 
   private centres = new Map<string, V3>();
+  /** Środki brył w układzie części. Liczone raz, zanim cokolwiek się ruszy lub schowa. */
+  private measure() {
+    const inv = new THREE.Matrix4();
+    for (const [id, n] of Object.entries(this.nodes)) {
+      const box = new THREE.Box3(); inv.copy(n.matrixWorld).invert();
+      n.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; if (b && !b.isEmpty()) box.union(b.clone().applyMatrix4(o.matrixWorld).applyMatrix4(inv)); });
+      if (!box.isEmpty() && Number.isFinite(box.min.x)) this.centres.set(id, box.getCenter(new THREE.Vector3()).toArray());
+    }
+  }
   private anchor(id: string, n: THREE.Object3D): THREE.Vector3 {
-    const v = new THREE.Vector3(), c = FIXED[id] ?? this.centres.get(id); if (c) return v.set(...c).applyMatrix4(n.matrixWorld);
-    if (n.userData.bolt) return n.getWorldPosition(v);
-    // Środek bryły w układzie części. Liczony raz, bo części są sztywne.
-    const inv = n.matrixWorld.clone().invert(), box = new THREE.Box3();
-    n.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.computeBoundingBox(); if (o.geometry.boundingBox) box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld.clone().premultiply(inv))); } });
-    if (box.isEmpty()) return n.getWorldPosition(v);
-    box.getCenter(v); if (id !== 'hoseF' && id !== 'hoseR' && !id.startsWith('bleed')) this.centres.set(id, v.toArray()); return v.applyMatrix4(n.matrixWorld);
+    const v = new THREE.Vector3(); if (FIXED[id]) return v.set(...FIXED[id]!).applyMatrix4(n.matrixWorld);
+    if (id === 'hoseF' || id === 'hoseR' || id.startsWith('bleed')) { const g = (n instanceof THREE.Mesh ? n : n.children.find((c) => c instanceof THREE.Mesh)) as THREE.Mesh | undefined; if (!g) return n.getWorldPosition(v); g.geometry.computeBoundingBox(); g.geometry.boundingBox!.getCenter(v); return v.applyMatrix4(g.matrixWorld); }
+    const c = n.userData.bolt ? undefined : this.centres.get(id);
+    return c ? v.set(...c).applyMatrix4(n.matrixWorld) : n.getWorldPosition(v);
   }
 
   /** Punkt w świecie: nazwa części albo współrzędne. */

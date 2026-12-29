@@ -34,7 +34,7 @@ export function Garage() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-(--nav-top) z-10 flex lg:right-[27rem] items-start justify-between gap-3 p-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
+      <header className="hud-top pointer-events-none fixed inset-x-0 top-(--nav-top) z-10 flex items-start justify-between gap-3 p-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
         <div><h1 className="hud-text text-4xl">Wolf 125</h1><p className="hud-text">SB125Ni, 2012</p></div>
         <ViewButtons />
       </header>
@@ -70,6 +70,7 @@ export function Garage() {
                   );
                 })}
               </ul>
+              <button type="button" className="btn btn-quiet mt-3 w-full justify-between" onClick={() => go('serwis')}>Więcej napraw z serwisówek<Icon name="next" className="size-5" /></button>
               {status === 'ready' && <p className="pt-3 text-base text-mute">Dotknij części motocykla, żeby dowiedzieć się, co to jest i co się przy niej robi.</p>}
             </div>
           </>

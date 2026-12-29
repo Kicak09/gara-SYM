@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { adder } from './bodywork';
 import type { NodeFn } from './mechanics';
-import { box, cyl, extrude, lathe, loft, rounded, sweep, texture, tube, type Mats, type V3 } from './kit';
+import { box, cyl, cylZ, extrude, lathe, loft, rounded, sweep, texture, tube, type Mats, type V3 } from './kit';
 import { BENCH } from './garage';
 
 /** Narzędzia: koniec roboczy w (0,0,0), oś +Y od śruby na zewnątrz, rękojeść w stronę +X. */
-export type ToolKind = 'ratchet' | 'hexkey' | 'ring' | 'torque' | 'driver' | 'syringe' | 'brush' | 'spray' | 'cloth' | 'gauge' | 'pick' | 'hammer' | 'grease' | 'bottle' | 'tyreGauge' | 'hand' | 'sponge' | 'marker' | 'tester';
+export type ToolKind = 'ratchet' | 'hexkey' | 'ring' | 'torque' | 'driver' | 'syringe' | 'brush' | 'spray' | 'cloth' | 'gauge' | 'pick' | 'hammer' | 'grease' | 'bottle' | 'tyreGauge' | 'hand' | 'sponge' | 'marker' | 'tester' | 'meter' | 'feeler' | 'puller' | 'drift' | 'clamp' | 'drill';
 
 export function buildTools(root: THREE.Object3D, node: NodeFn, m: Mats) {
   const T = (k: ToolKind) => { const n = node(`t:${k}`, root); n.visible = false; return adder(n); };
@@ -28,6 +28,12 @@ export function buildTools(root: THREE.Object3D, node: NodeFn, m: Mats) {
   { const a = T('hand'); const g = m.toolRed; a(new THREE.TorusGeometry(0.03, 0.004, 8, 30, Math.PI * 1.5).rotateX(Math.PI / 2), g); a(new THREE.ConeGeometry(0.01, 0.02, 14), g, [0.0, 0, -0.03], [0, 0, Math.PI / 2]); }
   { const a = T('sponge'); a(box(0.1, 0.045, 0.065, 0.014), m.yellow, [0, 0.022, 0]); for (let i = 0; i < 8; i++) a(new THREE.SphereGeometry(0.009 + (i % 3) * 0.004, 12, 10), m.clear, [Math.cos(i * 0.9) * 0.05, 0.006, Math.sin(i * 0.9) * 0.032]); }
   { const a = T('marker'); a(cyl(0.0022, 0.008, 10), m.dark, [0, 0.004, 0]); a(cyl(0.0065, 0.11, 18), m.plate, [0, 0.064, 0]); a(cyl(0.0067, 0.02, 18), m.toolRed, [0, 0.11, 0]); }
+  { const a = T('meter'); a(cyl(0.0012, 0.03, 10), m.steel, [0, 0.015, 0]); a(cyl(0.0045, 0.07, 14), m.toolRed, [0, 0.06, 0]); a(cyl(0.0012, 0.03, 10), m.steel, [0.02, 0.015, 0]); a(cyl(0.0045, 0.07, 14), m.rubber, [0.02, 0.06, 0]); a(tube([[0, 0.094, 0], [0.02, 0.15, 0], [0.09, 0.14, 0.01], [0.105, 0.09, 0.01]], 0.0022, 30, 8), m.toolRed); a(tube([[0.02, 0.094, 0], [0.045, 0.13, 0.005], [0.085, 0.12, 0.012], [0.095, 0.09, 0.012]], 0.0022, 30, 8), m.rubber); a(box(0.062, 0.105, 0.026, 0.007), m.yellow, [0.1, 0.04, 0.01]); a(box(0.046, 0.026, 0.002, 0.001), m.fluidNew, [0.1, 0.07, 0.0238]); a(cylZ(0.015, 0.005, 24), m.cover, [0.1, 0.03, 0.0245]); a(box(0.0022, 0.012, 0.002, 0.0004), m.plate, [0.1, 0.035, 0.0278]); }
+  { const a = T('feeler'); for (const [i, r] of [0, 0.16, 0.3, 0.44].entries()) a(box(0.075, 0.0006 + i * 0.0003, 0.011, 0.0002), m.toolSteel, [0.032 + i * 0.008, i * 0.0016, i * 0.012], [0, -r, 0]); a(box(0.075, 0.009, 0.014, 0.003), m.cover, [0.1, 0.002, 0.005]); a(cyl(0.0045, 0.013, 18), m.steel, [0.071, 0.002, 0.004]); }
+  { const a = T('puller'); a(cyl(0.0058, 0.115, 18), m.toolSteel, [0, 0.0575, 0]); a(cyl(0.0098, 0.014, 6), m.toolSteel, [0, 0.12, 0]); a(cyl(0.017, 0.016, 28), m.toolSteel, [0, 0.062, 0]); for (let i = 0; i < 3; i++) { const t = (i / 3) * Math.PI * 2; const g = sweep([[0.012, 0.062, 0], [0.034, 0.058, 0], [0.041, 0.03, 0], [0.04, 0.002, 0], [0.032, -0.002, 0]], [0.005, 0.005, 0.0045, 0.004, 0.003], [0.004, 0.004, 0.0035, 0.003, 0.003], 24, 10).rotateY(t); a(g, m.toolSteel); } a(cyl(0.0042, 0.1, 14), m.toolSteel, [0, 0.122, 0], [0, 0, Math.PI / 2]); }
+  { const a = T('drift'); a(cyl(0.0205, 0.012, 36), m.toolSteel, [0, 0.006, 0]); a(cyl(0.0115, 0.1, 24), m.toolSteel, [0, 0.06, 0]); a(cyl(0.0145, 0.05, 24), m.rubber, [0, 0.085, 0]); a(cyl(0.02, 0.055, 26), m.toolSteel, [0, 0.145, 0], [0, 0, Math.PI / 2]); a(cyl(0.0085, 0.15, 16), m.wood, [0, 0.145, 0.08], [Math.PI / 2, 0, 0]); }
+  { const a = T('clamp'); a(tube([[0, 0.014, 0], [0, 0.075, 0], [0.05, 0.09, 0], [0.085, 0.06, 0], [0.085, -0.05, 0], [0.05, -0.085, 0], [0.012, -0.075, 0]], 0.0068, 60, 14), m.toolRed); a(cyl(0.0115, 0.016, 24, 0.009), m.toolSteel, [0, 0.006, 0]); a(cyl(0.0055, 0.05, 16), m.toolSteel, [0.012, -0.058, 0]); a(cyl(0.0095, 0.006, 20), m.toolSteel, [0.012, -0.032, 0]); a(cyl(0.0035, 0.06, 12), m.toolSteel, [0, 0.098, 0], [0, 0, Math.PI / 2]); }
+  { const a = T('drill'); a(cyl(0.0125, 0.03, 24), m.toolSteel, [0, 0.015, 0]); a(cyl(0.014, 0.03, 24), m.cover, [0, 0.045, 0]); a(cyl(0.028, 0.12, 28), m.yellow, [0, 0.12, 0]); a(box(0.12, 0.036, 0.034, 0.008), m.cover, [0.06, 0.155, 0]); a(box(0.045, 0.07, 0.05, 0.008), m.dark, [0.13, 0.14, 0]); }
   { const a = T('tester'); a(cyl(0.0022, 0.04, 10), m.steel, [0, 0.02, 0]); a(cyl(0.0065, 0.1, 16), m.toolRed, [0, 0.085, 0]); }
 }
 

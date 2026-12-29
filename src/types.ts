@@ -2,7 +2,17 @@ import type { Answers, VariantId } from './data/variants';
 
 export type SpecStatus = 'VERIFIED' | 'USER_MEASURED' | 'UNVERIFIED';
 
-export type ModuleId = 'forks' | 'pads_front' | 'pads_rear' | 'fluid_front' | 'fluid_rear' | 'chain' | 'oil' | 'wash' | 'winter';
+export type BasicId = 'forks' | 'pads_front' | 'pads_rear' | 'fluid_front' | 'fluid_rear' | 'chain' | 'oil' | 'wash' | 'winter';
+/** Naprawy z serwisówek, pokazywane w osobnej zakładce Serwis. */
+export type ManualId =
+  | 'plug' | 'airfilter' | 'valves' | 'compression' | 'fuel' | 'injector' | 'faults'
+  | 'clutch_cable' | 'throttle_cable' | 'rear_pedal' | 'handlebar' | 'steering'
+  | 'battery' | 'fuses' | 'bulbs' | 'switches' | 'starter' | 'ignition'
+  | 'wheel_front' | 'wheel_rear' | 'sprockets' | 'shock' | 'swingarm' | 'exhaust' | 'bolts'
+  | 'discs' | 'caliper' | 'master_front' | 'master_rear'
+  | 'clutch' | 'oil_pump' | 'shifter' | 'generator' | 'engine_out' | 'head' | 'piston' | 'gearbox';
+export type ModuleId = BasicId | ManualId;
+export type ManualGroup = 'service' | 'controls' | 'electrics' | 'chassis' | 'brakes' | 'engine';
 
 export type RearBrake = 'disc_visible_verify_in_daylight' | 'disc_confirmed' | 'drum_confirmed';
 
@@ -120,7 +130,12 @@ export type BleedMethod = 'classic' | 'check_valve' | 'syringe';
 
 export interface ModuleDef {
   id: ModuleId;
-  kind: 'repair' | 'care';
+  kind: 'repair' | 'care' | 'manual';
+  /** Tylko prace z zakładki Serwis: dział, trudność (4 = dla warsztatu), rozdziały serwisówek i to, czego nie zrobisz na parkingu. */
+  group?: ManualGroup;
+  level?: 1 | 2 | 3 | 4;
+  basis?: string;
+  shop?: string;
   code: string;
   title: string;
   short: string;

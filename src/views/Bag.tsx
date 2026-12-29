@@ -1,4 +1,6 @@
-import { MODULES } from '../data/procedures';
+import type { ModuleDef } from '../types';
+import { BASIC_JOBS } from '../data/procedures';
+import { GROUPS, MANUAL_JOBS } from '../data/procedures/manual';
 import { resolveSpec } from '../data/specs';
 import { TOOL_CATEGORIES, type ToolItem } from '../data/tools';
 import { TOOL_SIZE_LABELS } from '../data/measurements';
@@ -14,15 +16,30 @@ export function Bag() {
   const packed = items.filter((t) => state.packed.includes(t.id)).length;
   const allowed = workableModules(rear);
   const toggle = <T extends string>(list: T[], id: T) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  const pick = (jobs: ModuleDef[]) => (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {jobs.filter((m) => allowed.includes(m.id)).map((m) => (
+        <CheckRow key={m.id} checked={state.selectedModules.includes(m.id)} onChange={() => dispatch({ type: 'PATCH', patch: { selectedModules: toggle(state.selectedModules, m.id) } })}>{m.short}</CheckRow>
+      ))}
+    </div>
+  );
   return (
     <div className="space-y-8">
       <PageTitle sub="Wszystko, co trzeba znieść na dół, zanim odkręcisz pierwszą śrubę.">Torba</PageTitle>
       <section>
         <h2 className="mb-2 text-2xl">Co robisz dziś?</h2>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {MODULES.filter((m) => allowed.includes(m.id)).map((m) => (
-            <CheckRow key={m.id} checked={state.selectedModules.includes(m.id)} onChange={() => dispatch({ type: 'PATCH', patch: { selectedModules: toggle(state.selectedModules, m.id) } })}>{m.short}</CheckRow>
-          ))}
+        {pick(BASIC_JOBS)}
+        <h3 className="mt-5 mb-2 text-xl">Z zakładki Serwis</h3>
+        <div className="space-y-2">
+          {GROUPS.map((g) => {
+            const jobs = MANUAL_JOBS.filter((m) => m.group === g.id), n = jobs.filter((m) => state.selectedModules.includes(m.id)).length;
+            return (
+              <details key={g.id} className="rounded-lg border border-line">
+                <summary className="flex min-h-14 items-center justify-between gap-3 px-4"><span className="font-semibold">{g.label}</span>{n > 0 && <span className="text-wolf">wybrane: {n}</span>}</summary>
+                <div className="p-3 pt-0">{pick(jobs)}</div>
+              </details>
+            );
+          })}
         </div>
         <details className="mt-2 rounded-lg border border-line">
           <summary className="flex min-h-14 items-center justify-between gap-3 px-4"><span className="font-semibold">Tylna tarcza</span><span className="text-mute">{rear === 'drum_confirmed' ? 'nie, bęben' : rear === 'disc_confirmed' ? 'tak' : 'do potwierdzenia'}</span></summary>

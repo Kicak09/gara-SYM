@@ -77,7 +77,7 @@ describe('tylny hamulec', () => {
   it('tarcza włącza, bęben wyłącza 2B i 3B razem z zakupami', () => {
     expect(workableModules('disc_confirmed')).toHaveLength(MODULES.length);
     expect(workableModules('disc_visible_verify_in_daylight')).toHaveLength(MODULES.length);
-    expect(workableModules('drum_confirmed')).toEqual(['forks', 'pads_front', 'fluid_front', 'chain', 'oil', 'wash', 'winter']);
+    expect(workableModules('drum_confirmed')).toEqual(MODULES.map((m) => m.id).filter((id) => !['pads_rear', 'fluid_rear', 'master_rear'].includes(id)));
     const all = MODULES.map((m) => m.id);
     expect(bagFor(all, 'disc_confirmed').map((t) => t.id)).toContain('p-rear-pads');
     expect(bagFor(all, 'drum_confirmed').map((t) => t.id)).not.toContain('p-rear-pads');

@@ -26,7 +26,7 @@ export const CHAIN: Record<string, Scene> = {
 
 /* ---------- olej silnikowy ---------- */
 const V_WIN = v('oilWindow', 12, 4, 0.42), V_UNDER = v([0.085, 0.2, 0.02], 28, 5, 0.75), V_LEFT_ENG = v([0.06, 0.27, -0.12], 168, 6, 0.55);
-const pour = (d: number): Clip => use('bottle', 'oilFiller', { axis: [0.2, 0.78, 0.6], off: [0, 0.004, 0.006], d });
+export const pour = (d: number): Clip => use('bottle', 'oilFiller', { axis: [0.2, 0.78, 0.6], off: [0, 0.004, 0.006], d });
 export const OIL: Record<string, Scene> = {
   'oi-level': scene(v([0.1, 0.45, 0.05], 30, 8, 1.9), seq(tag('sideStand', 'Na stopce wynik jest fałszywy', 'stop', [0, 0, 0], 1.6), wait(1.6), upright(1), view(V_WIN), wait(0.8), glow('oilWindow', 'info', 1.6), tag('oilWindow', 'Między dolną a górną kreską', 'ok', [0.01, 0.015, 0]), wait(2)), STAND),
   'oi-ready': scene(v([0.1, 0.3, 0.05], 32, 12, 1.7), seq(lean(0.8), set('cardboard', { p: [-0.53, 0, 0.6] }), show('cardboard', 0.2), mv('cardboard', { p: [-0.53, 0, 0] }, 0.9), set('pan', { p: [0, 0, 0.5] }), show('pan', 0.2), mv('pan', { p: [0, 0, 0] }, 0.9), tag('pan', 'Miska pod śrubą spustową', 'ok'), tag('engine', 'Ciepły, nie gorący', 'info'), wait(1.2)), { panOil: { vis: 0 } }),

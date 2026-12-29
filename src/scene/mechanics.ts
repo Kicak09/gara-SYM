@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { adder, both } from './bodywork';
-import { boltGeo, box, cyl, cylZ, extrude, latheZ, lathe, loft, merge, mesh, rounded, sweep, texture, tube, type Mats, type V3 } from './kit';
+import { RINGS } from './layout';
+import { boltGeo, box, cyl, cylZ, extrude, latheZ, lathe, merge, mesh, rounded, sweep, texture, tube, type Mats, type V3 } from './kit';
 
 export type NodeFn = (id: string, parent?: THREE.Object3D) => THREE.Group;
 
@@ -43,21 +44,33 @@ export function buildTyre(root: THREE.Object3D, R: number, W: number, rimW: numb
   const t = treadMaps();
   adder(root)(latheZ(curve.getPoints(40).map((p): [number, number] => [p.x, p.y]), 96), new THREE.MeshStandardMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 2.4, roughness: 0.93 }));
 }
-export function buildWheel(w: THREE.Object3D, m: Mats, o: { R: number; W: number; rimW: number; disc: { r: number; z: number; holes: number }; sprocket?: { r: number; z: number } }, tyre: THREE.Object3D = w) {
+/** Koło w częściach. `k` to końcówka nazw: F przód, R tył. */
+export function buildWheel(w: THREE.Object3D, node: NodeFn, k: 'F' | 'R', m: Mats, o: { R: number; W: number; rimW: number; disc: { r: number; z: number; holes: number }; sprocket?: { r: number; z: number } }, tyre: THREE.Object3D = w) {
   const a = adder(w), rb = 0.2159, { rimW } = o;
   buildTyre(tyre, o.R, o.W, rimW);
   const rw = rimW / 2;
   a(latheZ([[rb - 0.022, -rw * 0.62], [rb - 0.012, -rw * 0.9], [rb + 0.009, -rw], [rb + 0.0105, -rw + 0.004], [rb - 0.002, -rw + 0.008], [rb - 0.012, 0], [rb - 0.002, rw - 0.008], [rb + 0.0105, rw - 0.004], [rb + 0.009, rw], [rb - 0.012, rw * 0.9], [rb - 0.022, rw * 0.62], [rb - 0.026, 0], [rb - 0.022, -rw * 0.62]], 96), m.rim);
   for (const g of spokes(rb - 0.022, 0.03)) a(g, m.rim);
-  a(latheZ([[0.012, -0.05], [0.032, -0.05], [0.036, -0.03], [0.046, -0.018], [0.046, 0.018], [0.036, 0.03], [0.034, 0.052], [0.012, 0.052]], 48), m.rim);
-  a(cylZ(0.0225, 0.004), m.rubber, [0, 0, 0.0525]); a(cylZ(0.0225, 0.004), m.rubber, [0, 0, -0.0505]);
-  const { r, z, holes } = o.disc;
-  a(discGeo(r, r * 0.68, 0.0042, holes), m.disc, [0, 0, z]);
-  for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2 + 0.3, g = extrude(rounded([[0.028, -0.014], [r * 0.7, -0.008], [r * 0.76, 0], [r * 0.7, 0.008], [0.028, 0.014]], 0.3), 0.005, 0.001).rotateZ(an); a(g, m.disc, [0, 0, z]); a(cylZ(0.0065, 0.005, 6), m.bolt, [Math.cos(an) * 0.044, Math.sin(an) * 0.044, z + 0.004]); }
-  a(discGeo(0.036, 0.018, 0.005, 0), m.disc, [0, 0, z]);
+  const rear = k === 'R';
+  a(latheZ(rear ? [[0.0225, -0.036], [0.0225, -0.05], [0.032, -0.05], [0.034, -0.03], [0.05, -0.028], [0.05, -0.05], [0.0545, -0.05], [0.0545, -0.02], [0.046, 0.0], [0.046, 0.018], [0.036, 0.03], [0.034, 0.052], [0.0225, 0.052], [0.0225, 0.036], [0.014, 0.036], [0.014, -0.036], [0.0225, -0.036]]
+    : [[0.0225, -0.036], [0.0225, -0.05], [0.032, -0.05], [0.036, -0.03], [0.046, -0.018], [0.046, 0.018], [0.036, 0.03], [0.034, 0.052], [0.0225, 0.052], [0.0225, 0.036], [0.014, 0.036], [0.014, -0.036], [0.0225, -0.036]], 48), m.rim);
+  /* łożyska, uszczelki i tulejka między nimi */
+  const ann = (r0: number, r1: number, h: number) => latheZ([[r0, -h / 2], [r1, -h / 2], [r1, h / 2], [r0, h / 2], [r0, -h / 2]], 40);
+  for (const [sd, z] of [['R', 1], ['L', -1]] as const) {
+    const b = node(`bear${k}_${sd}`, w), p = adder(b); b.position.z = 0.0425 * z + (z > 0 ? 0.001 : 0);
+    p(ann(0.018, 0.0222, 0.011), m.steel); p(ann(0.0085, 0.012, 0.011), m.steel); p(ann(0.012, 0.018, 0.007), m.cover); for (let i = 0; i < 9; i++) { const t = (i / 9) * Math.PI * 2; p(new THREE.SphereGeometry(0.0029, 10, 8), m.chrome, [Math.cos(t) * 0.015, Math.sin(t) * 0.015, 0.0022 * z]); }
+    const sl = node(`seal${k}_${sd}`, w); sl.position.z = z > 0 ? 0.0505 : -0.0495; adder(sl)(ann(0.0125, 0.0224, 0.004), m.rubber); adder(sl)(ann(0.0175, 0.0185, 0.0046), m.steel);
+  }
+  adder(node(`dist${k}`, w))(ann(0.0088, 0.0118, 0.072), m.alu);
+  const { r, z, holes } = o.disc, dn = node(`disc${k}`, w), d = adder(dn);
+  d(discGeo(r, r * 0.68, 0.0042, holes), m.disc, [0, 0, z]);
+  for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2 + 0.3; d(extrude(rounded([[0.028, -0.014], [r * 0.7, -0.008], [r * 0.76, 0], [r * 0.7, 0.008], [0.028, 0.014]], 0.3), 0.005, 0.001).rotateZ(an), m.disc, [0, 0, z]); }
+  d(discGeo(0.036, 0.0232, 0.005, 0), m.disc, [0, 0, z]); a(ann(0.0235, 0.05, z - 0.05), m.rim).position.z = (z + 0.046) / 2;
+  ringBolts(node, `disc${k}Bolts`, dn, m);
   if (o.sprocket) {
-    a(sprocketGeo(o.sprocket.r, 41, 0.006, true), m.steel, [0, 0, o.sprocket.z]); a(cylZ(0.05, 0.03), m.rim, [0, 0, o.sprocket.z + 0.018]);
-    for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2; a(cylZ(0.007, 0.007, 6), m.bolt, [Math.cos(an) * 0.056, Math.sin(an) * 0.056, o.sprocket.z - 0.006]); }
+    const cu = node('cushR', w), u = adder(cu); for (let i = 0; i < 4; i++) { const an = (i / 4) * Math.PI * 2; for (const e of [0.28, -0.28]) u(box(0.012, 0.019, 0.02, 0.003), m.rubber, [Math.cos(an + e) * 0.0415, Math.sin(an + e) * 0.0415, -0.0405], [0, 0, an + e]); }
+    const fl = node('flangeR', w), f = adder(fl); f(ann(0.0165, 0.062, 0.006), m.rim, [0, 0, -0.0755]); f(ann(0.0165, 0.0545, 0.02), m.rim, [0, 0, -0.0625]); for (let i = 0; i < 4; i++) { const an = (i / 4) * Math.PI * 2; f(box(0.014, 0.009, 0.022, 0.002), m.rim, [Math.cos(an) * 0.0415, Math.sin(an) * 0.0415, -0.0425], [0, 0, an]); }
+    const sp = node('sprocketR', fl); adder(sp)(sprocketGeo(o.sprocket.r, 41, 0.006, true), m.steel, [0, 0, o.sprocket.z]); ringBolts(node, 'sprocketRNuts', sp, m);
   }
   // wentyl
   a(cylZ(0.004, 0.03).rotateX(0.6), m.rubber, [Math.cos(0.3) * (rb - 0.03), Math.sin(0.3) * (rb - 0.03), rw * 0.4]);
@@ -154,6 +167,14 @@ export function bolt(node: NodeFn, id: string, parent: THREE.Object3D, p: V3, ax
   n.add(...boltGeo(m, r, kind, len).children); n.userData.bolt = kind; return n;
 }
 
+/** Komplet śrub jednej części. Każdy łeb ma też własny punkt `id#n`, do którego idzie klucz. */
+export function ringBolts(node: NodeFn, id: string, parent: THREE.Object3D, m: Mats): THREE.Group {
+  const R = RINGS[id]!, g = node(id, parent); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...R.axis).normalize()); g.userData.bolt = R.kind;
+  const inv = g.quaternion.clone().invert();
+  R.at.forEach((p, i) => { const q = new THREE.Vector3(...p).applyQuaternion(inv), b = boltGeo(m, R.r, R.kind, R.len); b.position.copy(q); g.add(b); const at = node(`${id}#${i}`, g); at.position.copy(q); at.userData.bolt = R.kind; });
+  return g;
+}
+
 /* ---------- pompa hamulcowa ---------- */
 
 export function buildReservoir(id: string, parent: THREE.Object3D, node: NodeFn, m: Mats, W = 0.056, D = 0.038, H = 0.026): THREE.Group {
@@ -168,66 +189,34 @@ export function buildReservoir(id: string, parent: THREE.Object3D, node: NodeFn,
   return r;
 }
 
-/* ---------- silnik ---------- */
-
-export function buildEngine(root: THREE.Object3D, node: NodeFn, m: Mats) {
-  const e = node('engine', root), a = adder(e);
-  a(extrude(rounded([[0.225, 0.285], [0.245, 0.37], [0.215, 0.455], [0.08, 0.485], [-0.06, 0.475], [-0.125, 0.425], [-0.12, 0.33], [-0.05, 0.272], [0.1, 0.255]], 0.28), 0.172, 0.008), m.engine);
-  a(extrude(rounded([[0.20, 0.25], [0.19, 0.27], [-0.02, 0.27], [-0.03, 0.25], [0.02, 0.236], [0.15, 0.236]], 0.3), 0.12, 0.005), m.engine);
-  // prawa pokrywa sprzęgła
-  a(extrude(rounded([[0.205, 0.30], [0.225, 0.385], [0.17, 0.455], [0.04, 0.47], [-0.05, 0.42], [-0.06, 0.33], [0.0, 0.283], [0.12, 0.27]], 0.3), 0.034, 0.008), m.cover, [0, 0, 0.1]);
-  a(latheZ([[0.072, 0], [0.07, 0.01], [0.064, 0.024], [0.05, 0.03], [0.0001, 0.031]], 56), m.cover, [0.045, 0.372, 0.112]); a(latheZ([[0.041, 0], [0.041, 0.0025], [0.038, 0.0035], [0.036, 0.0025], [0.036, 0]], 48), m.engine, [0.045, 0.372, 0.1425]);
-  { const ow = node('oilWindow', e), w = adder(ow); ow.position.set(0.158, 0.335, 0.118); w(latheZ([[0.0115, 0.0], [0.0115, 0.006], [0.0165, 0.006], [0.0175, 0.0]], 36), m.steel); w(cylZ(0.0118, 0.003), m.plate, [0, 0, 0.0005]); w(extrude(rounded([[-0.0112, -0.001], [0.0112, -0.001], [0.0085, -0.0075], [0, -0.0112], [-0.0085, -0.0075]], 0.1), 0.001, 0.0002), m.fluidOld, [0, 0, 0.003]); w(cylZ(0.0113, 0.0012), m.clear, [0, 0, 0.0045]); for (const y of [0.0045, -0.0045]) w(box(0.006, 0.0009, 0.0008, 0.0002), m.dark, [0.0145, y, 0.0064]); }
-  // lewa pokrywa alternatora i zębatki
-  a(extrude(rounded([[0.21, 0.30], [0.225, 0.40], [0.15, 0.462], [0.02, 0.455], [-0.015, 0.38], [0.02, 0.29], [0.12, 0.272]], 0.3), 0.03, 0.008), m.cover, [0, 0, -0.098]);
-  a(latheZ([[0.0001, -0.026], [0.046, -0.025], [0.06, -0.017], [0.065, 0]], 56), m.cover, [0.115, 0.368, -0.108]);
-  for (const s of [1, -1]) for (const [x, y] of [[0.195, 0.31], [0.21, 0.39], [0.15, 0.448], [0.04, 0.455], [0.03, 0.297], [0.12, 0.282]] as const) a(cylZ(0.0062, 0.012, 6), m.bolt, [x, y, s === 1 ? 0.12 : -0.115]);
-  // cylinder z żebrami, pochylony do przodu
-  const top = new THREE.Group(); top.position.set(0.13, 0.47, 0); top.rotation.z = -0.2; e.add(top); const c = adder(top);
-  c(box(0.092, 0.13, 0.098, 0.012), m.engine, [0, 0.05, 0]);
-  for (let i = 0; i < 9; i++) c(extrude(rounded([[-0.066, -0.0017], [0.066, -0.0017], [0.066, 0.0017], [-0.066, 0.0017]], 0.3), 0.138, 0.0008), m.engine, [0, 0.004 + i * 0.0108, 0]);
-  c(box(0.12, 0.05, 0.124, 0.012), m.engine, [0, 0.128, 0]); for (let i = 0; i < 3; i++) c(box(0.128, 0.0035, 0.134, 0.001), m.engine, [0, 0.112 + i * 0.014, 0]);
-  c(loft([[-0.056, 0.165, 0.012, 0.014, 0.05, 3, 3], [-0.03, 0.168, 0.024, 0.02, 0.058, 3, 3], [0.03, 0.168, 0.024, 0.02, 0.058, 3, 3], [0.056, 0.165, 0.012, 0.014, 0.05, 3, 3]]), m.cover);
-  c(cylZ(0.019, 0.02), m.cover, [0.01, 0.135, 0.07]); c(cylZ(0.012, 0.004, 6), m.bolt, [0.01, 0.135, 0.081]);
-  c(cyl(0.006, 0.05), m.plastic, [0.05, 0.13, -0.082], [Math.PI / 2.2, 0, 0]); c(cyl(0.011, 0.035), m.rubber, [0.05, 0.142, -0.1], [Math.PI / 2.2, 0, 0]);
-  // dolot z wtryskiem
-  a(tube([[0.085, 0.605, 0], [0.045, 0.612, 0], [0.0, 0.61, 0]], 0.02, 14), m.rubber); a(cyl(0.025, 0.05), m.alu, [0.015, 0.612, 0], [0, 0, Math.PI / 2]); a(cyl(0.007, 0.04), m.plastic, [0.05, 0.645, 0.0], [0, 0, 0.5]);
-  a(box(0.15, 0.12, 0.13, 0.02), m.plastic, [-0.10, 0.605, 0]);
-  a(tube([[0.10, 0.64, -0.12], [0.16, 0.68, -0.09], [0.2, 0.70, -0.03]], 0.004, 16), m.rubber);
-  // rozrusznik, wlew i spust oleju
-  a(cylZ(0.024, 0.09), m.cover, [0.0, 0.50, 0.0]);
-  const fill = node('oilFiller', e); fill.position.set(-0.03, 0.43, 0.118); fill.rotation.x = Math.PI / 2; { const p = adder(fill); p(cyl(0.014, 0.012, 24), m.plastic, [0, 0.006, 0]); p(box(0.022, 0.01, 0.005, 0.0015), m.plastic, [0, 0.016, 0]); p(cyl(0.004, 0.07, 10), m.plastic, [0, -0.035, 0]); }
-  bolt(node, 'oilDrain', e, [0.085, 0.233, 0.01], [0, -1, 0], m, 0.0095, 'hex', 0.02);
-  const washer = node('drainWasher', e); washer.position.set(0.085, 0.2335, 0.01); adder(washer)(new THREE.TorusGeometry(0.0115, 0.0016, 8, 30).rotateX(Math.PI / 2), m.gold);
-  const sc = node('strainerCap', e); sc.position.set(0.055, 0.268, -0.112); sc.rotation.x = -Math.PI / 2; sc.userData.bolt = 'hex'; adder(sc)(cyl(0.016, 0.012, 6), m.bolt, [0, 0.008, 0]);
-  const sn = node('strainer', e); sn.position.set(0.055, 0.268, -0.10); sn.rotation.x = -Math.PI / 2; { const p = adder(sn); p(cyl(0.011, 0.034, 20), m.gold, [0, -0.02, 0]); p(new THREE.TorusGeometry(0.0115, 0.0014, 8, 24).rotateX(Math.PI / 2), m.steel, [0, -0.002, 0]); }
-  // osłona przed kołem, klakson
-  a(loft([[0.225, 0.30, 0.055, 0.075, 0.05, 3, 3], [0.262, 0.30, 0.075, 0.085, 0.075, 3, 3], [0.30, 0.31, 0.055, 0.06, 0.055, 3, 3]], 20, 28), m.plastic);
-  a(latheZ([[0.0001, 0.012], [0.02, 0.012], [0.036, 0.008], [0.038, -0.004], [0.012, -0.018], [0.0001, -0.018]], 40).rotateY(Math.PI / 2), m.plastic, [0.372, 0.545, -0.045]);
-  return e;
-}
-
 export function buildFrame(root: THREE.Object3D, m: Mats) {
   const a = adder(root), side = (g: THREE.BufferGeometry) => both(root, g, m.frame);
-  a(cyl(0.027, 0.17), m.frame, [0.388, 0.835, 0], [0, 0, 0.436]);
+  a(cyl(0.027, 0.122), m.frame, [0.3677, 0.8252, 0], [0, 0, 0.436]);
   side(tube([[0.375, 0.835, 0.012], [0.27, 0.735, 0.055], [0.08, 0.68, 0.07], [-0.12, 0.62, 0.085], [-0.17, 0.52, 0.09], [-0.175, 0.40, 0.088]], 0.016, 50));
   side(tube([[-0.12, 0.62, 0.085], [-0.28, 0.69, 0.088], [-0.52, 0.775, 0.08], [-0.76, 0.83, 0.05]], 0.0125, 40));
   side(tube([[-0.175, 0.47, 0.088], [-0.33, 0.62, 0.092], [-0.5, 0.75, 0.082]], 0.0105, 30));
   a(tube([[0.40, 0.76, 0], [0.352, 0.62, 0], [0.318, 0.48, 0]], 0.018, 30), m.frame);
   side(tube([[0.32, 0.485, 0.0], [0.30, 0.44, 0.03], [0.268, 0.39, 0.04]], 0.013, 18));
   side(extrude(rounded([[-0.115, 0.52], [-0.205, 0.53], [-0.225, 0.40], [-0.19, 0.29], [-0.11, 0.275], [-0.095, 0.36]], 0.25), 0.007, 0.002).translate(0, 0, 0.099));
-  a(cylZ(0.012, 0.21), m.steel, [-0.17, 0.385, 0]); a(cylZ(0.015, 0.012, 6), m.bolt, [-0.17, 0.385, 0.108]);
 }
 
 export function buildPipe(n: THREE.Object3D, m: Mats) {
   adder(n)(tube([[0.205, 0.588, -0.012], [0.262, 0.58, -0.022], [0.305, 0.52, -0.044], [0.298, 0.40, -0.066], [0.262, 0.27, -0.066], [0.212, 0.196, -0.04], [0.15, 0.188, 0.01], [0.05, 0.198, 0.072], [-0.06, 0.214, 0.112], [-0.17, 0.236, 0.148], [-0.28, 0.274, 0.171], [-0.35, 0.301, 0.177]], 0.0185, 120, 20), m.exhaust);
-  adder(n)(new THREE.TorusGeometry(0.024, 0.006, 10, 30).rotateY(Math.PI / 2), m.steel, [0.208, 0.588, -0.012]);
+  adder(n)(extrude(rounded([[-0.043, -0.012], [-0.014, -0.027], [0.014, -0.027], [0.043, -0.012], [0.043, 0.012], [0.014, 0.027], [-0.014, 0.027], [-0.043, 0.012]], 0.3), 0.007, 0.001, [{ x: 0, y: 0, r: 0.019 }]).rotateY(Math.PI / 2), m.steel, [0.2125, 0.588, -0.012]);
+}
+
+/** Śruba przechodząca na wylot: łeb po prawej, nakrętka po lewej. */
+export function throughBolt(node: NodeFn, id: string, parent: THREE.Object3D, p: V3, len: number, r: number, m: Mats) {
+  const b = node(id, parent), n = node(`${id}Nut`, parent); b.position.set(p[0], p[1], p[2] + len / 2); b.rotation.x = Math.PI / 2; b.userData.bolt = 'hex';
+  adder(b)(cyl(r * 0.62, len, 18), m.steel, [0, -len / 2, 0]); adder(b)(cyl(r, r * 0.9, 6), m.bolt, [0, r * 0.55, 0]); adder(b)(cyl(r * 1.35, r * 0.24, 22), m.bolt, [0, r * 0.1, 0]);
+  n.position.set(p[0], p[1], p[2] - len / 2); n.rotation.x = -Math.PI / 2; n.userData.bolt = 'hex'; adder(n)(cyl(r, r, 6), m.bolt, [0, r * 0.5, 0]); adder(n)(cyl(r * 1.35, r * 0.24, 22), m.bolt, [0, r * 0.05, 0]);
 }
 
 /** Amortyzator centralny z żółtą sprężyną ukryty pod kanapą. */
 export function buildShock(root: THREE.Object3D, m: Mats, spring: THREE.Material = m.cover) {
   const g = new THREE.Group(), a = adder(g), A = new THREE.Vector3(-0.255, 0.425, 0), B = new THREE.Vector3(-0.16, 0.66, 0), L = A.distanceTo(B);
   root.add(g); g.position.copy(A); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+  for (const y of [0, L]) { a(cylZ(0.0145, 0.03), m.steel, [0, y, 0]); a(cylZ(0.0095, 0.034), m.rubber, [0, y, 0]); }
   a(cyl(0.017, L * 0.55), m.steel, [0, L * 0.3, 0]); a(cyl(0.007, L), m.chrome, [0, L * 0.5, 0]);
   const pts: V3[] = []; for (let i = 0; i <= 90; i++) { const t = i / 90; pts.push([Math.cos(t * 15 * Math.PI) * 0.03, 0.03 + t * (L - 0.06), Math.sin(t * 15 * Math.PI) * 0.03]); } a(tube(pts, 0.0052, 220, 8), spring);
 }

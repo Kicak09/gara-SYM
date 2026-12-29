@@ -48,17 +48,22 @@ Otwarte: czytelność w pełnym słońcu i obsługa w grubych rękawicach wymaga
 | Ciemny pas na ekranie w poziomie | Płótno kończy się nad dolnym paskiem |
 | Na wolnym telefonie animacja szła w zwolnionym tempie | Trzyma czas rzeczywisty, dopóki klatka trwa krócej niż 0,12 s |
 
+| Po ostatniej klatce przycisk zostawał na „Pauza” | Koniec animacji jest teraz zawsze zgłaszany, więc pokazuje się „Powtórz” |
+| Kilka części nie wracało po pracy na miejsce, na przykład panel boczny przy tylnym hamulcu | Test sprawdza każdą część modelu, a nie wybraną listę |
+| Zębatka zdawcza i koła skrzyni wchodziły w obudowę | Obudowa i średnice kół poprawione |
+
 Otwarte:
 
 - **Płynność na prawdziwym telefonie nie była zmierzona.** Chromium w teście rysował bez karty graficznej. Zmierzyłem tylko część liczoną przez procesor: poniżej 3 ms na klatkę na komputerze testowym.
 - Kształty są odwzorowane ze zdjęć na oko. Wymiary główne porównuje [MANUALS_COMPARISON.md](MANUALS_COMPARISON.md).
+- **Wnętrze silnika to układ typowy**, narysowany z opisów w serwisówkach innych wersji. Kolejność prac jest wzorem, a nie instrukcją dla silnika PD12.
 - Sceny pokazują układ typowy dla tego rodzaju zacisku i lagi. Twój może się różnić po przeróbkach.
 
 ## Co było uruchomione
 
-- `npm test` (73 testy), `npm run typecheck`, `npm run build`
-- Dziewięć prac w symulatorze od pierwszego do ostatniego kroku, z ograniczonym ruchem
-- 117 scen obejrzanych na zrzutach
+- `npm test` (76 testów), `npm run typecheck`, `npm run build`
+- Wszystkie 37 prac z zakładki Serwis w symulatorze od pierwszego do ostatniego kroku, razem z listą do pracy i pytaniami. Dziewięć podstawowych prac tak samo, przy poprzedniej wersji
+- 374 scen obejrzanych na zrzutach
 - Dotknięcie części w garażu, zakładanie dodatków i zapis po odświeżeniu
 - Wszystkie ekrany przy szerokości 320 px: nic nie wystaje, przyciski mają co najmniej 44 px
 - Start bez sieci razem z modelem 3D

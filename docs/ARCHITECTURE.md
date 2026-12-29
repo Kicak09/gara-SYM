@@ -7,7 +7,9 @@ src/
   types.ts               typy domeny
   data/                  treść, bez logiki ekranu
     specs.ts             parametry ze statusem, tropy, resolveSpec()
-    procedures/          kroki dziewięciu prac: lagi, klocki, płyn, łańcuch, olej, mycie, zimowanie
+    procedures/          kroki dziewięciu podstawowych prac: lagi, klocki, płyn, łańcuch, olej, mycie, zimowanie
+    procedures/manual/   prace z zakładki Serwis, dział po dziale
+    specs-manual.ts      wartości do tych prac
     addons.ts            dodatki: opis, dopasowanie, źródła, węzły modelu
     parts.ts             części, które można dotknąć w garażu
     variants.ts          wersje Wolfa i rozpoznanie kodu typu
@@ -18,10 +20,12 @@ src/
   scene/                 model 3D, bez Reacta, ładowany osobno
     kit.ts               materiały i bryły
     bike.ts, bodywork.ts, mechanics.ts   motocykl
+    engine.ts            silnik z wnętrzem, które widać dopiero po otwarciu
+    layout.ts            położenie śrub i wspólne wymiary
     garage.ts, props.ts  otoczenie i narzędzia
     addons.ts            bryły dodatków
     script.ts            evaluate(): stan motocykla w danej chwili kroku
-    steps/               jedna scena na każdy krok
+    steps/               jedna scena na każdy krok, `manual-*.ts` dla zakładki Serwis
     rig.ts               stan sceny -> położenie części, punkty etykiet
     stage.ts             kamera, rysowanie, etykiety, dotyk
   three/stage.tsx        jedno płótno dla całej aplikacji, most do Reacta
@@ -46,6 +50,7 @@ tests/                   Vitest
 | `#/praca/<id>` | Symulator: podgląd każdego kroku na modelu, bez blokad |
 | `#/praca/<id>/motocykl` | Lista do pracy przy motocyklu, z blokadami bezpieczeństwa |
 | `#/praca/<id>/sprawdz` | Pytania, nieobowiązkowe |
+| `#/serwis/<dział>` | Prace z serwisówek, z poziomem trudności |
 | `#/dodatki` | Przymierzanie części na modelu |
 | `#/torba`, `#/pomiary`, `#/motocykl` | Rzeczy do spakowania, wartości, dane motocykla |
 

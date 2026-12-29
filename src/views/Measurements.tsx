@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { ModuleId, PartKey, ToolSizeKey } from '../types';
-import { MODULES } from '../data/procedures';
+import { BASIC_JOBS, MODULES } from '../data/procedures';
+import { GROUPS, MANUAL_JOBS } from '../data/procedures/manual';
 import { isConfirmed, SPECS } from '../data/specs';
 import { MEASUREMENTS, PART_LABELS, TOOL_SIZE_LABELS } from '../data/measurements';
 import { workableModules } from '../engine/rules';
@@ -22,6 +23,7 @@ export function Measurements({ sub }: { sub?: string }) {
   const shown = SPECS.filter((s) => s.modules.some((m) => allowed.includes(m)));
   const ok = shown.filter((s) => isConfirmed(s.id, state.specOverrides, state.profile.origin)).length;
   const seen = new Set<string>();
+  const sections: { label: string; ids: ModuleId[] }[] = [...BASIC_JOBS.map((m) => ({ label: m.short, ids: [m.id] })), ...GROUPS.map((g) => ({ label: `Serwis: ${g.label.toLowerCase()}`, ids: MANUAL_JOBS.filter((m) => m.group === g.id).map((m) => m.id) }))].map((x) => ({ ...x, ids: x.ids.filter((id) => allowed.includes(id)) }));
   return (
     <div className="space-y-6">
       <PageTitle sub="Liczby z Twojego motocykla są ważniejsze niż katalog.">Pomiary</PageTitle>
@@ -35,10 +37,10 @@ export function Measurements({ sub }: { sub?: string }) {
       {tab === 'dane' && (
         <>
           <p className="text-mute">Potwierdzone: <span className="num text-ink">{ok}/{shown.length}</span>. Wartość wpisuj razem ze źródłem. Bez niego zostaje oznaczona jako niepewna.</p>
-          {mods.map((m) => {
-            const list = shown.filter((s) => s.modules.includes(m.id) && !seen.has(s.id));
+          {sections.map((x) => {
+            const list = shown.filter((s) => s.modules.some((m) => x.ids.includes(m)) && !seen.has(s.id));
             list.forEach((s) => seen.add(s.id));
-            return list.length > 0 && <section key={m.id}><h2 className="mb-3 text-2xl">{m.short}</h2><div className="grid items-start gap-3 lg:grid-cols-2">{list.map((s) => <SpecCard key={s.id} id={s.id} />)}</div></section>;
+            return list.length > 0 && <section key={x.label}><h2 className="mb-3 text-2xl">{x.label}</h2><div className="grid items-start gap-3 lg:grid-cols-2">{list.map((s) => <SpecCard key={s.id} id={s.id} />)}</div></section>;
           })}
         </>
       )}

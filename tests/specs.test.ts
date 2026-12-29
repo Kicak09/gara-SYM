@@ -3,11 +3,18 @@ import skeleton from '../starter-data/specs-skeleton.json';
 import { resolveSpec, SPECS, SPEC_BY_ID, UNVERIFIED_LABEL } from '../src/data/specs';
 import { MODULES, BLEED_METHODS } from '../src/data/procedures';
 import { CHALLENGES } from '../src/data/challenges';
-import { TOOL_ITEMS } from '../src/data/tools';
+import { BAG_IDS, TOOL_ITEMS } from '../src/data/tools';
 import { MEASUREMENT_BY_ID } from '../src/data/measurements';
 import { HOTSPOT_BY_ID, SLOT_BY_ID } from '../src/data/photos';
 import type { Spec } from '../src/types';
 import { initialState } from '../src/engine/state';
+
+describe('torba', () => {
+  it('lista narzędzi każdej pracy wskazuje istniejące pozycje i żadna praca nie zostaje bez narzędzi', () => {
+    const ids = new Set(TOOL_ITEMS.map((t) => t.id)); expect(BAG_IDS.filter((x) => !ids.has(x))).toEqual([]);
+    expect(MODULES.filter((m) => !TOOL_ITEMS.some((t) => t.modules.includes(m.id))).map((m) => m.id)).toEqual([]);
+  });
+});
 
 describe('zero halucynacji', () => {
   it('VERIFIED wymaga źródła, UNVERIFIED go nie udaje', () => {

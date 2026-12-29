@@ -1,4 +1,4 @@
-import type { ModuleId, ToolSizeKey } from '../types';
+import type { ManualId, ModuleId, ToolSizeKey } from '../types';
 
 export type ToolCategory = 'tools' | 'chem' | 'safety' | 'parts';
 export const TOOL_CATEGORIES: { id: ToolCategory; label: string }[] = [
@@ -27,7 +27,102 @@ const OIL: ModuleId[] = ['oil'];
 const WASH: ModuleId[] = ['wash'];
 const WINTER: ModuleId[] = ['winter'];
 
-export const TOOL_ITEMS: ToolItem[] = [
+/** Rzeczy potrzebne tylko w pracach z zakładki Serwis. */
+const EXTRA: Omit<ToolItem, 'modules'>[] = [
+  { id: 'meter', category: 'tools', label: 'Miernik elektryczny (multimetr)', note: 'Napięcie, opór i brzęczyk ciągłości. Najtańszy wystarczy.' },
+  { id: 'spark-tester', category: 'tools', label: 'Tester iskry' },
+  { id: 'fuse-puller', category: 'tools', label: 'Szczypce do bezpieczników', note: 'Zwykle leżą w pudełku bezpieczników.' },
+  { id: 'jumper', category: 'tools', label: 'Kawałek przewodu z końcówkami' },
+  { id: 'plug-socket', category: 'tools', label: 'Długa nasadka do świec z gumą w środku' },
+  { id: 'feeler', category: 'tools', label: 'Szczelinomierz' },
+  { id: 'comp-gauge', category: 'tools', label: 'Manometr do pomiaru kompresji', note: 'Z końcówką do gwintu Twojej świecy.' },
+  { id: 'screwdrivers', category: 'tools', label: 'Wkrętaki krzyżakowe i płaskie' },
+  { id: 'keys', category: 'tools', label: 'Klucze płasko-oczkowe' },
+  { id: 'pliers', category: 'tools', label: 'Szczypce: płaskie i do pierścieni zabezpieczających' },
+  { id: 'hook-key', category: 'tools', label: 'Klucz hakowy', note: 'Do pierścieni z nacięciami: amortyzator i główka ramy.' },
+  { id: 'rubber-hammer', category: 'tools', label: 'Gumowy młotek i kawałek twardego drewna' },
+  { id: 'puller', category: 'tools', label: 'Ściągacz do łożysk' },
+  { id: 'bearing-drift', category: 'tools', label: 'Dobijak do łożysk i bieżni', note: 'Może być nasadka o średnicy zewnętrznego pierścienia.' },
+  { id: 'fly-puller', category: 'tools', label: 'Ściągacz koła magnesowego', note: 'Gwint dobierz do swojego koła przed zakupem.' },
+  { id: 'clutch-holder', category: 'tools', label: 'Przyrząd do przytrzymania kosza sprzęgła i koła' },
+  { id: 'valve-tool', category: 'tools', label: 'Przyrząd do ściskania sprężyn zaworowych' },
+  { id: 'chain-tool', category: 'tools', label: 'Rozkuwacz do łańcucha' },
+  { id: 'micrometer', category: 'tools', label: 'Mikrometr', note: 'Suwmiarka zahaczy o rant tarczy i pokaże za dużo.' },
+  { id: 'bore-gauge', category: 'tools', label: 'Średnicówka do cylindra', note: 'Ma ją każdy zakład obróbki. Pomiar trwa tam kilka minut.' },
+  { id: 'straightedge', category: 'tools', label: 'Prosty liniał stalowy' },
+  { id: 'magnet-tray', category: 'tools', label: 'Pudełka na śruby i karton z narysowaną pokrywą' },
+  { id: 'phone', category: 'tools', label: 'Telefon do zdjęć przed rozebraniem' },
+  { id: 'frame-support', category: 'tools', label: 'Podpory pod ramę: stojak pod główkę i kobyłka', note: 'Motocykl ma stać bez tylnego koła lub bez silnika. Nigdy na rurze wydechu.' },
+  { id: 'helper', category: 'tools', label: 'Druga osoba' },
+  { id: 'filter-oil', category: 'chem', label: 'Olej do filtrów gąbkowych' },
+  { id: 'contact-spray', category: 'chem', label: 'Preparat do styków elektrycznych' },
+  { id: 'grease', category: 'chem', label: 'Smar łożyskowy' },
+  { id: 'throttle-cleaner', category: 'chem', label: 'Środek do czyszczenia przepustnic' },
+  { id: 'thread-glue', category: 'chem', label: 'Średni klej do gwintów' },
+  { id: 'extinguisher', category: 'safety', label: 'Gaśnica', note: 'Przy każdej pracy z otwartym paliwem.' },
+  { id: 'canister', category: 'safety', label: 'Kanister na paliwo' },
+  { id: 'blanket', category: 'safety', label: 'Gruby koc lub ręcznik' },
+  { id: 'p-plug', category: 'parts', label: 'Świeca zapłonowa', specs: ['plug_type'] },
+  { id: 'p-air', category: 'parts', label: 'Wkład filtra powietrza', note: 'Zdejmij stary i kup taki sam: gąbkę albo papier.' },
+  { id: 'p-tank-seal', category: 'parts', label: 'Uszczelka pompy paliwa i podkładka czujnika' },
+  { id: 'p-cable', category: 'parts', label: 'Nowa linka', note: 'Porównaj długość pancerza i końcówki ze starą.' },
+  { id: 'p-fuses', category: 'parts', label: 'Zapasowe bezpieczniki', specs: ['fuse_rating'] },
+  { id: 'p-bulbs', category: 'parts', label: 'Żarówki', specs: ['bulb_head', 'bulb_wink'] },
+  { id: 'p-bearings', category: 'parts', label: 'Łożyska i uszczelniacze, komplet', note: 'Numer jest wybity na pierścieniu łożyska.' },
+  { id: 'p-cush', category: 'parts', label: 'Gumy zabieraka, komplet' },
+  { id: 'p-chain-kit', category: 'parts', label: 'Łańcuch, obie zębatki i spinka', specs: ['chain_size'] },
+  { id: 'p-steering', category: 'parts', label: 'Komplet łożysk główki ramy' },
+  { id: 'p-shock', category: 'parts', label: 'Amortyzator tylny', note: 'Porównaj długość między śrubami i szerokość ucha.' },
+  { id: 'p-pipe-gasket', category: 'parts', label: 'Uszczelka kolektora wydechu' },
+  { id: 'p-disc', category: 'parts', label: 'Tarcza, nowe śruby i nowe klocki' },
+  { id: 'p-hose-washers', category: 'parts', label: 'Miedziane podkładki śruby przewodu, po dwie na śrubę' },
+  { id: 'p-master-kit', category: 'parts', label: 'Zestaw naprawczy pompy hamulcowej', specs: ['master_bore'] },
+  { id: 'p-gaskets', category: 'parts', label: 'Uszczelki silnika do tej pracy', note: 'Kup przed rozebraniem. Zamów według kodu silnika z tabliczki.' },
+  { id: 'p-clutch', category: 'parts', label: 'Tarcze i sprężyny sprzęgła, komplet' },
+  { id: 'p-engine', category: 'parts', label: 'Zużyte części silnika', note: 'Zamów dopiero po pomiarach.' },
+];
+/** Torba do każdej pracy z zakładki Serwis. */
+const BAG: Record<ManualId, string> = {
+  plug: 'plug-socket feeler torque sockets rags gloves p-plug',
+  airfilter: 'screwdrivers sockets rags gloves kerosene filter-oil waste p-air',
+  valves: 'feeler keys screwdrivers sockets torque plug-socket rubber-hammer rags lamp extinguisher p-gaskets',
+  compression: 'comp-gauge plug-socket sockets engine-oil rags gloves glasses',
+  fuel: 'sockets pliers screwdrivers meter gloves glasses rags extinguisher canister blanket p-tank-seal',
+  injector: 'meter sockets screwdrivers pliers throttle-cleaner gloves glasses rags extinguisher p-tank-seal',
+  faults: 'jumper phone lamp contact-spray meter screwdrivers sockets',
+  clutch_cable: 'keys pliers ruler grease gloves phone p-cable',
+  throttle_cable: 'keys screwdrivers pliers ruler grease phone p-cable',
+  rear_pedal: 'keys pliers ruler grease gloves rags phone',
+  handlebar: 'allen sockets torque screwdrivers tie blanket phone cover grease',
+  steering: 'hook-key sockets torque allen headstock-stand rubber-hammer bearing-drift grease magnet-tray tie cover rags glasses helper p-steering',
+  battery: 'meter charger sockets screwdrivers anti-rust soft-brush glasses gloves',
+  fuses: 'fuse-puller meter screwdrivers phone lamp contact-spray p-fuses',
+  bulbs: 'screwdrivers sockets phone rags gloves contact-spray p-bulbs',
+  switches: 'meter screwdrivers sockets contact-spray grease magnet-tray phone',
+  starter: 'meter sockets keys torque engine-oil gloves glasses rags',
+  ignition: 'spark-tester meter plug-socket sockets contact-spray phone gloves',
+  wheel_front: 'headstock-stand sockets torque allen tie puller bearing-drift rubber-hammer grease brake-cleaner gloves glasses rags p-bearings',
+  wheel_rear: 'rear-stand sockets keys torque tie puller bearing-drift rubber-hammer grease gloves glasses rags p-bearings p-cush',
+  sprockets: 'rear-stand sockets keys torque chain-tool pliers ruler chain-lube chain-cleaner gloves rags helper p-chain-kit',
+  shock: 'frame-support hook-key sockets keys torque chock grease gloves p-shock',
+  swingarm: 'frame-support sockets keys torque rubber-hammer tie kerosene grease gloves rags helper p-bearings',
+  exhaust: 'sockets keys torque penetrant screwdrivers gloves rags rubber-hammer p-pipe-gasket',
+  bolts: 'torque sockets allen keys marker lamp thread-glue',
+  discs: 'micrometer headstock-stand allen torque sockets thread-glue brake-cleaner gloves rags p-disc',
+  caliper: 'sockets keys torque hose syringe dot water cover gloves glasses rags p-hose-washers',
+  master_front: 'sockets keys pliers screwdrivers syringe hose dot water cover gloves glasses rags magnet-tray p-master-kit p-hose-washers',
+  master_rear: 'sockets keys pliers syringe hose dot water cover gloves glasses rags magnet-tray p-master-kit p-hose-washers',
+  clutch: 'sockets torque clutch-holder rubber-hammer caliper-gauge feeler drain-pan funnel engine-oil magnet-tray phone gloves rags waste p-clutch p-gaskets',
+  oil_pump: 'sockets torque clutch-holder feeler straightedge drain-pan funnel engine-oil kerosene magnet-tray phone gloves rags waste p-gaskets',
+  shifter: 'sockets torque clutch-holder pliers drain-pan funnel engine-oil magnet-tray phone gloves rags waste p-gaskets',
+  generator: 'meter sockets torque clutch-holder fly-puller rubber-hammer drain-pan engine-oil magnet-tray phone gloves rags p-gaskets',
+  engine_out: 'frame-support jack helper sockets keys torque pliers drain-pan phone marker blanket extinguisher gloves rags engine-oil p-pipe-gasket',
+  head: 'sockets torque feeler straightedge valve-tool rubber-hammer caliper-gauge micrometer magnet-tray phone engine-oil kerosene gloves glasses rags p-gaskets p-engine',
+  piston: 'feeler straightedge micrometer bore-gauge pliers rubber-hammer magnet-tray phone engine-oil gloves glasses rags p-gaskets p-engine',
+  gearbox: 'sockets torque rubber-hammer puller bearing-drift feeler micrometer magnet-tray phone engine-oil gloves rags p-gaskets p-engine',
+};
+
+const BASIC: ToolItem[] = [
   // Narzędzia
   { id: 'sockets', category: 'tools', label: 'Zestaw nasadek z grzechotką i przedłużką', modules: [...FORKS, ...PADS, ...CHAIN, ...OIL], sizes: ['forkTopCapMm', 'frontAxleNutAndBoltMm', 'frontCaliperMountBoltsMm', 'rearAxleNutMm', 'oilDrainBoltMm', 'oilStrainerCapMm'] },
   { id: 'torque', category: 'tools', label: 'Klucz dynamometryczny', note: 'Bez potwierdzonego momentu klucz niczego nie rozstrzyga. Uzupełnij Pomiary.', modules: [...FORKS, ...PADS, ...CHAIN, ...OIL] },
@@ -104,3 +199,8 @@ export const TOOL_ITEMS: ToolItem[] = [
   { id: 'p-strainer-oring', category: 'parts', label: 'O-ring korka sitka', note: 'Na zapas, gdyby stary był spłaszczony lub pęknięty.', modules: OIL },
   { id: 'p-cotter', category: 'parts', label: 'Zawleczka nakrętki tylnej osi', note: 'Tylko jeśli u Ciebie jest. Sprawdź przed zakupem.', modules: CHAIN },
 ];
+
+const usedIn = (id: string) => (Object.keys(BAG) as ManualId[]).filter((m) => BAG[m].split(' ').includes(id));
+export const TOOL_ITEMS: ToolItem[] = [...BASIC, ...EXTRA.map((t) => ({ ...t, modules: [] }))].map((t) => ({ ...t, modules: [...t.modules, ...usedIn(t.id)] }));
+/** Tylko do testu: każda nazwa z listy musi istnieć. */
+export const BAG_IDS = [...new Set(Object.values(BAG).flatMap((x) => x.split(' ')))];

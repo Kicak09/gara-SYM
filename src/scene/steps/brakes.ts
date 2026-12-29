@@ -2,9 +2,9 @@ import type { V3 } from '../kit';
 import { crack, flow, ghost, glow, hide, mv, par, scene, seq, set, shake, show, tag, tight, torque, un, use, view, wait, type Clip, type Patch, type Scene, type View } from '../script';
 import { closeLid, dive, F, foot, hangF, hangR, HUNG, HUNG_R, openLid, R, squeeze, STAND, unhangF, unhangR, upright, v } from './lib';
 
-const FRONT = { k: 'F' as const, cal: 'calF', mc: 'mcF', lever: 'leverF', hose: 'hoseF', bleed: 'bleedF', ...F, hang: hangF, unhang: unhangF, hung: HUNG, press: squeeze, hold: { r: [0, 13, 0] } as Patch, disc: 'wheelF',
+export const FRONT = { k: 'F' as const, cal: 'calF', mc: 'mcF', lever: 'leverF', hose: 'hoseF', bleed: 'bleedF', ...F, hang: hangF, unhang: unhangF, hung: HUNG, press: squeeze, hold: { r: [0, 13, 0] } as Patch, disc: 'wheelF',
   at: v([0.46, 0.38, 0.03], 40, 8, 0.85), open: v([0.39, 0.485, 0.1], 52, 6, 0.42), top: v('mcF', -72, 44, 0.42), bl: v('calF_bleeder', -22, 14, 0.42), face: v([0.62, 0.36, 0.05], 12, 6, 0.7), wideBleed: v([0.42, 0.55, 0.16], 14, 10, 1.75) };
-const REAR = { k: 'R' as const, cal: 'calR', mc: 'mcR', lever: 'pedal', hose: 'hoseR', bleed: 'bleedR', ...R, hang: hangR, unhang: unhangR, hung: HUNG_R, press: foot, hold: { r: [0, 0, -8] } as Patch, disc: 'wheelR',
+export const REAR = { k: 'R' as const, cal: 'calR', mc: 'mcR', lever: 'pedal', hose: 'hoseR', bleed: 'bleedR', ...R, hang: hangR, unhang: unhangR, hung: HUNG_R, press: foot, hold: { r: [0, 0, -8] } as Patch, disc: 'wheelR',
   at: v([-0.64, 0.4, 0.02], 22, 16, 0.9), open: v([-0.555, 0.52, 0.14], -30, -4, 0.45), top: v('mcR', 20, 34, 0.4), bl: v('calR_bleeder', 25, 26, 0.42), face: v([-0.66, 0.36, 0.02], 4, 8, 0.8), wideBleed: v([-0.45, 0.42, 0.16], 12, 12, 1.35) };
 type Side = typeof FRONT | typeof REAR;
 
@@ -53,22 +53,22 @@ export const PADS: Record<string, Scene> = {
   'pr-compare': compare,
   'pr-install': scene(REAR.open, seq(PR.grease, PR.in, view(REAR.at), hide('string', 0.2), unhangR(), torque(R.bolts, { ang: 120 }), tag('calR', 'Śruby zacisku, potem pin', 'ok', [0, 0.06, 0]), wait(0.8)), { ...NO_BENCH, calR_padOut: { vis: 0 } }),
   'pr-pump': scene(v('pedal', 28, 20, 0.8), seq(par(mv('calR_pistons', { p: [0, 0, 0] }, 1.2), shake('pedal', { r: [0, 0, -16] }, 2, 1.6)), par(foot(3, 2.2), glow('pedal', 'ok', 2.2)), tag('pedal', 'Twardy opór', 'ok', [0.05, 0, 0.05]), wait(0.6))),
-  'pr-bed': scene(v([-0.1, 0.5, 0], 24, 9, 2.8), seq(tag('wheelR', 'Łagodnie, z przerwami na ostygnięcie', 'info', [0, 0.2, 0.06]), ride(REAR)), { pose: { r: [0, 0, 0] }, sideStand: { r: [0, 0, -78] }, chockF: { vis: 0 }, muffler: { ghost: 0 }, sideR: { vis: 1 } }),
+  'pr-bed': scene(v([-0.1, 0.5, 0], 24, 9, 2.8), seq(tag('wheelR', 'Łagodnie, z przerwami na ostygnięcie', 'info', [0, 0.2, 0.06]), ride(REAR)), { pose: { r: [0, 0, 0] }, sideStand: { r: [0, 0, -78] }, chockF: { vis: 0 }, muffler: { ghost: 0 }, sideR: { vis: 1, p: [0, 0, 0] } }),
 };
 
 /* ---------- płyn hamulcowy ---------- */
-const fill = (s: Side): Clip => par(use('bottle', `${s.mc}_new`, { axis: [0.55, 0.75, 0.3], off: [0.002, 0.012, 0], d: 1.8 }), seq(set(`${s.mc}_new`, { p: [0, -0.011, 0] }), show(`${s.mc}_new`, 0.2), hide(`${s.mc}_old`, 0.1), mv(`${s.mc}_new`, UP, 1.4)));
-const suck = (s: Side): Clip => par(use('syringe', `${s.mc}_old`, { axis: [0.1, 1, 0.1], off: [0.01, 0.0, 0], d: 2 }), mv(`${s.mc}_old`, { p: [0, -0.011, 0] }, 2));
+export const fill = (s: Side): Clip => par(use('bottle', `${s.mc}_new`, { axis: [0.55, 0.75, 0.3], off: [0.002, 0.012, 0], d: 1.8 }), seq(set(`${s.mc}_new`, { p: [0, -0.011, 0] }), show(`${s.mc}_new`, 0.2), hide(`${s.mc}_old`, 0.1), mv(`${s.mc}_new`, UP, 1.4)));
+export const suck = (s: Side): Clip => par(use('syringe', `${s.mc}_old`, { axis: [0.1, 1, 0.1], off: [0.01, 0.0, 0], d: 2 }), mv(`${s.mc}_old`, { p: [0, -0.011, 0] }, 2));
 /** Naciśnij, odkręć, popłynęło, zakręć, puść. */
-const cycle = (s: Side, old: boolean): Clip => { const b = `${s.cal}_bleeder`; return seq(mv(s.lever, s.hold, 0.45), par(use('ring', b, { ang: 40, d: 2 }), seq(mv(b, { turn: -70 }, 0.35), flow(s.hose, 0.65, { old }), flow(s.bleed, 0.65, { old }), mv(b, { turn: 0 }, 0.35))), mv(s.lever, { r: [0, 0, 0] }, 0.45)); };
+export const cycle = (s: Side, old: boolean): Clip => { const b = `${s.cal}_bleeder`; return seq(mv(s.lever, s.hold, 0.45), par(use('ring', b, { ang: 40, d: 2 }), seq(mv(b, { turn: -70 }, 0.35), flow(s.hose, 0.65, { old }), flow(s.bleed, 0.65, { old }), mv(b, { turn: 0 }, 0.35))), mv(s.lever, { r: [0, 0, 0] }, 0.45)); };
 const bleederPrep = (s: Side): Clip => seq(mv(`${s.cal}_cap`, { p: [-0.0, 0.03, 0] }, 0.6), hide(`${s.cal}_cap`, 0.2), use('cloth', `${s.cal}_bleeder`, { rub: [0.01, 0.01, 0], axis: [0, 0.3, 1], off: [0, 0, 0.01], d: 1 }), par(tag(`${s.cal}_bleeder`, '1. Klucz oczkowy', 'info', [0, 0.02, 0], 1.6), use('ring', `${s.cal}_bleeder`, { ang: 40, d: 1.6 })), show('jar', 0.2), show(s.bleed, 0.5), tag(s.bleed, '2. Wężyk do słoika', 'ok'), par(use('ring', `${s.cal}_bleeder`, { ang: 40, d: 1.6 }), seq(mv(`${s.cal}_bleeder`, { turn: -40 }, 0.6), mv(`${s.cal}_bleeder`, { turn: 0 }, 0.6))), wait(0.8));
 const bleed = (s: Side): Clip => seq(tag(s.lever, 'Naciśnij i trzymaj', 'info', [0, 0, 0], 2.6), tag(`${s.cal}_bleeder`, 'Otwórz i zamknij', 'info', [0, 0, 0], 3), cycle(s, true), cycle(s, true), view(s.wideBleed), cycle(s, false), tag(s.bleed, 'Jasny, bez pęcherzyków', 'ok'), cycle(s, false));
 const type = (s: Side): Clip => seq(glow(`${s.mc}_lid`, 'info', 2.4), tag(`${s.mc}_lid`, 'Klasa płynu jest wybita na wieczku', 'info', [0, 0.01, 0]), wait(1.8), use('bottle', s.mc, { axis: [0, 1, 0], off: s.k === 'F' ? [-0.1, 0.03, 0.06] : [0.09, 0.03, 0.06], d: 1.6 }), wait(0.4));
 const shut = (s: Side): Clip => seq(par(use('ring', `${s.cal}_bleeder`, { ang: 40, d: 1.4 }), glow(`${s.cal}_bleeder`, 'ok', 1.4)), hide([s.bleed, 'jar'], 0.3), show(`${s.cal}_cap`, 0.2), mv(`${s.cal}_cap`, { p: [0, 0, 0] }, 0.5), tag(`${s.cal}_cap`, 'Zakręcony, kapturek na miejscu', 'ok', [0, 0, 0], 1.4), view(s.top), wait(0.6), closeLid(s.k), ...[1, 2].map((n) => tight(`${s.mc}_screw${n}`, { tool: 'driver', d: 0.8 })), wait(0.5));
-const test = (s: Side): Clip => seq(s.press(2, 1.4), mv(s.lever, s.hold, 0.4), tag(s.lever, 'Mocno przez minutę: nie może się zapadać', 'ok', [0, 0, 0]), glow(s.lever, 'ok', 2.6), wait(2.4), mv(s.lever, { r: [0, 0, 0] }, 0.4));
+export const test = (s: Side): Clip => seq(s.press(2, 1.4), mv(s.lever, s.hold, 0.4), tag(s.lever, 'Mocno przez minutę: nie może się zapadać', 'ok', [0, 0, 0]), glow(s.lever, 'ok', 2.6), wait(2.4), mv(s.lever, { r: [0, 0, 0] }, 0.4));
 const drop = (on: string, p: V3): Clip => seq(tag(on, 'Kropla? Od razu dużo wody', 'stop', p), use('spray', on, { axis: [0.1, 0.8, 0.6], off: [p[0], p[1] + 0.02, p[2] + 0.03], d: 1.6 }));
 const waste: (view0: View, x: number) => Scene = (view0, x) => scene(view0, seq(use('bottle', 'jar', { axis: [0, 1, 0], off: [0.14, 0, 0], d: 2.8 }), tag('jar', 'Do butelki, podpisz i oddaj w PSZOK', 'ok', [0, 0.06, 0]), wait(1)), { jar: { vis: 1, p: [x, 0, 0.35] }, water: { vis: 0 } });
-const screws = (s: Side): Clip => seq(...[1, 2].map((n) => un(`${s.mc}_screw${n}`, { tool: 'driver', d: 1.1 })), openLid(s.k));
+export const screws = (s: Side): Clip => seq(...[1, 2].map((n) => un(`${s.mc}_screw${n}`, { tool: 'driver', d: 1.1 })), openLid(s.k));
 
 export const FLUIDS: Record<string, Scene> = {
   'ff-ppe': scene(v([0.35, 0.6, 0], 34, 16, 2.3), seq(set('plasticFilm', { p: [0, 0.25, 0] }), show('plasticFilm', 0.3), mv('plasticFilm', { p: [0, 0, 0] }, 1), show(['cover', 'water'], 0.4), tag('plasticFilm', 'Folia i ręcznik', 'ok', [0, 0.05, 0]), wait(0.6), drop('fender', [0.02, 0.08, 0.05]), wait(0.8)), STAND),
@@ -89,6 +89,6 @@ export const FLUIDS: Record<string, Scene> = {
   'fr-bleeder': scene(REAR.bl, bleederPrep(REAR), { muffler: { ghost: 1 }, jar: { vis: 0, p: [-0.95, 0, 0.02] }, coverTail: { vis: 0 } }),
   'fr-bleed': scene(REAR.wideBleed, bleed(REAR)),
   'fr-close': scene(REAR.bl, shut(REAR)),
-  'fr-final': scene(v('pedal', 28, 20, 0.8), test(REAR), { muffler: { ghost: 0 } }),
+  'fr-final': scene(v('pedal', 28, 20, 0.8), seq(mv('sideR', { p: [0, 0, 0] }, 0.8), test(REAR)), { muffler: { ghost: 0 }, sideR: { vis: 1, p: [0, 0.03, 0.18] } }),
   'fr-waste': waste(v([-0.45, 0.08, 0.72], 10, 16, 0.75), -0.95),
 };

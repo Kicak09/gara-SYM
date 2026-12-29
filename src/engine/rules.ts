@@ -5,7 +5,7 @@ import { TOOL_ITEMS, type ToolItem } from '../data/tools';
 
 export type RearModuleMode = 'provisional' | 'active' | 'info_only';
 
-export const isRearModule = (id: ModuleId) => id === 'pads_rear' || id === 'fluid_rear';
+export const isRearModule = (id: ModuleId) => id === 'pads_rear' || id === 'fluid_rear' || id === 'master_rear';
 
 export function rearModuleMode(rear: RearBrake): RearModuleMode {
   if (rear === 'drum_confirmed') return 'info_only';

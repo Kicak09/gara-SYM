@@ -48,6 +48,29 @@ describe('sceny 3D', () => {
       }
     }
   });
+  it('po każdej pracy żadna część motocykla nie zostaje zdjęta, a wnętrze silnika jest znowu zamknięte', async () => {
+    const { INNER } = await import('../src/scene/engine'), bad: string[] = [], rest = rig['rest'] as Map<string, { v: boolean }>;
+    const props = new Set([...Object.keys(rig.nodes).filter((n) => /^(t:|x:|bf)|_(padOut|padIn|old|newOut|newIn|new)$/.test(n)), 'pose', 'bike', 'panOil', 'string', 'sideStand', 'chain', 'steer', 'wheelF', 'wheelR']);
+    for (const m of MODULES) {
+      const { scene, before } = sceneFor(m.id, m.steps.length - 1), end = after(before, scene);
+      for (const [id, s] of end) {
+        if (props.has(id)) continue;
+        if (INNER.includes(id)) { if (s.vis > 0.02) bad.push(`${m.id}: ${id} zostaje widoczne`); continue; }
+        if (!rest.get(id)?.v) continue;
+        if (s.vis < 0.98) bad.push(`${m.id}: brak ${id}`);
+        else if (Math.hypot(...s.p) > 0.013 || Math.abs(s.out) > 0.0035) bad.push(`${m.id}: ${id} nie na miejscu`);
+        else if (s.ghost > 0.02) bad.push(`${m.id}: ${id} przezroczyste`);
+      }
+      const lean = end.get('pose'); if (lean && (Math.hypot(...lean.p) > 0.002 || Math.abs(lean.r[2]) > 1.7)) bad.push(`${m.id}: motocykl przechylony`);
+    }
+    expect(bad).toEqual([]);
+  });
+  it('podnośnik nigdy nie stoi pod rurą wydechu', () => {
+    for (const m of MODULES) m.steps.forEach((s, i) => {
+      const { scene, before } = sceneFor(m.id, i), end = after(before, scene), jack = end.get('jack');
+      if (jack && jack.vis > 0.5) expect(end.get('pipe')?.vis, `${m.id}: ${s.id}`).toBeLessThan(0.02);
+    });
+  });
   it('w pracy przy lagach nic nie podpiera motocykla na rurze wydechu', () => {
     for (const s of MODULES.find((m) => m.id === 'forks')!.steps) { const sc = SCENES[s.id]!; expect([...Object.keys(sc.base), ...sc.acts.map((a) => a.id)], s.id).not.toContain('jack'); }
     expect(SCENES['f-support']!.glows.some((g) => g.id === 'pipe' && g.tone === 'stop')).toBe(true);

@@ -7,6 +7,7 @@ Garaż 3D na telefon dla jednego motocykla: żółtego SYM Wolf 125 SB125Ni z 20
 - **Garaż:** obracasz motocykl i dotykasz części, żeby zobaczyć, czym są
 - **Naprawy:** uszczelniacze i olej w lagach, klocki przód i tył, płyn hamulcowy przód i tył
 - **Pielęgnacja:** łańcuch, olej silnikowy, mycie, zimowanie
+- **Serwis:** 37 dalszych napraw z serwisówek, od świecy i filtra po wnętrze silnika
 - **Dodatki:** 26 części do przymierzenia na modelu, z linkami do źródeł
 - **Lista do pracy, Torba, Pomiary, Dziennik**, notatka dla mechanika, kopia danych
 
@@ -63,6 +64,7 @@ Repozytorium jest publiczne, więc `.gitignore` nie wpuszcza zdjęć z `sources/
 
 - [Audyt danych](docs/SPEC_AUDIT.md)
 - [Porównanie serwisówek](docs/MANUALS_COMPARISON.md)
+- [Prace w zakładce Serwis](docs/SERVICE_JOBS.md)
 - [Dodatki i przeróbki](docs/ADDONS_RESEARCH.md)
 - [Porównanie wersji OEM](docs/OEM_PARTS_COMPARISON.md)
 - [Architektura](docs/ARCHITECTURE.md)

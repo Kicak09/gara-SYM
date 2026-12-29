@@ -7,6 +7,7 @@ import { Icon } from './components/ui';
 import { StageProvider } from './three/stage';
 import { Garage } from './views/Garage';
 import { Addons } from './views/Addons';
+import { Service } from './views/Service';
 import { isPreview, ModuleView } from './views/ModuleView';
 import { Bag } from './views/Bag';
 import { Measurements } from './views/Measurements';
@@ -16,7 +17,7 @@ import { Variants } from './views/Variants';
 import { Safety } from './views/Safety';
 
 const TABS = [
-  { id: '', label: 'Garaż', icon: 'garage' }, { id: 'dodatki', label: 'Dodatki', icon: 'plus' }, { id: 'torba', label: 'Torba', icon: 'bag' },
+  { id: '', label: 'Garaż', icon: 'garage' }, { id: 'serwis', label: 'Serwis', icon: 'wrench' }, { id: 'dodatki', label: 'Dodatki', icon: 'plus' }, { id: 'torba', label: 'Torba', icon: 'bag' },
   { id: 'pomiary', label: 'Pomiary', icon: 'gauge' }, { id: 'motocykl', label: 'Motocykl', icon: 'bike' },
 ];
 const decode = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
@@ -29,12 +30,13 @@ function Shell() {
   const main = useRef<HTMLElement>(null);
   const inJob = page === 'praca' && !!a && a in MODULE_BY_ID;
   const tab = ['wersja', 'dziennik', 'bhp'].includes(page) ? 'motocykl' : TABS.some((t) => t.id === page) ? page : '';
-  const is3d = inJob ? isPreview(a as ModuleId, b, state.profile.rear) : page === 'dodatki' || tab === '';
+  const is3d = inJob ? isPreview(a as ModuleId, b, state.profile.rear) : page === 'dodatki' || page === 'serwis' || tab === '';
   const key = [page, a, b, c].join('/');
   useEffect(() => { if (!is3d) main.current?.focus({ preventScroll: true }); }, [key, is3d]);
 
   const view = inJob ? <ModuleView key={a} id={a as ModuleId} sub={b} stepId={c} />
     : page === 'dodatki' ? <Addons id={a} />
+      : page === 'serwis' ? <Service sub={a} />
       : page === 'torba' ? <Bag />
         : page === 'pomiary' ? <Measurements sub={a} />
           : page === 'motocykl' ? <Bike />
@@ -51,7 +53,7 @@ function Shell() {
             <div className="mx-auto flex max-w-5xl">
               {TABS.map((t) => (
                 <a key={t.id} href={`#/${t.id}`} aria-current={tab === t.id ? 'page' : undefined}
-                  className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold lg:flex-row lg:gap-2 lg:text-base ${tab === t.id ? 'text-wolf' : 'text-mute'}`}><Icon name={t.icon} />{t.label}</a>
+                  className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold min-[400px]:text-sm lg:flex-row lg:gap-2 lg:text-base ${tab === t.id ? 'text-wolf' : 'text-mute'}`}><Icon name={t.icon} />{t.label}</a>
               ))}
             </div>
           </nav>

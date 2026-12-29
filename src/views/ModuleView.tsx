@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ModuleDef, ModuleId } from '../types';
-import { MODULE_BY_ID, STAGE_LABEL } from '../data/procedures';
+import { listOf, MODULE_BY_ID, STAGE_LABEL } from '../data/procedures';
 import { CHALLENGES } from '../data/challenges';
 import { MEASUREMENTS } from '../data/measurements';
 import { canFinishModule, isRearModule, moduleNotice, rearModuleMode, stepGate } from '../engine/rules';
@@ -24,7 +24,7 @@ export function ModuleView({ id, sub, stepId }: { id: ModuleId; sub?: string; st
   return (
     <div className="space-y-5">
       <div className="-ml-2 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onClick={() => go('')} className="flex min-h-12 items-center gap-1 px-2 font-semibold text-mute"><Icon name="back" /> Garaż</button>
+        <button type="button" onClick={() => go(listOf(mod))} className="flex min-h-12 items-center gap-1 px-2 font-semibold text-mute"><Icon name="back" /> {mod.kind === 'manual' ? 'Serwis' : 'Garaż'}</button>
         {!drum && <button type="button" className="btn btn-quiet" onClick={() => go(`praca/${id}`)}><Icon name="play" className="size-5" />Pokaż w 3D</button>}
       </div>
       <h1 className="text-4xl">{mod.title}</h1>

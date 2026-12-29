@@ -32,14 +32,14 @@ export function Addons({ id }: { id?: string }) {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-(--nav-top) z-10 flex lg:right-[27rem] items-start justify-between gap-3 p-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
+      <header className="hud-top pointer-events-none fixed inset-x-0 top-(--nav-top) z-10 flex items-start justify-between gap-3 p-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
         <div><h1 className="hud-text text-4xl">Dodatki</h1><p className="hud-text">{on.length ? `Na motocyklu: ${on.length}` : 'Przymierz na swoim Wolfie'}</p></div>
         <ViewButtons />
       </header>
       <section ref={sheet} className="sheet" aria-label="Dodatki do motocykla">
         {item ? <Detail a={item} on={on.includes(item.id)} toggle={() => dispatch({ type: 'ADDON', id: item.id })} back={() => { setGroup(item.group); go('dodatki'); }} /> : (
           <>
-            <div className="flex gap-2 overflow-x-auto p-4 pb-3" role="group" aria-label="Rodzaj dodatku">
+            <div className="flex shrink-0 gap-2 overflow-x-auto p-4 pb-3" role="group" aria-label="Rodzaj dodatku">
               {[...GROUPS, 'inne' as const].map((g) => (
                 <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)} className={`min-h-12 shrink-0 rounded-full border px-4 font-semibold ${group === g ? 'border-wolf bg-wolf text-bg' : 'border-line bg-raised'}`}>{g === 'inne' ? 'Niewidoczne z zewnątrz' : GROUP_LABEL[g]}</button>
               ))}

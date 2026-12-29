@@ -88,7 +88,7 @@ export class Stage {
     this.raf = 0; const raw = (now - this.last) / 1000, dt = Math.min(Math.max(raw, 0), 0.12); this.last = now;
     if (this.w < 2 || this.h < 2) return;
     let busy = false;
-    if (this.playing && this.sc) { this.t += dt; if (this.t >= this.sc.dur) { this.t = this.sc.dur; this.playing = false; } busy = this.playing; }
+    if (this.playing && this.sc) { this.t += dt; if (this.t >= this.sc.dur) { this.t = this.sc.dur; this.playing = false; this.dirty = true; } busy = this.playing; }
     this.draw(dt);
     if (this.k < 1) busy = true;
     if (busy && !this.opt.fixedQuality) this.adapt(raw);
@@ -114,7 +114,7 @@ export class Stage {
     const half = Math.tan(16 * D) * (af < 1.15 ? 1.15 / af : 1);
     const p = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(c.d).add(c.t);
     p.y = Math.max(0.05, Math.min(2.7, p.y)); p.x = Math.max(-3.4, Math.min(3.4, p.x)); if (c.t.z > -1.9) p.z = Math.max(-2.1, p.z);
-    this.cam.position.copy(p); this.cam.lookAt(c.t); this.torch.position.copy(this.cam.position); this.torch.position.y += 0.35; this.torch.target.position.copy(this.cur.t);
+    this.cam.position.copy(p); this.cam.lookAt(c.t); this.torch.position.copy(this.cam.position); this.torch.position.y += 0.35; this.torch.target.position.copy(this.cur.t); this.torch.intensity = 0.55 + 0.85 * Math.max(0, 1 - c.d) + (c.t.z < -1.5 ? 0.7 : 0);
     this.cam.fov = (2 * Math.atan((half * h) / fh)) / D; this.cam.aspect = w / h;
     this.cam.setViewOffset(w, h, this.inset.right / 2, (this.inset.bottom - this.inset.top) / 2, w, h);
     this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(true);
