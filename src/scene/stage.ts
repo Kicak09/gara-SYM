@@ -32,17 +32,18 @@ export class Stage {
   private off: (() => void)[] = [];
 
   constructor(private canvas: HTMLCanvasElement, private overlay: HTMLElement, private opt: { fixedQuality?: boolean } = {}) {
+    this.loop = this.loop.bind(this);
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.fixedQuality }));
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false;
+    r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false;
     const dpr = Math.min(window.devicePixelRatio || 1, 2); this.ratios = [dpr, Math.min(dpr, 1.4), 1, 0.7];
-    const w = this.world; w.background = new THREE.Color('#23272b'); w.environment = makeEnvironment(r); w.environmentIntensity = 0.85;
+    const w = this.world; w.background = new THREE.Color('#23272b'); w.environment = makeEnvironment(r); w.environmentIntensity = 0.62;
     w.add(buildGarage(this.rig.mats), contactShadow(), this.rig.root);
     this.rig.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = !(o.material as THREE.Material).transparent; o.receiveShadow = true; } });
-    const key = new THREE.SpotLight('#fff1dc', 46, 9, 0.62, 0.7, 1.7); key.position.set(0.9, 2.75, 1.7); key.target.position.set(0, 0.3, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01; key.shadow.radius = 4; w.add(key, key.target);
-    const back = new THREE.SpotLight('#dfeaff', 22, 9, 0.8, 0.9, 1.7); back.position.set(-1.2, 2.75, -1.4); back.target.position.set(0, 0.4, 0); w.add(back, back.target);
+    const key = new THREE.SpotLight('#fffaf2', 36, 9, 0.62, 0.7, 1.7); key.position.set(0.9, 2.75, 1.7); key.target.position.set(0, 0.3, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.014; key.shadow.radius = 4; w.add(key, key.target);
+    const back = new THREE.SpotLight('#dfeaff', 17, 9, 0.8, 0.9, 1.7); back.position.set(-1.2, 2.75, -1.4); back.target.position.set(0, 0.4, 0); w.add(back, back.target);
     const bench = new THREE.PointLight('#ffd9a0', 5, 4, 1.6); bench.position.set(0.86, 1.6, -2.4); w.add(bench); w.add(new THREE.HemisphereLight('#dfe8f2', '#3b3733', 0.5));
     this.svg = document.createElementNS(SVG, 'svg'); this.svg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'); overlay.append(this.svg);
-    this.listen(); this.resize(); this.loop = this.loop.bind(this); this.invalidate();
+    this.listen(); this.resize(); this.invalidate();
   }
 
   /* ---------- odtwarzacz ---------- */

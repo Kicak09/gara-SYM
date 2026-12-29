@@ -52,7 +52,7 @@ export function buildWheel(w: THREE.Object3D, m: Mats, o: { R: number; W: number
   for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2 + 0.3, g = extrude(rounded([[0.028, -0.014], [r * 0.7, -0.008], [r * 0.76, 0], [r * 0.7, 0.008], [0.028, 0.014]], 0.3), 0.005, 0.001).rotateZ(an); a(g, m.disc, [0, 0, z]); a(cylZ(0.0065, 0.005, 6), m.bolt, [Math.cos(an) * 0.044, Math.sin(an) * 0.044, z + 0.004]); }
   a(discGeo(0.036, 0.018, 0.005, 0), m.disc, [0, 0, z]);
   if (o.sprocket) {
-    a(sprocketGeo(o.sprocket.r, 45, 0.006, true), m.steel, [0, 0, o.sprocket.z]); a(cylZ(0.05, 0.03), m.rim, [0, 0, o.sprocket.z + 0.018]);
+    a(sprocketGeo(o.sprocket.r, 41, 0.006, true), m.steel, [0, 0, o.sprocket.z]); a(cylZ(0.05, 0.03), m.rim, [0, 0, o.sprocket.z + 0.018]);
     for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2; a(cylZ(0.007, 0.007, 6), m.bolt, [Math.cos(an) * 0.056, Math.sin(an) * 0.056, o.sprocket.z - 0.006]); }
   }
   // wentyl
@@ -70,7 +70,7 @@ export function sprocketGeo(r: number, teeth: number, thick: number, light = fal
 
 export interface Chain { set(slack: number, roll: number): void; at(t: number): V3; group: THREE.Group }
 export function buildChain(parent: THREE.Object3D, m: Mats, F: [number, number, number], R: [number, number, number], z: number): Chain {
-  const N = 118, group = new THREE.Group(); parent.add(group);
+  const N = 126, group = new THREE.Group(); parent.add(group);
   const link = (w: number) => { const s = new THREE.Shape(), h = 0.0055, p = 0.0063; s.absarc(-p, 0, h, Math.PI / 2, -Math.PI / 2, false); s.quadraticCurveTo(0, -h * 0.55, p, -h); s.absarc(p, 0, h, -Math.PI / 2, Math.PI / 2, false); s.quadraticCurveTo(0, h * 0.55, -p, h); return merge([extrude(s, 0.0016, 0, [], 4).translate(0, 0, w), extrude(s, 0.0016, 0, [], 4).translate(0, 0, -w), cylZ(0.0042, w * 2, 8).translate(-p, 0, 0)]); };
   const inner = new THREE.InstancedMesh(link(0.0046), m.chain, N / 2), outer = new THREE.InstancedMesh(link(0.0068), m.chain, N / 2);
   for (const i of [inner, outer]) { i.castShadow = true; i.frustumCulled = false; group.add(i); }
@@ -172,7 +172,7 @@ export function buildEngine(root: THREE.Object3D, node: NodeFn, m: Mats) {
   a(extrude(rounded([[0.20, 0.25], [0.19, 0.27], [-0.02, 0.27], [-0.03, 0.25], [0.02, 0.236], [0.15, 0.236]], 0.3), 0.12, 0.005), m.engine);
   // prawa pokrywa sprzęgła
   a(extrude(rounded([[0.205, 0.30], [0.225, 0.385], [0.17, 0.455], [0.04, 0.47], [-0.05, 0.42], [-0.06, 0.33], [0.0, 0.283], [0.12, 0.27]], 0.3), 0.034, 0.008), m.cover, [0, 0, 0.1]);
-  a(latheZ([[0.0001, 0.031], [0.05, 0.03], [0.064, 0.024], [0.07, 0.01], [0.072, 0]], 56), m.cover, [0.045, 0.372, 0.112]);
+  a(latheZ([[0.072, 0], [0.07, 0.01], [0.064, 0.024], [0.05, 0.03], [0.0001, 0.031]], 56), m.cover, [0.045, 0.372, 0.112]); a(latheZ([[0.041, 0], [0.041, 0.0025], [0.038, 0.0035], [0.036, 0.0025], [0.036, 0]], 48), m.engine, [0.045, 0.372, 0.1425]);
   { const ow = node('oilWindow', e), w = adder(ow); ow.position.set(0.158, 0.335, 0.118); w(latheZ([[0.0115, 0.0], [0.0115, 0.006], [0.0165, 0.006], [0.0175, 0.0]], 36), m.steel); w(cylZ(0.0118, 0.003), m.plate, [0, 0, 0.0005]); w(extrude(rounded([[-0.0112, -0.001], [0.0112, -0.001], [0.0085, -0.0075], [0, -0.0112], [-0.0085, -0.0075]], 0.1), 0.001, 0.0002), m.fluidOld, [0, 0, 0.003]); w(cylZ(0.0113, 0.0012), m.clear, [0, 0, 0.0045]); for (const y of [0.0045, -0.0045]) w(box(0.006, 0.0009, 0.0008, 0.0002), m.dark, [0.0145, y, 0.0064]); }
   // lewa pokrywa alternatora i zębatki
   a(extrude(rounded([[0.21, 0.30], [0.225, 0.40], [0.15, 0.462], [0.02, 0.455], [-0.015, 0.38], [0.02, 0.29], [0.12, 0.272]], 0.3), 0.03, 0.008), m.cover, [0, 0, -0.098]);
@@ -216,7 +216,7 @@ export function buildFrame(root: THREE.Object3D, m: Mats) {
 }
 
 export function buildPipe(n: THREE.Object3D, m: Mats) {
-  adder(n)(tube([[0.205, 0.588, -0.012], [0.262, 0.58, -0.022], [0.305, 0.52, -0.044], [0.298, 0.40, -0.066], [0.262, 0.27, -0.066], [0.212, 0.196, -0.04], [0.15, 0.188, 0.01], [0.05, 0.198, 0.072], [-0.06, 0.216, 0.122], [-0.15, 0.246, 0.158], [-0.222, 0.279, 0.176]], 0.0185, 120, 20), m.exhaust);
+  adder(n)(tube([[0.205, 0.588, -0.012], [0.262, 0.58, -0.022], [0.305, 0.52, -0.044], [0.298, 0.40, -0.066], [0.262, 0.27, -0.066], [0.212, 0.196, -0.04], [0.15, 0.188, 0.01], [0.05, 0.198, 0.072], [-0.06, 0.214, 0.112], [-0.17, 0.236, 0.148], [-0.28, 0.274, 0.171], [-0.35, 0.301, 0.177]], 0.0185, 120, 20), m.exhaust);
   adder(n)(new THREE.TorusGeometry(0.024, 0.006, 10, 30).rotateY(Math.PI / 2), m.steel, [0.208, 0.588, -0.012]);
 }
 

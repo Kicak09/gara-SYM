@@ -1,7 +1,7 @@
 import type { ModuleDef } from '../../types';
 
 export const padsFront: ModuleDef = {
-  id: 'pads_front', code: '2', order: 2,
+  id: 'pads_front', kind: 'repair', code: '2', order: 2,
   title: 'Klocki hamulcowe przód',
   short: 'Klocki przód',
   intro: 'Jeden zacisk, po prawej stronie, za golenią. Nowe klocki zakładasz tylko przy suchych lagach.',
@@ -23,7 +23,7 @@ export const padsFront: ModuleDef = {
     },
     {
       id: 'pf-pin', title: 'Poluzuj pin klocków, zanim zdejmiesz zacisk',
-      body: ['Zdejmij zaślepkę lub zawleczkę, jeśli jest. Zerwij opór pinu, ale go nie wyjmuj.'],
+      body: ['Zdejmij zaślepkę lub zawleczkę, jeśli jest. Zerwij opór pinów, ale ich nie wyjmuj.','Bywa jeden pin albo dwa. Symulator pokazuje dwa, jak w serwisówce PA12B.'],
       why: 'Zacisk przykręcony do goleni trzyma pewniej niż Twoja ręka.',
       tools: ['frontCaliperPadPinMm'], photoSlots: ['08'],
       visual: { kind: 'caliper', focus: ['padPin'] },
@@ -97,7 +97,7 @@ export const padsFront: ModuleDef = {
     {
       id: 'pf-pump', title: 'Podpompuj prawą klamkę', critical: true, requires: ['pf-on'],
       body: ['Naciskaj klamkę wiele razy, aż poczujesz twardy opór.', 'Pierwsze naciśnięcia wpadną do manetki. Tłoczki dopiero dojeżdżają do tarczy.'],
-      confirm: ['Klamka jest twarda i stoi w stałym miejscu', 'Poziom płynu jest między znakami, wieczko zakręcone', 'Koło kręci się, a hamulec je zatrzymuje', 'Momenty śrub zacisku i pinu są z serwisówki albo sprawdził je warsztat'],
+      confirm: ['Klamka jest twarda i stoi w stałym miejscu', 'Poziom płynu jest między znakami, wieczko zakręcone', 'Koło kręci się, a hamulec je zatrzymuje', 'Śruby zacisku i piny są dokręcone kluczem dynamometrycznym, momentem z potwierdzonego źródła'],
       warn: [{ level: 'stop', text: 'Bez tego kroku przy pierwszym hamowaniu nie będzie hamulca.' }],
       visual: { kind: 'hydraulic', axis: 'front' },
     },
@@ -109,7 +109,7 @@ export const padsFront: ModuleDef = {
 };
 
 export const padsRear: ModuleDef = {
-  id: 'pads_rear', code: '2B', order: 3,
+  id: 'pads_rear', kind: 'repair', code: '2B', order: 3,
   title: 'Klocki hamulcowe tył',
   short: 'Klocki tył',
   intro: 'Na zdjęciu z prawej widać nawiercaną tarczę z tyłu. Potwierdź ją w dzień, zanim cokolwiek zamówisz.',
@@ -177,7 +177,7 @@ export const padsRear: ModuleDef = {
     {
       id: 'pr-pump', title: 'Podpompuj dźwignię hamulca nożnego', critical: true, requires: ['pr-install'],
       body: ['Naciskaj dźwignię, aż poczujesz twardy opór.'],
-      confirm: ['Dźwignia jest twarda i stoi w stałym miejscu', 'Poziom płynu jest między znakami, wieczko zakręcone', 'Tłumik jest z powrotem przykręcony', 'Momenty śrub zacisku i pinu są z serwisówki albo sprawdził je warsztat'],
+      confirm: ['Dźwignia jest twarda i stoi w stałym miejscu', 'Poziom płynu jest między znakami, wieczko zakręcone', 'Tłumik jest z powrotem przykręcony', 'Śruby zacisku i piny są dokręcone kluczem dynamometrycznym, momentem z potwierdzonego źródła'],
       warn: [{ level: 'stop', text: 'Bez tego kroku pierwsze naciśnięcie dźwigni nic nie da.' }],
       visual: { kind: 'hydraulic', axis: 'rear' },
     },

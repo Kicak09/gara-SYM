@@ -23,93 +23,107 @@ const word = (text: string, font: string, fill: string, stroke?: string, w = 512
   c.fillStyle = fill; c.fillText(text, w / 2, h / 2, w - 24);
 });
 
+/* Kształty zmierzone na fabrycznym rysunku z instrukcji SB125Ni str. 3 i serwisówki SB 250 Ni (to samo nadwozie). */
 const TANK: Sec[] = [
-  [-0.128, 0.732, 0.03, 0.02, 0.07, 2.2, 2.4], [-0.10, 0.745, 0.095, 0.042, 0.106, 2.2, 2.6], [-0.04, 0.755, 0.138, 0.06, 0.13, 2.3, 2.8],
-  [0.04, 0.765, 0.16, 0.066, 0.143, 2.4, 3], [0.12, 0.775, 0.16, 0.048, 0.152, 2.5, 3], [0.20, 0.78, 0.15, 0.044, 0.159, 2.6, 3],
-  [0.27, 0.78, 0.132, 0.058, 0.160, 2.7, 3.2], [0.325, 0.78, 0.112, 0.074, 0.150, 3, 3.4], [0.352, 0.78, 0.098, 0.078, 0.139, 3.4, 3.6], [0.362, 0.78, 0.088, 0.07, 0.126, 3.4, 3.6],
+  [-0.208, 0.803, 0.012, 0.012, 0.03], [-0.192, 0.808, 0.032, 0.022, 0.06, 2.2, 2.4], [-0.15, 0.825, 0.066, 0.042, 0.09, 2.2, 2.6], [-0.10, 0.838, 0.098, 0.063, 0.112, 2.2, 2.8],
+  [-0.04, 0.85, 0.114, 0.056, 0.136, 2.3, 3], [0.04, 0.86, 0.118, 0.066, 0.166, 2.4, 3], [0.12, 0.86, 0.11, 0.088, 0.182, 2.5, 3], [0.20, 0.857, 0.094, 0.087, 0.186, 2.6, 3],
+  [0.275, 0.852, 0.074, 0.082, 0.177, 2.8, 3.2], [0.33, 0.846, 0.058, 0.076, 0.156, 3, 3.4], [0.358, 0.838, 0.046, 0.066, 0.137, 3.4, 3.6], [0.367, 0.835, 0.036, 0.056, 0.122, 3.4, 3.6],
 ];
+const st = (v: number, a0: number, b0: number) => { const t = Math.min(1, Math.max(0, (v - a0) / (b0 - a0))); return t * t * (3 - 2 * t); };
+
+/** Liść kierunkowskazu: czarna obudowa z ostrym końcem na zewnątrz i klosz z jednej strony. `face` = +1 klosz do przodu, -1 do tyłu. */
+export function winker(add: Add, m: Mats, p: V3, sg: 1 | -1, face: 1 | -1, lens: THREE.Material) {
+  const leaf = (k: number) => loft([[-0.048, 0, 0.004 * k, 0.004 * k, 0.005 * k], [-0.034, 0, 0.018 * k, 0.018 * k, 0.017 * k, 2.4, 2.4], [-0.006, 0, 0.025 * k, 0.024 * k, 0.023 * k, 2.4, 2.4], [0.026, 0.002, 0.018 * k, 0.016 * k, 0.016 * k, 2.2, 2.2], [0.05, 0.006, 0.003 * k, 0.003 * k, 0.003 * k]], 22, 24).rotateY(sg > 0 ? -Math.PI / 2 : Math.PI / 2);
+  add(leaf(1), m.plastic, p); add(leaf(0.86).scale(1, 0.95, 0.92), lens, [p[0] + 0.0065 * face, p[1], p[2]]);
+}
 
 /** Zbiornik, kanapa, owiewki. Wymiary w metrach, przód w stronę +x, prawa strona w stronę +z. */
 export function buildBody(node: (id: string, parent?: THREE.Object3D) => THREE.Group, m: Mats) {
   /* zbiornik */
   const tank = node('tank'), a = adder(tank);
-  const tg0 = loft(TANK, 56, 56), pos = tg0.attributes.position as THREE.BufferAttribute;
-  // wcięcia na kolana i załamanie na barkach zbiornika
+  const tg0 = loft(TANK, 64, 60), pos = tg0.attributes.position as THREE.BufferAttribute;
+  // przetłoczenie: od dołu z przodu w górę do tyłu, pod nim wcięcie na kolano; na wierzchu dwa płytkie wgłębienia
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), st = (v: number, a0: number, b0: number) => { const t = Math.min(1, Math.max(0, (v - a0) / (b0 - a0))); return t * t * (3 - 2 * t); };
-    const knee = st(x, 0.17, 0.03) * st(y, 0.86, 0.78) * st(Math.abs(z), 0.05, 0.12), sh = Math.exp(-(((y - 0.862) / 0.02) ** 2)) * st(Math.abs(z), 0.06, 0.12) * st(x, -0.06, 0.1);
-    pos.setZ(i, z * (1 - 0.12 * knee + 0.035 * sh));
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), az = Math.abs(z);
+    const crease = 0.775 + ((0.25 - x) / 0.295) * 0.16, under = crease - y;
+    const knee = st(under, 0, 0.045) * st(x, 0.24, 0.12) * st(az, 0.04, 0.09), lip = Math.exp(-((under / 0.012) ** 2)) * st(x, 0.24, 0.16) * st(az, 0.06, 0.11) * st(x, -0.12, -0.04);
+    pos.setZ(i, z * (1 - 0.10 * knee + 0.025 * lip));
+    const dip = Math.exp(-(((x - 0.20) / 0.075) ** 2)) * Math.exp(-(((az - 0.105) / 0.026) ** 2)) * st(y, 0.88, 0.91); pos.setY(i, y - 0.007 * dip);
   }
   const smoothTank = mergeVertices(tg0.deleteAttribute('normal'), 1e-5); smoothTank.computeVertexNormals();
   const shellTank = a(smoothTank, m.yellow);
-  a(new THREE.TorusGeometry(0.034, 0.005, 12, 40), m.plastic, [0.15, 0.937, 0], [Math.PI / 2 - 0.02, 0, 0]);
-  const cap = node('fuelCap', tank); cap.position.set(0.15, 0.934, 0);
-  adder(cap)(cyl(0.031, 0.01, 40), m.cover); adder(cap)(cyl(0.02, 0.004, 32), m.alu, [0, 0.006, 0]); adder(cap)(box(0.012, 0.003, 0.004, 0.001), m.dark, [0, 0.0085, 0]);
+  a(new THREE.TorusGeometry(0.05, 0.0055, 12, 48), m.plastic, [0.098, 0.9695, 0], [Math.PI / 2 + 0.05, 0, 0]);
+  const cap = node('fuelCap', tank); cap.position.set(0.098, 0.9685, 0); cap.rotation.z = -0.06;
+  adder(cap)(cyl(0.046, 0.011, 48), m.cover); adder(cap)(cyl(0.03, 0.004, 40), m.alu, [0, 0.0066, 0]); for (let i = 0; i < 6; i++) adder(cap)(cyl(0.0028, 0.004, 14), m.bolt, [Math.cos(i * 1.047) * 0.038, 0.0066, Math.sin(i * 1.047) * 0.038]); adder(cap)(box(0.013, 0.003, 0.0045, 0.001), m.dark, [0, 0.0092, 0]);
   const sym = word('SYM', 'italic 900 150px Arial, Helvetica, sans-serif', '#dfe3e6', '#6b7074');
   const badge = texture(128, 128, (c) => { c.fillStyle = '#1c1e20'; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.strokeStyle = '#d8dcdf'; c.lineWidth = 8; c.beginPath(); c.arc(64, 64, 50, 0, 7); c.stroke(); c.beginPath(); c.arc(64, 64, 24, 0.6, 4.2); c.stroke(); });
   for (const s of [1, -1] as const) {
-    tank.add(decal(shellTank, sym, [0.19, 0.835, 0.15 * s], [0, 0.35, s], [0.115, 0.036, 0.09]));
-    tank.add(decal(shellTank, badge, [0.268, 0.826, 0.14 * s], [0, 0.3, s], [0.032, 0.032, 0.08]));
+    tank.add(decal(shellTank, sym, [0.2, 0.888, 0.178 * s], [0, 0.35, s], [0.115, 0.038, 0.09]));
+    tank.add(decal(shellTank, badge, [0.283, 0.872, 0.168 * s], [0.15, 0.3, s], [0.034, 0.034, 0.08]));
   }
-  tank.add(decal(shellTank, texture(256, 128, (c) => { c.fillStyle = '#17181a'; c.fillRect(0, 0, 256, 74); c.fillStyle = '#f3f3f0'; c.font = '900 52px Arial'; c.textAlign = 'center'; c.fillText('Muc-Off', 128, 56, 236); c.fillStyle = '#e07a10'; c.fillRect(0, 80, 256, 40); }), [-0.045, 0.835, 0.125], [-0.35, 0.35, 1], [0.05, 0.026, 0.09]));
+  tank.add(decal(shellTank, texture(256, 128, (c) => { c.fillStyle = '#17181a'; c.fillRect(0, 0, 256, 74); c.fillStyle = '#f3f3f0'; c.font = '900 52px Arial'; c.textAlign = 'center'; c.fillText('Muc-Off', 128, 56, 236); c.fillStyle = '#e07a10'; c.fillRect(0, 80, 256, 40); }), [-0.08, 0.872, 0.108], [-0.55, 0.35, 1], [0.05, 0.026, 0.09]));
 
   /* boczne „skrzydła” przy zbiorniku */
   const wing: V3[][] = [
-    [[0.40, 0.722, 0.128], [0.31, 0.726, 0.163], [0.24, 0.735, 0.166], [0.165, 0.752, 0.152]],
-    [[0.425, 0.668, 0.130], [0.345, 0.668, 0.176], [0.275, 0.68, 0.176], [0.198, 0.698, 0.158]],
-    [[0.392, 0.60, 0.132], [0.34, 0.605, 0.174], [0.30, 0.612, 0.170], [0.254, 0.622, 0.150]],
-    [[0.328, 0.532, 0.130], [0.299, 0.535, 0.160], [0.273, 0.541, 0.158], [0.246, 0.552, 0.142]],
-    [[0.258, 0.462, 0.128], [0.243, 0.464, 0.138], [0.229, 0.466, 0.138], [0.215, 0.470, 0.130]],
+    [[0.392, 0.728, 0.132], [0.33, 0.758, 0.180], [0.25, 0.764, 0.193], [0.16, 0.763, 0.183]],
+    [[0.422, 0.665, 0.136], [0.35, 0.676, 0.204], [0.28, 0.69, 0.219], [0.198, 0.708, 0.193]],
+    [[0.388, 0.598, 0.14], [0.345, 0.60, 0.203], [0.30, 0.605, 0.214], [0.248, 0.618, 0.183]],
+    [[0.333, 0.508, 0.14], [0.308, 0.51, 0.178], [0.282, 0.512, 0.182], [0.25, 0.518, 0.163]],
+    [[0.288, 0.422, 0.136], [0.274, 0.42, 0.153], [0.261, 0.42, 0.153], [0.247, 0.426, 0.143]],
   ];
-  const shroudR = node('shroudR'), shroudL = node('shroudL'), wg = shell(wing, { nu: 46, nv: 30, thick: 0.007 });
+  const shroudR = node('shroudR'), shroudL = node('shroudL'), wg = shell(wing, { nu: 48, nv: 34, thick: 0.007 });
   shroudR.add(new THREE.Mesh(wg, m.yellow)); shroudL.add(new THREE.Mesh(mirrorZ(wg), m.yellow));
 
-  /* czarne panele pod zbiornikiem */
+  /* czarne panele: górny z wlotem pod zbiornikiem, dolny z napisem Wolf biegnie aż pod ogon */
   const upper: V3[][] = [
-    [[0.235, 0.742, 0.128], [0.215, 0.68, 0.140], [0.19, 0.602, 0.122]], [[0.15, 0.738, 0.140], [0.13, 0.672, 0.150], [0.11, 0.605, 0.130]],
-    [[0.07, 0.722, 0.136], [0.045, 0.672, 0.144], [0.025, 0.622, 0.128]], [[0.0, 0.69, 0.122], [-0.02, 0.667, 0.128], [-0.035, 0.642, 0.122]],
+    [[0.235, 0.768, 0.166], [0.20, 0.727, 0.172], [0.155, 0.688, 0.148]], [[0.12, 0.778, 0.166], [0.09, 0.73, 0.178], [0.062, 0.675, 0.152]],
+    [[0.0, 0.804, 0.142], [-0.02, 0.74, 0.167], [-0.035, 0.662, 0.146]], [[-0.09, 0.783, 0.122], [-0.10, 0.73, 0.152], [-0.11, 0.672, 0.142]], [[-0.225, 0.708, 0.128], [-0.225, 0.698, 0.136], [-0.23, 0.684, 0.132]],
   ];
   const lower: V3[][] = [
-    [[0.13, 0.634, 0.124], [0.11, 0.59, 0.132], [0.075, 0.535, 0.112]], [[0.02, 0.648, 0.128], [0.0, 0.602, 0.136], [-0.03, 0.52, 0.112]],
-    [[-0.10, 0.655, 0.130], [-0.11, 0.62, 0.136], [-0.13, 0.55, 0.112]], [[-0.225, 0.658, 0.128], [-0.23, 0.642, 0.132], [-0.25, 0.61, 0.112]],
+    [[0.03, 0.672, 0.150], [0.012, 0.642, 0.156], [-0.005, 0.612, 0.138]], [[-0.07, 0.690, 0.150], [-0.085, 0.625, 0.163], [-0.095, 0.552, 0.134]],
+    [[-0.20, 0.694, 0.142], [-0.205, 0.63, 0.157], [-0.21, 0.545, 0.128]], [[-0.33, 0.694, 0.138], [-0.34, 0.655, 0.148], [-0.345, 0.602, 0.126]], [[-0.50, 0.712, 0.130], [-0.505, 0.698, 0.134], [-0.51, 0.678, 0.124]],
   ];
-  const sideR = node('sideR'), sideL = node('sideL'), up = shell(upper), lo = shell(lower);
+  const sideR = node('sideR'), sideL = node('sideL'), up = shell(upper, { nu: 30, nv: 18 }), lo = shell(lower, { nu: 34, nv: 18 });
+  const scoop = shell([[[0.05, 0.742, 0.176], [0.03, 0.70, 0.176]], [[-0.02, 0.748, 0.186], [-0.03, 0.70, 0.178]], [[-0.13, 0.722, 0.158], [-0.13, 0.70, 0.158]]], { nu: 20, nv: 10, thick: 0.005, edge: 0.12 });
   const wolf = word('Wolf', 'italic 900 130px Georgia, serif', '#e9ecee', '#5c6166', 512, 170);
   for (const [n, s] of [[sideR, 1], [sideL, -1]] as const) {
     const f = (g: THREE.BufferGeometry) => { const o = new THREE.Mesh(s === 1 ? g : mirrorZ(g), m.panel); n.add(o); return o; };
-    f(up); n.add(decal(f(lo), wolf, [-0.105, 0.628, 0.133 * s], [0, 0, s], [0.135, 0.046, 0.07], 0.06 * s));
+    f(up); f(scoop); n.add(decal(f(lo), wolf, [-0.165, 0.652, 0.158 * s], [0, 0, s], [0.135, 0.046, 0.07], 0.04 * s));
   }
 
   /* kanapa kierowcy i pasażera */
   const seat = node('seat'), pill = node('pillion');
-  adder(seat)(loft([[-0.335, 0.80, 0.062, 0.03, 0.104, 3, 2.2], [-0.285, 0.782, 0.064, 0.075, 0.124, 3, 2.4], [-0.205, 0.752, 0.05, 0.094, 0.134, 3, 2.6], [-0.12, 0.738, 0.05, 0.064, 0.122, 2.8, 2.5], [-0.045, 0.742, 0.05, 0.036, 0.095, 2.6, 2.2], [0.02, 0.752, 0.036, 0.028, 0.072, 2.4, 2.2], [0.05, 0.756, 0.02, 0.015, 0.05]], 56, 48), m.seat);
-  adder(pill)(loft([[-0.655, 0.888, 0.012, 0.012, 0.055, 2.6], [-0.63, 0.885, 0.03, 0.03, 0.08, 3], [-0.54, 0.874, 0.038, 0.04, 0.104, 3.2], [-0.43, 0.858, 0.042, 0.046, 0.116, 3.2], [-0.33, 0.842, 0.04, 0.042, 0.108, 3.2], [-0.292, 0.835, 0.022, 0.026, 0.09, 2.8]], 48, 48), m.seat);
+  adder(seat)(loft([[-0.585, 0.838, 0.02, 0.03, 0.12, 3, 2.4], [-0.55, 0.828, 0.036, 0.06, 0.142, 3, 2.4], [-0.45, 0.785, 0.05, 0.07, 0.146, 2.8, 2.4], [-0.35, 0.752, 0.055, 0.06, 0.137, 2.5, 2.4], [-0.27, 0.735, 0.063, 0.045, 0.128, 2.3, 2.3], [-0.19, 0.742, 0.068, 0.036, 0.116, 2.2, 2.2], [-0.12, 0.76, 0.045, 0.025, 0.10, 2.2, 2.2], [-0.08, 0.77, 0.02, 0.012, 0.08]], 60, 48), m.seat);
+  adder(pill)(loft([[-0.865, 0.918, 0.010, 0.012, 0.036, 2.6], [-0.835, 0.914, 0.024, 0.026, 0.062, 3], [-0.74, 0.902, 0.033, 0.042, 0.094, 3.4], [-0.64, 0.884, 0.039, 0.05, 0.121, 3.4], [-0.568, 0.868, 0.040, 0.05, 0.135, 3.4], [-0.537, 0.858, 0.022, 0.03, 0.118, 2.8]], 48, 48), m.seat);
 
   /* tył */
   const tail = node('tail'), t = adder(tail);
   const tg = shell([
-    [[-0.215, 0.692, 0.128], [-0.215, 0.672, 0.137], [-0.222, 0.650, 0.128]], [[-0.29, 0.752, 0.130], [-0.29, 0.714, 0.146], [-0.30, 0.668, 0.130]],
-    [[-0.42, 0.808, 0.124], [-0.43, 0.762, 0.140], [-0.44, 0.708, 0.124]], [[-0.58, 0.842, 0.108], [-0.58, 0.80, 0.124], [-0.58, 0.756, 0.106]],
-    [[-0.73, 0.866, 0.084], [-0.73, 0.834, 0.098], [-0.73, 0.80, 0.082]], [[-0.85, 0.884, 0.050], [-0.85, 0.864, 0.058], [-0.845, 0.84, 0.046]],
-  ], { nu: 54, nv: 20 });
+    [[-0.232, 0.704, 0.134], [-0.232, 0.696, 0.141], [-0.238, 0.686, 0.134]], [[-0.33, 0.744, 0.142], [-0.34, 0.718, 0.153], [-0.35, 0.692, 0.136]], [[-0.45, 0.794, 0.150], [-0.46, 0.752, 0.158], [-0.47, 0.706, 0.138]],
+    [[-0.57, 0.840, 0.146], [-0.585, 0.788, 0.152], [-0.60, 0.732, 0.130]], [[-0.70, 0.874, 0.120], [-0.72, 0.832, 0.124], [-0.74, 0.778, 0.102]], [[-0.83, 0.902, 0.084], [-0.845, 0.870, 0.087], [-0.86, 0.832, 0.068]], [[-0.925, 0.920, 0.044], [-0.928, 0.902, 0.046], [-0.928, 0.878, 0.036]],
+  ], { nu: 60, nv: 22 });
   const tr = t(tg, m.yellow), tl = t(mirrorZ(tg), m.yellow);
   const sb = word('SB125Ni', 'italic 900 104px Arial, sans-serif', '#e4e8ea', '#7b5a00', 512, 150);
-  tail.add(decal(tr, sb, [-0.45, 0.768, 0.135], [0, 0.05, 1], [0.13, 0.036, 0.07], 0.2), decal(tl, sb, [-0.45, 0.768, -0.135], [0, 0.05, -1], [0.13, 0.036, 0.07], -0.2));
-  t(sweep([[-0.545, 0.864, 0.112], [-0.64, 0.893, 0.112], [-0.76, 0.918, 0.096], [-0.86, 0.934, 0.052], [-0.882, 0.938, 0], [-0.86, 0.934, -0.052], [-0.76, 0.918, -0.096], [-0.64, 0.893, -0.112], [-0.545, 0.864, -0.112]], [0.006, 0.013, 0.015, 0.02, 0.024, 0.02, 0.015, 0.013, 0.006], [0.012, 0.022, 0.021, 0.016, 0.013, 0.016, 0.021, 0.022, 0.012], 60, 16), m.yellow);
-  t(loft([[-0.18, 0.66, 0.05, 0.05, 0.09], [-0.42, 0.735, 0.06, 0.05, 0.10], [-0.68, 0.80, 0.045, 0.035, 0.082], [-0.835, 0.845, 0.028, 0.022, 0.044]]), m.plastic);
-  t(loft([[-0.835, 0.868, 0.016, 0.02, 0.05, 3, 3], [-0.862, 0.868, 0.02, 0.022, 0.046, 3, 3], [-0.878, 0.872, 0.012, 0.014, 0.03, 3, 3]]), m.red);
-  t(loft([[-0.60, 0.765, 0.026, 0.03, 0.068, 3], [-0.76, 0.738, 0.026, 0.03, 0.062, 3], [-0.87, 0.690, 0.026, 0.03, 0.056, 3], [-0.945, 0.62, 0.028, 0.034, 0.052, 3], [-0.972, 0.57, 0.02, 0.024, 0.046, 3]]), m.plastic);
-  const plate = texture(380, 300, (c) => { c.fillStyle = '#f3f4f4'; c.fillRect(0, 0, 380, 300); c.fillStyle = '#1d4fa3'; c.fillRect(0, 0, 46, 300); c.fillStyle = '#111'; c.font = '700 104px Arial'; c.textAlign = 'center'; c.fillText('WOLF', 212, 130); c.fillText('125', 212, 246); });
-  t(box(0.19, 0.15, 0.004, 0.006), m.plastic, [-0.988, 0.545, 0], [0.32, -Math.PI / 2, 0, ]);
-  const pl = t(new THREE.PlaneGeometry(0.184, 0.145), new THREE.MeshStandardMaterial({ map: plate, roughness: 0.5 }), [-0.9925, 0.5465, 0], [0, 0, 0]); pl.rotation.set(0, -Math.PI / 2, 0); pl.rotateX(-0.32 * -1);
-  for (const s of [1, -1]) { t(tube([[-0.90, 0.645, 0.03 * s], [-0.905, 0.65, 0.1 * s]], 0.006, 6), m.plastic); t(loft([[-0.03, 0, 0.003, 0.003, 0.003], [-0.016, 0, 0.015, 0.015, 0.013], [0.012, 0, 0.018, 0.018, 0.016], [0.03, 0, 0.006, 0.006, 0.006]], 16, 20), m.plastic, [-0.905, 0.65, 0.115 * s]); t(new THREE.SphereGeometry(0.0145, 20, 14), m.amber, [-0.929, 0.65, 0.115 * s]); }
+  tail.add(decal(tr, sb, [-0.555, 0.80, 0.152], [0, 0.05, 1], [0.13, 0.036, 0.07], 0.33), decal(tl, sb, [-0.555, 0.80, -0.152], [0, 0.05, -1], [0.13, 0.036, 0.07], -0.33));
+  t(sweep([[-0.60, 0.868, 0.138], [-0.70, 0.898, 0.128], [-0.82, 0.934, 0.103], [-0.912, 0.966, 0.058], [-0.938, 0.975, 0], [-0.912, 0.966, -0.058], [-0.82, 0.934, -0.103], [-0.70, 0.898, -0.128], [-0.60, 0.868, -0.138]], [0.005, 0.014, 0.017, 0.022, 0.026, 0.022, 0.017, 0.014, 0.005], [0.01, 0.019, 0.017, 0.012, 0.010, 0.012, 0.017, 0.019, 0.01], 64, 18), m.yellow);
+  // dolna obudowa z miejscem na akumulator pod kanapą pasażera
+  t(loft([[-0.18, 0.655, 0.035, 0.05, 0.10], [-0.42, 0.715, 0.03, 0.045, 0.118], [-0.56, 0.745, 0.026, 0.035, 0.112], [-0.74, 0.785, 0.024, 0.03, 0.086], [-0.86, 0.845, 0.022, 0.028, 0.058], [-0.905, 0.868, 0.012, 0.02, 0.036]]), m.plastic);
+  t(loft([[-0.90, 0.898, 0.02, 0.022, 0.052, 3, 3], [-0.936, 0.899, 0.024, 0.025, 0.05, 3, 3], [-0.95, 0.901, 0.019, 0.02, 0.042, 3, 3], [-0.957, 0.902, 0.006, 0.008, 0.02, 3, 3]]), m.red);
+  const hang = node('plateHolder', tail), h = adder(hang);
+  h(loft([[-0.66, 0.758, 0.02, 0.022, 0.07, 3], [-0.80, 0.766, 0.02, 0.022, 0.058, 3], [-0.92, 0.768, 0.018, 0.02, 0.048, 3], [-0.975, 0.752, 0.018, 0.024, 0.044, 3], [-1.0, 0.725, 0.014, 0.02, 0.036, 3]]), m.plastic);
+  h(sweep([[-0.955, 0.75, 0], [-0.975, 0.68, 0], [-1.0, 0.62, 0]], [0.05, 0.045, 0.04], [0.012, 0.01, 0.007], 14, 14), m.plastic);
+  const lean = 0.42, plate = texture(380, 300, (c) => { c.fillStyle = '#f3f4f4'; c.fillRect(0, 0, 380, 300); c.fillStyle = '#1d4fa3'; c.fillRect(0, 0, 46, 300); c.fillStyle = '#111'; c.font = '700 104px Arial'; c.textAlign = 'center'; c.fillText('WOLF', 212, 130); c.fillText('125', 212, 246); });
+  const pg = new THREE.Group(); pg.position.set(-1.013, 0.572, 0); pg.rotation.z = -lean; hang.add(pg); adder(pg)(box(0.005, 0.16, 0.2, 0.002), m.plastic);
+  adder(pg)(new THREE.PlaneGeometry(0.19, 0.15), new THREE.MeshStandardMaterial({ map: plate, roughness: 0.5 }), [-0.0062, 0, 0], [0, -Math.PI / 2, 0]); adder(pg)(box(0.012, 0.018, 0.06, 0.004), m.plastic, [-0.012, 0.09, 0]);
+  const wr = node('winkRear', hang);
+  for (const s of [1, -1] as const) { adder(wr)(tube([[-0.95, 0.752, 0.03 * s], [-0.952, 0.752, 0.12 * s]], 0.0075, 6), m.plastic); winker(adder(wr), m, [-0.952, 0.752, 0.158 * s], s, -1, m.reflector); }
   return { shellTank };
 }
 
 /** Błotnik w układzie widelca: oś koła w punkcie (0.04, 0). */
 export function buildFender(fender: THREE.Object3D, m: Mats) {
-  const c: V3 = [0.04, 0, 0], a0 = (6 * Math.PI) / 180, a1 = (146 * Math.PI) / 180;
-  const w = [0.018, 0.048, 0.07, 0.077, 0.077, 0.074, 0.066, 0.056], rad = [0.355, 0.346, 0.336, 0.332, 0.33, 0.326, 0.322, 0.322];
+  const c: V3 = [0.04, 0, 0], a0 = (31 * Math.PI) / 180, a1 = (148 * Math.PI) / 180;
+  const w = [0.05, 0.063, 0.072, 0.077, 0.077, 0.074, 0.066, 0.056], rad = [0.326, 0.334, 0.336, 0.333, 0.33, 0.326, 0.321, 0.318];
   const arc = (off: number) => surf((u, v) => {
     const an = a0 + (a1 - a0) * u, x = 2 * v - 1, hw = smooth(w, u), r = smooth(rad, u) - off - 0.05 * Math.abs(x) ** 3.2 * Math.min(1, u * 5 + 0.25) + 0.006 * (1 - Math.abs(x)) ** 2;
     return [c[0] + Math.cos(an) * r, Math.sin(an) * r, Math.sin(x * 1.25) / Math.sin(1.25) * (hw - off * 0.5)];
@@ -127,25 +141,24 @@ export function buildFender(fender: THREE.Object3D, m: Mats) {
 
 /** Lampa, czasza i zegary. Współrzędne świata przy kole na wprost. */
 export function buildFace(g: THREE.Group, node: (id: string, parent?: THREE.Object3D) => THREE.Group, m: Mats) {
-  const lamp = node('headlight', g), l = adder(lamp), C: V3 = [0.6, 0.808, 0];
-  const half: [number, number][] = [[0, 0.080], [0.045, 0.080], [0.078, 0.070], [0.091, 0.034], [0.082, -0.022], [0.055, -0.072], [0.022, -0.102], [0, -0.108]];
+  const lamp = node('headlight', g), l = adder(lamp), C: V3 = [0.557, 0.862, 0];
+  const half: [number, number][] = [[0, 0.068], [0.055, 0.078], [0.098, 0.086], [0.112, 0.062], [0.098, 0.012], [0.07, -0.04], [0.03, -0.082], [0, -0.092]];
   const ring = [...half, ...half.slice(1, -1).reverse().map(([z, y]): [number, number] => [-z, y])];
   const out = (v: number): [number, number] => { const n = ring.length, f = (v % 1) * n, i = Math.floor(f), t = f - i; const p = (k: number, d: 0 | 1) => ring[(i + k + n) % n]![d]; const cr = (d: 0 | 1) => { const A = p(-1, d), B = p(0, d), Cc = p(1, d), D = p(2, d); return 0.5 * (2 * B + (Cc - A) * t + (2 * A - 5 * B + 4 * Cc - D) * t * t + (3 * B - A - 3 * Cc + D) * t ** 3); }; return [cr(0), cr(1)]; };
-  const face = (r: number, v: number, depth: number, bulge: number): V3 => { const [z, y] = out(v); return [C[0] + 0.052 + bulge * (1 - r * r) - depth - (y > 0 ? y * r * 0.30 : 5.2 * (y * r) ** 2) - 3.4 * (z * r) ** 2, C[1] + y * r, z * r]; };
+  const face = (r: number, v: number, depth: number, bulge: number): V3 => { const [z, y] = out(v); return [C[0] + 0.052 + bulge * (1 - r * r) - depth - (y > 0 ? y * r * 0.32 : 2.6 * (y * r) ** 2) - 3.6 * (z * r) ** 2, C[1] + y * r, z * r]; };
   l(surf((u, v) => face(u, v, 0, 0.03), 18, 60), m.glass);
-  l(surf((u, v) => { const p = face(u * 0.95, v, 0.012 + 0.05 * (1 - u * u), 0.012); return p; }, 18, 60), m.reflector);
-  const bulb = l(new THREE.SphereGeometry(0.02, 24, 16), new THREE.MeshStandardMaterial({ color: '#fff3d8', emissive: '#ffcf7a', emissiveIntensity: 0.6, roughness: 0.3 }), [0.632, 0.80, 0]); bulb.name = 'bulb'; bulb.userData.keep = true;
-  l(surf((u, v) => { const f = face(1.02, v, 0.0, 0), [z, y] = out(v), k = u * u * (3 - 2 * u); return [f[0] + (0.455 - f[0]) * u, f[1] + (0.80 + y * 0.72 - f[1]) * k, f[2] + (z * 0.92 - f[2]) * k]; }, 16, 60), m.panel);
+  l(surf((u, v) => { const p = face(u * 0.95, v, 0.012 + 0.062 * (1 - u * u), 0.012); return p; }, 18, 60), m.reflector);
+  const bulb = l(new THREE.SphereGeometry(0.0125, 24, 16), new THREE.MeshStandardMaterial({ color: '#fff3d8', emissive: '#ffcf7a', emissiveIntensity: 0.9, roughness: 0.3 }), [0.567, 0.866, 0]); bulb.name = 'bulb'; bulb.userData.keep = true;
+  l(surf((u, v) => { const f = face(1.02, v, 0.0, 0), [z, y] = out(v), k = u * u * (3 - 2 * u); return [f[0] + (0.435 - f[0]) * u, f[1] + (0.868 + y * 0.78 - f[1]) * k, f[2] + (z * 1.0 - f[2]) * k]; }, 16, 60), m.panel);
 
+  const vz = (y0: number, x: number[], dy: number[], z: number[]): V3[] => [3, 2, 1, 0, 1, 2, 3].map((k, i): V3 => [x[k]!, y0 + dy[k]!, z[k]! * (i < 3 ? -1 : 1)]);
   const visor = shell([
-    [[0.574, 0.888, -0.086], [0.618, 0.884, -0.05], [0.632, 0.882, 0], [0.618, 0.884, 0.05], [0.574, 0.888, 0.086]],
-    [[0.548, 0.934, -0.104], [0.597, 0.93, -0.055], [0.612, 0.928, 0], [0.597, 0.93, 0.055], [0.548, 0.934, 0.104]],
-    [[0.522, 0.98, -0.102], [0.568, 0.974, -0.055], [0.583, 0.97, 0], [0.568, 0.974, 0.055], [0.522, 0.98, 0.102]],
-    [[0.496, 1.026, -0.092], [0.536, 1.008, -0.05], [0.552, 1.0, 0], [0.536, 1.008, 0.05], [0.496, 1.026, 0.092]],
-  ], { nu: 18, nv: 30, thick: 0.005, out: [1, 0.4, 0] });
-  const cowl = node('visor', g); adder(cowl)(visor, m.yellow);
+    vz(0.936, [0.615, 0.592, 0.55, 0.52], [0, 0.016, 0.036, 0.052], [0, 0.052, 0.102, 0.126]), vz(0.984, [0.598, 0.579, 0.534, 0.496], [0, 0.006, 0.018, 0.03], [0, 0.056, 0.110, 0.134]),
+    vz(1.032, [0.572, 0.555, 0.509, 0.472], [0, 0.004, 0.006, 0.01], [0, 0.056, 0.108, 0.132]), vz(1.078, [0.536, 0.525, 0.482, 0.45], [0, -0.005, -0.014, -0.022], [0, 0.052, 0.098, 0.122]),
+  ], { nu: 20, nv: 36, thick: 0.005, out: [1, 0.4, 0] });
+  const cowl = node('visor', g); adder(cowl)(visor, m.yellow); for (const k of [1, -1]) adder(cowl)(shell([[[0.572, 0.963, 0.052 * k], [0.545, 0.98, 0.092 * k]], [[0.574, 0.984, 0.056 * k], [0.54, 0.995, 0.098 * k]]], { nu: 6, nv: 10, thick: 0.002, out: [1, 0.2, 0] }), m.dark, [0.0075, 0, 0]);
 
-  const dash = node('dash', g), d = adder(dash); dash.position.set(0.485, 0.965, 0); dash.rotation.set(0, 0, 0.62);
+  const dash = node('dash', g), d = adder(dash); dash.position.set(0.462, 1.0, 0); dash.rotation.set(0, 0, 0.62);
   d(loft([[-0.02, 0, 0.03, 0.03, 0.06, 3, 3], [0.0, 0, 0.046, 0.046, 0.088, 3, 3], [0.03, 0, 0.044, 0.044, 0.084, 3, 3], [0.055, 0, 0.026, 0.026, 0.05, 3, 3]], 20, 40).rotateZ(Math.PI / 2), m.plastic);
   const dial = texture(512, 512, (c) => {
     c.fillStyle = '#0b0c0d'; c.fillRect(0, 0, 512, 512); c.translate(256, 256); c.strokeStyle = '#e8eaec'; c.fillStyle = '#e8eaec'; c.font = '700 44px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -160,14 +173,14 @@ export function buildFace(g: THREE.Group, node: (id: string, parent?: THREE.Obje
 }
 
 export function buildMuffler(n: THREE.Object3D, m: Mats) {
-  const A: V3 = [-0.235, 0.283, 0.178], B: V3 = [-0.615, 0.418, 0.206];
+  const A: V3 = [-0.362, 0.306, 0.178], B: V3 = [-0.712, 0.424, 0.206];
   const g = new THREE.Group(); n.add(g); const d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]), L = d.length();
   g.position.set(...A); g.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.clone().normalize());
   const a = adder(g), poly = (r: number, k = 1): [number, number][] => [[0.62, 1], [1, 0.25], [0.74, -1], [-0.74, -1], [-1, 0.25], [-0.62, 1]].map(([z, y]) => [z! * r * 0.82, y! * r * k]);
   const pr = (x0: number, x1: number, r0: number, r1: number) => { const pts = (r: number) => rounded(poly(r), 0.28).getPoints(6); const P = pts(1); return surf((u, v) => { const r = r0 + (r1 - r0) * u, q = P[Math.round(v * (P.length - 1)) % P.length]!; return [x0 + (x1 - x0) * u, q.y * r, q.x * r]; }, 3, P.length - 1); };
-  a(pr(0.055, 0.285, 0.056, 0.06), m.carbon); a(pr(0.285, L, 0.06, 0.043), m.carbon); a(pr(0.0, 0.055, 0.03, 0.056), m.steel);
-  for (const [x, r] of [[0.058, 0.0575], [0.175, 0.0605], [0.286, 0.0615]] as const) a(pr(x, x + 0.016, r, r), m.steel);
-  a(pr(L - 0.004, L + 0.006, 0.044, 0.044), m.steel); a(pr(L + 0.005, L + 0.0055, 0.043, 0.001), m.dark);
+  a(pr(0.055, 0.255, 0.056, 0.06), m.carbon); a(pr(0.255, L, 0.0595, 0.047), m.carbon); a(pr(0.0, 0.055, 0.03, 0.056), m.steel);
+  for (const [x, r] of [[0.058, 0.0575], [0.15, 0.0605], [0.256, 0.0615]] as const) a(pr(x, x + 0.016, r, r), m.steel);
+  a(pr(L - 0.004, L + 0.005, 0.0482, 0.0482), m.steel); a(pr(L - 0.012, L - 0.0115, 0.0455, 0.001), m.dark); a(pr(L - 0.012, L + 0.004, 0.0455, 0.0455), m.dark);
   a(cyl(0.021, 0.05), m.steel, [-0.015, 0, 0], [0, 0, Math.PI / 2]);
 }
 
@@ -175,16 +188,20 @@ export function buildMuffler(n: THREE.Object3D, m: Mats) {
 export function buildRests(root: THREE.Group, m: Mats) {
   const a = adder(root);
   for (const s of [1, -1]) {
-    const z = 0.125 * s;
-    for (const pts of [[[-0.275, 0.60], [-0.34, 0.565], [-0.43, 0.51], [-0.50, 0.468]], [[-0.355, 0.625], [-0.405, 0.575], [-0.455, 0.52], [-0.505, 0.468]]] as [number, number][][]) a(sweep(pts.map(([x, y], i): V3 => [x, y, z + s * i * 0.012]), [0.008, 0.008, 0.008, 0.01], [0.013, 0.011, 0.011, 0.014], 24, 14), m.alu);
-    a(tube([[-0.265, 0.597, z], [-0.362, 0.628, z]], 0.011, 8), m.alu);
-    for (const p of [[-0.272, 0.60], [-0.356, 0.626]] as const) a(cylZ2(0.013, 0.03), m.alu, [p[0], p[1], z + 0.004 * s]);
-    a(box(0.05, 0.02, 0.095, 0.006), m.alu, [-0.505, 0.462, 0.205 * s]); for (let i = 0; i < 5; i++) a(box(0.05, 0.003, 0.008, 0.001), m.steel, [-0.505, 0.473, (0.175 + i * 0.016) * s]);
-    // podnóżek kierowcy i osłona pięty
-    a(sweep([[-0.10, 0.425, z], [-0.15, 0.375, z + 0.01 * s], [-0.175, 0.325, z + 0.018 * s]], [0.008, 0.008, 0.01], [0.012, 0.012, 0.014], 16, 12), m.alu);
-    a(sweep([[-0.075, 0.36, z], [-0.13, 0.345, z + 0.01 * s], [-0.175, 0.325, z + 0.018 * s]], [0.008, 0.008, 0.01], [0.011, 0.011, 0.014], 16, 12), m.alu);
-    a(extrude(rounded([[-0.255, 0.455], [-0.175, 0.44], [-0.185, 0.355], [-0.215, 0.35]], 0.25), 0.006, 0.002), m.alu, [0, 0, z + 0.016 * s]);
-    a(cylZ2(0.0135, 0.10), m.rubber, [-0.178, 0.318, 0.205 * s]); a(cylZ2(0.016, 0.012), m.alu, [-0.178, 0.318, 0.158 * s]);
+    const z = 0.128 * s, Q: V3 = [-0.525, 0.545, z + 0.034 * s], P: V3 = [-0.315, 0.358, z + 0.022 * s];
+    // pasażer: dwa ramiona zbiegają się przy podnóżku, z tyłu pałąk
+    a(sweep([[-0.385, 0.662, z], [-0.43, 0.62, z + 0.010 * s], [-0.485, 0.572, z + 0.024 * s], Q], [0.008, 0.008, 0.008, 0.01], [0.014, 0.011, 0.012, 0.016], 24, 14), m.alu);
+    a(sweep([[-0.462, 0.668, z], [-0.49, 0.62, z + 0.012 * s], [-0.512, 0.575, z + 0.026 * s], Q], [0.008, 0.008, 0.008, 0.01], [0.014, 0.011, 0.012, 0.016], 24, 14), m.alu);
+    a(tube([[-0.385, 0.662, z], [-0.462, 0.668, z]], 0.011, 8), m.alu);
+    for (const p of [[-0.385, 0.662], [-0.462, 0.668]] as const) { a(cylZ2(0.0145, 0.026), m.alu, [p[0], p[1], z + 0.004 * s]); a(cylZ2(0.0075, 0.006), m.dark, [p[0], p[1], z + 0.0165 * s]); }
+    a(tube([[-0.535, 0.55, z + 0.036 * s], [-0.585, 0.585, z + 0.038 * s], [-0.615, 0.62, z + 0.038 * s], [-0.60, 0.635, z + 0.036 * s], [-0.55, 0.585, z + 0.034 * s]], 0.0055, 26), m.cover);
+    a(box(0.05, 0.018, 0.09, 0.006), m.alu, [-0.53, 0.537, z + 0.085 * s]); for (let i = 0; i < 5; i++) a(box(0.05, 0.003, 0.008, 0.001), m.steel, [-0.53, 0.547, z + (0.055 + i * 0.016) * s]);
+    // kierowca: dwa ramiona od ramy do podnóżka i osłona pięty
+    a(sweep([[-0.205, 0.462, z - 0.008 * s], [-0.255, 0.418, z + 0.008 * s], P], [0.008, 0.008, 0.01], [0.012, 0.012, 0.015], 16, 12), m.alu);
+    a(sweep([[-0.185, 0.392, z - 0.008 * s], [-0.25, 0.378, z + 0.008 * s], P], [0.008, 0.008, 0.01], [0.011, 0.011, 0.015], 16, 12), m.alu);
+    for (const p of [[-0.205, 0.462], [-0.185, 0.392]] as const) a(cylZ2(0.013, 0.02), m.alu, [p[0], p[1], z]);
+    a(extrude(rounded([[-0.395, 0.50], [-0.30, 0.485], [-0.305, 0.385], [-0.335, 0.375]], 0.2), 0.006, 0.002), m.alu, [0, 0, z + 0.014 * s]);
+    a(cylZ2(0.0135, 0.10), m.rubber, [P[0], 0.352, z + 0.10 * s]); a(cylZ2(0.016, 0.014), m.alu, [P[0], 0.352, z + 0.042 * s]);
   }
 }
 const cylZ2 = (r: number, h: number) => cyl(r, h, 28).rotateX(Math.PI / 2);

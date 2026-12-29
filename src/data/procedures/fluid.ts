@@ -13,7 +13,7 @@ const fluid: Pick<Step, 'title' | 'body' | 'specs' | 'needsSpec'> = {
 };
 
 export const fluidFront: ModuleDef = {
-  id: 'fluid_front', code: '3', order: 4,
+  id: 'fluid_front', kind: 'repair', code: '3', order: 4,
   title: 'Płyn hamulcowy przód',
   short: 'Płyn przód',
   intro: 'Prawa klamka, przewód, prawy zacisk. Jedna osoba wystarczy, jeśli pilnujesz kolejności.',
@@ -24,14 +24,14 @@ export const fluidFront: ModuleDef = {
       id: 'ff-level', title: 'Wypoziomuj zbiorniczek i otwórz wieczko', requires: ['ff-ppe'],
       body: ['Skręć kierownicę, aż zbiorniczek stanie poziomo.', 'Wkręty wieczka łatwo zniszczyć. Dobierz wkrętak, stuknij lekko i dopiero kręć.', 'Zdejmij wieczko i membranę. Obejrzyj kolor płynu.'],
       tools: ['masterCylinderCoverScrewsType'],
-      redFlags: [{ id: 'front-cap-stripped', label: 'Wkręt wieczka jest zniszczony', action: 'Nie wierć nad otwartym układem. Mechanik wykręci go wykrętakiem.' }],
+      redFlags: [{ id: 'front-cap-stripped', label: 'Wkręt wieczka jest zniszczony', action: 'Nie wierć nad otwartym układem. Dobierz większy grot i stuknij go w łeb, potem kleszcze zaciskowe za krawędź łba.' }],
       visual: { kind: 'bike', focus: ['frontMaster'] },
     },
     {
       id: 'ff-bleeder', title: 'Przygotuj odpowietrznik', requires: ['ff-ppe'],
       body: ['Zdejmij kapturek i oczyść odpowietrznik na prawym zacisku.', 'Najpierw załóż klucz oczkowy 6-kątny, dopiero potem wężyk.', 'Koniec wężyka zanurz w słoiczku z odrobiną świeżego płynu.', 'Sprawdź, czy odpowietrznik rusza, i od razu go zamknij.'],
       tools: ['frontBleederValveHexMm'], photoSlots: ['08'],
-      redFlags: [{ id: 'front-bleeder-stuck', label: 'Odpowietrznik nie rusza albo obrabia się', action: 'Przestań. Penetrant i czas, a jeśli to nie pomoże, warsztat. Urwany odpowietrznik może oznaczać nowy zacisk.' }],
+      redFlags: [{ id: 'front-bleeder-stuck', label: 'Odpowietrznik nie rusza albo obrabia się', action: 'Przestań. Penetrant, noc czekania i lekkie opukanie. Nadal stoi? Zostaw go, bo urwany oznacza nowy zacisk.' }],
       visual: { kind: 'caliper', focus: ['bleeder'] },
     },
     {
@@ -74,7 +74,7 @@ export const fluidFront: ModuleDef = {
 };
 
 export const fluidRear: ModuleDef = {
-  id: 'fluid_rear', code: '3B', order: 5,
+  id: 'fluid_rear', kind: 'repair', code: '3B', order: 5,
   title: 'Płyn hamulcowy tył',
   short: 'Płyn tył',
   intro: 'Dźwignia nożna, tylny zbiorniczek, tylny zacisk. Osobny układ od przodu.',
@@ -92,7 +92,7 @@ export const fluidRear: ModuleDef = {
       id: 'fr-bleeder', title: 'Przygotuj odpowietrznik', requires: ['fr-ppe', 'fr-cool'],
       body: ['Odpowietrznik musi być najwyższym punktem zacisku. Jeśli nie jest, zdejmij zacisk i obróć go, z klinem między klockami.', 'Klucz oczkowy 6-kątny, potem wężyk zanurzony w płynie.'],
       tools: ['rearBleederValveHexMm'],
-      redFlags: [{ id: 'rear-bleeder-stuck', label: 'Odpowietrznik nie rusza albo obrabia się', action: 'Przestań. Penetrant i czas, potem warsztat.' }],
+      redFlags: [{ id: 'rear-bleeder-stuck', label: 'Odpowietrznik nie rusza albo obrabia się', action: 'Przestań. Penetrant, noc czekania i lekkie opukanie. Nadal stoi? Zostaw go, bo urwany oznacza nowy zacisk.' }],
       visual: { kind: 'caliper', focus: ['bleeder'] },
     },
     {

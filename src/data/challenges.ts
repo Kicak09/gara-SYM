@@ -32,7 +32,7 @@ export const CHALLENGES: Challenge[] = [
     id: 'damper', modules: ['forks'], title: 'Śruba kręci się w kółko',
     situation: 'Lagi są na stole, sprężyny wyjęte. Dolny imbus obraca się razem z tłumikiem.',
     options: [
-      { text: 'Zabieram same dwie lagi do warsztatu na strzał pneumatem', ok: true, feedback: 'Kilka sekund pracy. Bez uszkodzeń i bez holowania motocykla.' },
+      { text: 'Wkładam sprężynę i korek, dociskam lagę i próbuję kluczem udarowym', ok: true, feedback: 'Sprężyna znowu trzyma tłumik, a krótki udar wyprzedza jego obrót.' },
       { text: 'Rozwiercam łeb śruby', ok: false, feedback: 'Opiłki trafią do lagi, a śrubę i tak trzeba będzie wykręcić.' },
       { text: 'Łapię tłumik szczypcami od góry', ok: false, feedback: 'Porysujesz wnętrze rury i tłumik.' },
     ],
@@ -126,7 +126,7 @@ export const CHALLENGES: Challenge[] = [
     situation: 'Klucz oczkowy siedzi dobrze, ale odpowietrznik nie rusza. Czujesz, że zaczyna się skręcać.',
     options: [
       { text: 'Szarpię mocniej', ok: false, feedback: 'Urwiesz go. Wtedy zacisk trzeba rozwiercać albo wymienić.' },
-      { text: 'Przestaję, penetrant i czas, potem warsztat', ok: true, feedback: 'Skręcanie to ostatni sygnał przed urwaniem.' },
+      { text: 'Przestaję. Penetrant, noc czekania i lekkie opukanie', ok: true, feedback: 'Skręcanie to ostatni sygnał przed urwaniem.' },
       { text: 'Łapię szczypcami', ok: false, feedback: 'Zniszczysz krawędzie i nikt go już nie odkręci kluczem.' },
     ],
   },

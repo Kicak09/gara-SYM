@@ -2,13 +2,16 @@ import type { ModuleDef, ModuleId, BleedMethod, Step } from '../../types';
 import { forks } from './forks';
 import { padsFront, padsRear } from './pads';
 import { fluidFront, fluidRear } from './fluid';
+import { chain, oil, wash, winter } from './care';
 
-export const MODULES: ModuleDef[] = [forks, padsFront, padsRear, fluidFront, fluidRear];
+export const MODULES: ModuleDef[] = [forks, padsFront, padsRear, fluidFront, fluidRear, chain, oil, wash, winter];
 export const MODULE_BY_ID = Object.fromEntries(MODULES.map((m) => [m.id, m])) as Record<ModuleId, ModuleDef>;
 export const STAGE_LABEL: Record<NonNullable<Step['stage']>, string> = {
   A: 'Etap A: parking, demontaż',
   B: 'Etap B: czysty stół w domu',
   C: 'Etap C: parking, montaż',
+  J: 'Jesień: odstawiasz',
+  W: 'Wiosna: ruszasz',
 };
 
 export const BLEED_METHODS: Record<BleedMethod, { label: string; steps: string[] }> = {

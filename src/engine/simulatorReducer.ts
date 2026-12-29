@@ -215,7 +215,7 @@ function hydraulicReducer(state: SimState, action: HydAction): SimState {
       if (c.bleeder === 'open') return log(set({ bleeder: 'closed' }), 'ok', 'Odpowietrznik zamknięty.');
       if (!c.paintCovered) return log(state, 'error', 'Najpierw osłoń lakier. Płyn zniszczy żółty zbiornik.', true);
       if (c.tool === 'none') return log(state, 'error', 'Nie masz klucza na odpowietrzniku.', true);
-      if (c.nippleWear >= 2) return log(state, 'error', 'Odpowietrznik jest obrobiony. To już robota dla warsztatu.', true);
+      if (c.nippleWear >= 2) return log(state, 'error', 'Odpowietrznik jest obrobiony. Dalsze kręcenie go urwie.', true);
       if (c.tool === 'open_end') {
         const wear = c.nippleWear + 1;
         return log(set({ nippleWear: wear }), 'error', wear >= 2 ? 'Krawędzie są zerwane. Odpowietrznika już nie odkręcisz.' : 'Klucz się omsknął i zaokrąglił krawędzie. Weź oczkowy 6-kątny.', true);

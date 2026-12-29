@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildBike, type Bike } from './bike';
+import { buildBike, FRONT_X, REAR_X, type Bike } from './bike';
 import { buildBenchFork, buildProps, buildTools } from './props';
 import { bake, makeMaterials, type Mats, type V3 } from './kit';
 import { isActive, ZERO, type Flow, type Glow, type PartState, type States, type Tone, type ToolAct } from './script';
@@ -57,10 +57,9 @@ export class Rig {
 
   /** r[0] = pochylenie na stopkę, r[2] = uniesienie przodu, p[1] = uniesienie całości (stopnie i metry). */
   private pose(s: PartState) {
-    const t = this.bike.tilt, a = s.r[2] * D, px = -0.66;
+    const t = this.bike.tilt, a = s.r[2] * D, px = s.r[2] < 0 ? FRONT_X : REAR_X;
     t.rotation.set(-s.r[0] * D, 0, a, 'XYZ');
     t.position.set(px - px * Math.cos(a), -px * Math.sin(a) * 1 + s.p[1], 0);
-    if (s.r[2] < 0) t.position.set(0.66 - 0.66 * Math.cos(a), -0.66 * Math.sin(a) + s.p[1], 0);
   }
 
   private variant(m: THREE.Material, key: string): THREE.Material {

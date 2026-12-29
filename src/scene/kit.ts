@@ -42,9 +42,9 @@ export function makeMaterials() {
   const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(o);
   const phys = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(o);
   return {
-    yellow: phys({ color: '#f7ae00', roughness: 0.42, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.07, side: THREE.DoubleSide }),
-    plastic: std({ color: '#17191b', roughness: 0.62, bumpMap: grain, bumpScale: 0.35, side: THREE.DoubleSide }),
-    panel: phys({ color: '#24272a', roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, side: THREE.DoubleSide }),
+    yellow: phys({ color: '#fccb00', roughness: 0.5, metalness: 0, clearcoat: 0.75, clearcoatRoughness: 0.1, envMapIntensity: 0.8, side: THREE.DoubleSide, shadowSide: THREE.BackSide }),
+    plastic: std({ color: '#17191b', roughness: 0.62, bumpMap: grain, bumpScale: 0.35, side: THREE.DoubleSide, shadowSide: THREE.BackSide }),
+    panel: phys({ color: '#24272a', roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, side: THREE.DoubleSide, shadowSide: THREE.BackSide }),
     seat: std({ color: '#1b1d20', roughness: 0.78, bumpMap: grain, bumpScale: 0.8 }),
     rubber: std({ color: '#141516', roughness: 0.92 }),
     frame: phys({ color: '#101214', roughness: 0.4, metalness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
@@ -65,7 +65,7 @@ export function makeMaterials() {
     padNew: std({ color: '#3d4248', roughness: 0.9 }),
     chain: std({ color: '#6e6a62', roughness: 0.42, metalness: 0.95 }),
     glass: phys({ color: '#ffffff', roughness: 0.05, transmission: 0, transparent: true, opacity: 0.32, clearcoat: 1 }),
-    reflector: std({ color: '#f4f6f8', roughness: 0.2, metalness: 1, emissive: '#5a5248', emissiveIntensity: 0.35 }),
+    reflector: std({ color: '#eef1f3', roughness: 0.16, metalness: 1, emissive: '#6b5a3c', emissiveIntensity: 0.35, side: THREE.DoubleSide }),
     red: phys({ color: '#c81c1c', roughness: 0.2, clearcoat: 1, emissive: '#3a0000' }),
     amber: phys({ color: '#e07a10', roughness: 0.25, clearcoat: 1 }),
     plate: std({ color: '#e9ebec', roughness: 0.5 }),

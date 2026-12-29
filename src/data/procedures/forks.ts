@@ -1,7 +1,7 @@
 import type { ModuleDef } from '../../types';
 
 export const forks: ModuleDef = {
-  id: 'forks', code: '1', order: 1,
+  id: 'forks', kind: 'repair', code: '1', order: 1,
   title: 'Uszczelniacze i olej w lagach',
   short: 'Lagi',
   intro: 'Najpierw lagi. Olej z cieknącego uszczelniacza niszczy klocki, więc nowe klocki mają sens dopiero po tej pracy.',
@@ -72,7 +72,7 @@ export const forks: ModuleDef = {
       ],
       tools: ['forkBottomDamperAllenMm'],
       photoSlots: ['07'],
-      redFlags: [{ id: 'damper-spins', label: 'Śruba kręci się razem z tłumikiem', action: 'Nie szarp. Zdejmij lagi i zawieź same dwie lagi do warsztatu lub wulkanizacji na krótki strzał kluczem pneumatycznym.' }],
+      redFlags: [{ id: 'damper-spins', label: 'Śruba kręci się razem z tłumikiem', action: 'Nie szarp. Zostaw korki zakręcone, niech ktoś ugnie przód i dociśnie sprężynę, a Ty spróbuj krótkim strzałem klucza udarowego. Wróć do tego na stole.' }],
       visual: { kind: 'fork', focus: ['bottomBolt', 'damper', 'spring'] },
     },
     {
@@ -158,6 +158,7 @@ export const forks: ModuleDef = {
       body: [
         'Zmierz, o ile każda rura wystaje nad górną półkę. Bez tego nie ustawisz lag tak, jak były.',
         'Oznacz lagi taśmą: L i P.',
+        'W siostrzanym modelu korek stoi równo z górną półką. U Ciebie liczy się to, co zmierzysz.',
         'Trzymaj lagę jedną ręką, poluzuj dolną śrubę zaciskową i wysuń ją w dół, lekko obracając.',
         'Przenoś lagi pionowo, korkiem do góry.',
       ],
@@ -194,10 +195,11 @@ export const forks: ModuleDef = {
         'Odwróć lagę nad menzurką i kilka razy powoli ją przepompuj.',
         'Zapisz ilość osobno dla lewej i prawej. Różnica potwierdza, która ciekła.',
         'Obejrzyj olej pod światło.',
+        'Zanim zlejesz lagę, która nie ciekła, wsuń rurę do końca i zmierz, jak głęboko stoi olej. To Twój najlepszy wzór poziomu.',
       ],
-      measure: ['drainedForkOilLeftMl', 'drainedForkOilRightMl'],
+      measure: ['forkAirGapHealthyMm', 'drainedForkOilLeftMl', 'drainedForkOilRightMl'],
       warn: [{ level: 'caution', text: 'To nie jest ilość do zalania. Część oleju wyciekła, a część została na ściankach.' }],
-      redFlags: [{ id: 'oil-metal', label: 'W oleju są opiłki albo mleczna emulsja', action: 'Zatrzymaj się po rozebraniu. Pokaż tuleje i rurę mechanikowi, zanim założysz nowe uszczelniacze.' }],
+      redFlags: [{ id: 'oil-metal', label: 'W oleju są opiłki albo mleczna emulsja', action: 'Umyj wszystko i obejrzyj tuleje oraz tłumik. Starte do innego koloru metalu wymień, zanim założysz nowe uszczelniacze.' }],
       visual: { kind: 'fork', focus: ['innerTube', 'lowerLeg'] },
     },
     {
@@ -233,7 +235,7 @@ export const forks: ModuleDef = {
         'Uszczelniacz został w goleni? Podważ go, chroniąc krawędź gniazda kawałkiem plastiku.',
       ],
       warn: [{ level: 'caution', text: 'Kolejność na rysunku to typowy układ. Potwierdź ją na schemacie OEM dla Twojego kodu.' }],
-      redFlags: [{ id: 'damper-spins-bench', label: 'Śruba kręci się razem z tłumikiem', action: 'Zawieź lagi do warsztatu na strzał kluczem pneumatycznym. Nie rozwiercaj.' }],
+      redFlags: [{ id: 'damper-spins-bench', label: 'Śruba kręci się razem z tłumikiem', action: 'Włóż z powrotem sprężynę i korek, dociśnij lagę i spróbuj kluczem udarowym. Inny sposób: drewniany kij ścięty w stożek, wciśnięty od góry w tłumik. Nie rozwiercaj.' }],
       visual: { kind: 'fork', focus: ['bottomBolt', 'damper', 'bushing', 'washer', 'oilSeal'], exploded: true },
     },
     {
@@ -347,7 +349,7 @@ export const forks: ModuleDef = {
       body: [
         'Błotnik na razie tylko złap śrubami.',
         'Włóż koło z tarczą po prawej. Strzałka na oponie wskazuje kierunek jazdy.',
-        'Załóż tulejki tak, jak na zdjęciu, wsuń oś i nakręć nakrętkę ręką.',
+        'Załóż tulejki tak, jak na zdjęciu, wsuń oś od prawej strony i nakręć nakrętkę ręką.',
         'W katalogu OEM nakrętka osi jest samohamowna (U nut). Jeśli palcami nakręcisz ją do końca, wymień ją.',
       ],
       visual: { kind: 'bike', focus: ['frontAxle', 'fender'] },
@@ -383,7 +385,7 @@ export const forks: ModuleDef = {
         'Po dziesięciu ugięciach chrom jest suchy',
         'Kierownica skręca do oporu w obie strony i nie ciągnie przewodów',
         'Każda śruba jest dokręcona i oznaczona pisakiem',
-        'Momenty osi, zacisku i półek są z serwisówki albo sprawdził je warsztat',
+        'Oś, zacisk i półki są dokręcone kluczem dynamometrycznym, momentem z potwierdzonego źródła',
       ],
       visual: { kind: 'bike', focus: ['frontCaliper', 'frontAxle', 'topClamp', 'lowerClamp'] },
     },

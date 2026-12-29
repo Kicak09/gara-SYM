@@ -2,7 +2,7 @@ import type { Answers, VariantId } from './data/variants';
 
 export type SpecStatus = 'VERIFIED' | 'USER_MEASURED' | 'UNVERIFIED';
 
-export type ModuleId = 'forks' | 'pads_front' | 'pads_rear' | 'fluid_front' | 'fluid_rear';
+export type ModuleId = 'forks' | 'pads_front' | 'pads_rear' | 'fluid_front' | 'fluid_rear' | 'chain' | 'oil' | 'wash' | 'winter';
 
 export type RearBrake = 'disc_visible_verify_in_daylight' | 'disc_confirmed' | 'drum_confirmed';
 
@@ -23,6 +23,8 @@ export interface Spec {
   /** Plik + strona/sekcja/nr rysunku. Wymagane przy VERIFIED. */
   sourceRef: string | null;
   modelApplicability: string;
+  /** Najmocniejszy trop: wartość z dokumentu podobnej wersji. Nigdy nie zmienia statusu na potwierdzony. */
+  best: { text: string; from: string } | null;
   knownLeads: string[];
   /** Jak użytkownik może to sam potwierdzić. */
   howToConfirm: string;
@@ -44,7 +46,8 @@ export interface Measurement {
 export type ToolSizeKey =
   | 'forkUpperPinchBoltMm' | 'forkLowerPinchBoltMm' | 'forkTopCapMm' | 'forkBottomDamperAllenMm'
   | 'frontAxleNutAndBoltMm' | 'frontCaliperMountBoltsMm' | 'frontCaliperPadPinMm' | 'frontBleederValveHexMm'
-  | 'rearCaliperMountBoltsMm' | 'rearCaliperPadPinMm' | 'rearBleederValveHexMm' | 'masterCylinderCoverScrewsType';
+  | 'rearCaliperMountBoltsMm' | 'rearCaliperPadPinMm' | 'rearBleederValveHexMm' | 'masterCylinderCoverScrewsType'
+  | 'rearAxleNutMm' | 'chainAdjusterMm' | 'oilDrainBoltMm' | 'oilStrainerCapMm';
 
 export interface BikeProfile {
   oemModelCode: string;
@@ -75,7 +78,7 @@ export interface RedFlagDef {
 
 export interface Step {
   id: string;
-  stage?: 'A' | 'B' | 'C';
+  stage?: 'A' | 'B' | 'C' | 'J' | 'W';
   title: string;
   body: string[];
   why?: string;
@@ -117,6 +120,7 @@ export type BleedMethod = 'classic' | 'check_valve' | 'syringe';
 
 export interface ModuleDef {
   id: ModuleId;
+  kind: 'repair' | 'care';
   code: string;
   title: string;
   short: string;
@@ -171,4 +175,6 @@ export interface AppState {
   redFlags: RedFlagEntry[];
   log: LogEntry[];
   scores: Partial<Record<ModuleId, ChallengeScore>>;
+  /** Ostatnio oglądany krok w symulatorze. */
+  lastStep: Partial<Record<ModuleId, string>>;
 }

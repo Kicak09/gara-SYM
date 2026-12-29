@@ -75,9 +75,9 @@ describe('zamykanie modułów', () => {
 
 describe('tylny hamulec', () => {
   it('tarcza włącza, bęben wyłącza 2B i 3B razem z zakupami', () => {
-    expect(workableModules('disc_confirmed')).toHaveLength(5);
-    expect(workableModules('disc_visible_verify_in_daylight')).toHaveLength(5);
-    expect(workableModules('drum_confirmed')).toEqual(['forks', 'pads_front', 'fluid_front']);
+    expect(workableModules('disc_confirmed')).toHaveLength(MODULES.length);
+    expect(workableModules('disc_visible_verify_in_daylight')).toHaveLength(MODULES.length);
+    expect(workableModules('drum_confirmed')).toEqual(['forks', 'pads_front', 'fluid_front', 'chain', 'oil', 'wash', 'winter']);
     const all = MODULES.map((m) => m.id);
     expect(bagFor(all, 'disc_confirmed').map((t) => t.id)).toContain('p-rear-pads');
     expect(bagFor(all, 'drum_confirmed').map((t) => t.id)).not.toContain('p-rear-pads');
@@ -120,9 +120,9 @@ describe('ocena tarczy', () => {
 });
 
 describe('momenty dokręcania', () => {
-  it.each([['forks', 'f-final'], ['pads_front', 'pf-pump'], ['pads_rear', 'pr-pump']] as const)('%s: bramka końcowa pyta o potwierdzone momenty', (m, id) => {
+  it.each([['forks', 'f-final'], ['pads_front', 'pf-pump'], ['pads_rear', 'pr-pump'], ['chain', 'ch-tight']] as const)('%s: bramka końcowa pyta o potwierdzone momenty', (m, id) => {
     const step = MODULE_BY_ID[m].steps.find((s) => s.id === id)!;
     expect(step.critical).toBe(true);
-    expect(step.confirm!.some((c) => c.startsWith('Momenty') && c.includes('serwisówki'))).toBe(true);
+    expect(step.confirm!.some((c) => c.includes('kluczem dynamometrycznym') && c.includes('potwierdzonego źródła'))).toBe(true);
   });
 });

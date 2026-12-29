@@ -1,7 +1,7 @@
 import template from '../../starter-data/my-bike.template.json';
 import type { AppState, Component, ForkLeak, Measurement, ModuleId, ModuleProgress, Origin, RearBrake, ToolSizeKey } from '../types';
 import { cleanAnswers, PHOTO_ANSWERS, variantFromCode, VARIANTS } from '../data/variants';
-import { MEASUREMENTS } from '../data/measurements';
+import { MEASUREMENTS, TOOL_SIZE_LABELS } from '../data/measurements';
 import { MODULE_BY_ID, MODULES } from '../data/procedures';
 import { COMPONENT_LABELS, SPEC_BY_ID } from '../data/specs';
 import { confirmsComplete, dependentSteps, stepGate, canFinishModule, workableModules } from './rules';
@@ -46,13 +46,14 @@ export function initialState(): AppState {
       const v = tm[m.id]?.value;
       return [m.id, { value: v == null ? null : String(v), status: v == null ? 'UNVERIFIED' : 'USER_MEASURED', note: null }];
     })),
-    toolSizes: { ...template.confirmedToolSizes } as Record<ToolSizeKey, string | null>,
+    toolSizes: { ...Object.fromEntries(Object.keys(TOOL_SIZE_LABELS).map((k) => [k, null])), ...template.confirmedToolSizes } as Record<ToolSizeKey, string | null>,
     progress: Object.fromEntries(MODULE_IDS.map((id) => [id, emptyProgress()])) as Record<ModuleId, ModuleProgress>,
     selectedModules: ['forks', 'pads_front', 'fluid_front'],
     packed: [],
     redFlags: [],
     log: [],
     scores: {},
+    lastStep: {},
   };
 }
 
@@ -87,6 +88,7 @@ export type AppAction =
   | { type: 'LOG_ADD'; title: string; note: string; at: string }
   | { type: 'LOG_DELETE'; id: string }
   | { type: 'SCORE'; module: ModuleId; score: number; total: number; at: string }
+  | { type: 'LOOK'; module: ModuleId; step: string }
   | { type: 'REPLACE'; state: AppState };
 
 export function appReducer(state: AppState, a: AppAction): AppState {
@@ -95,6 +97,7 @@ export function appReducer(state: AppState, a: AppAction): AppState {
   });
   switch (a.type) {
     case 'REPLACE': return a.state;
+    case 'LOOK': return state.lastStep[a.module] === a.step ? state : { ...state, lastStep: { ...state.lastStep, [a.module]: a.step } };
     case 'PATCH': return { ...state, ...a.patch };
     case 'PROFILE': {
       const next = { ...state, profile: { ...state.profile, ...a.patch } };
@@ -230,6 +233,8 @@ export function hydrate(raw: unknown): AppState {
     const s = isObj(raw.scores) ? raw.scores[id] : undefined;
     if (isObj(s) && typeof s.best === 'number' && typeof s.total === 'number') scores[id] = { best: s.best, total: s.total, at: str(s.at) };
   }
+  const lastStep: AppState['lastStep'] = {};
+  for (const id of MODULE_IDS) { const s = isObj(raw.lastStep) ? raw.lastStep[id] : undefined; if (typeof s === 'string' && MODULE_BY_ID[id].steps.some((x) => x.id === s)) lastStep[id] = s; }
   const forkLeak = LEAK.includes(raw.forkLeak as ForkLeak) ? (raw.forkLeak as ForkLeak) : 'unknown';
   // Import nie może obejść bramek: każdy zamknięty krok przechodzi te same reguły co na żywo.
   return revalidate({
@@ -238,6 +243,6 @@ export function hydrate(raw: unknown): AppState {
     bleedMethod: raw.bleedMethod === 'check_valve' || raw.bleedMethod === 'syringe' ? raw.bleedMethod : 'classic',
     specOverrides, measurements, toolSizes, progress,
     selectedModules: list(raw.selectedModules).filter((m): m is ModuleId => workableModules(profile.rear).includes(m as ModuleId)),
-    packed: list(raw.packed), redFlags, log, scores,
+    packed: list(raw.packed), redFlags, log, scores, lastStep,
   });
 }
