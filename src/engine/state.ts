@@ -4,6 +4,7 @@ import { cleanAnswers, PHOTO_ANSWERS, variantFromCode, VARIANTS } from '../data/
 import { MEASUREMENTS, TOOL_SIZE_LABELS } from '../data/measurements';
 import { MODULE_BY_ID, MODULES } from '../data/procedures';
 import { COMPONENT_LABELS, SPEC_BY_ID } from '../data/specs';
+import { cleanAddons, toggleAddon } from './addons';
 import { confirmsComplete, dependentSteps, stepGate, canFinishModule, workableModules } from './rules';
 
 const MODULE_IDS = MODULES.map((m) => m.id);
@@ -54,6 +55,7 @@ export function initialState(): AppState {
     log: [],
     scores: {},
     lastStep: {},
+    addons: [],
   };
 }
 
@@ -89,6 +91,8 @@ export type AppAction =
   | { type: 'LOG_DELETE'; id: string }
   | { type: 'SCORE'; module: ModuleId; score: number; total: number; at: string }
   | { type: 'LOOK'; module: ModuleId; step: string }
+  | { type: 'ADDON'; id: string }
+  | { type: 'ADDONS_CLEAR' }
   | { type: 'REPLACE'; state: AppState };
 
 export function appReducer(state: AppState, a: AppAction): AppState {
@@ -98,6 +102,8 @@ export function appReducer(state: AppState, a: AppAction): AppState {
   switch (a.type) {
     case 'REPLACE': return a.state;
     case 'LOOK': return state.lastStep[a.module] === a.step ? state : { ...state, lastStep: { ...state.lastStep, [a.module]: a.step } };
+    case 'ADDON': return { ...state, addons: toggleAddon(state.addons, a.id) };
+    case 'ADDONS_CLEAR': return { ...state, addons: [] };
     case 'PATCH': return { ...state, ...a.patch };
     case 'PROFILE': {
       const next = { ...state, profile: { ...state.profile, ...a.patch } };
@@ -243,6 +249,6 @@ export function hydrate(raw: unknown): AppState {
     bleedMethod: raw.bleedMethod === 'check_valve' || raw.bleedMethod === 'syringe' ? raw.bleedMethod : 'classic',
     specOverrides, measurements, toolSizes, progress,
     selectedModules: list(raw.selectedModules).filter((m): m is ModuleId => workableModules(profile.rear).includes(m as ModuleId)),
-    packed: list(raw.packed), redFlags, log, scores, lastStep,
+    packed: list(raw.packed), redFlags, log, scores, lastStep, addons: cleanAddons(raw.addons),
   });
 }

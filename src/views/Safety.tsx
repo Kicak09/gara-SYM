@@ -11,7 +11,7 @@ const WASTE = [
 export function Safety() {
   return (
     <div className="space-y-8">
-      <div><button type="button" onClick={() => go('')} className="-ml-2 flex min-h-12 items-center gap-1 px-2 font-semibold text-mute"><Icon name="back" /> Prace</button>
+      <div><button type="button" onClick={() => go('motocykl')} className="-ml-2 flex min-h-12 items-center gap-1 px-2 font-semibold text-mute"><Icon name="back" /> Motocykl</button>
         <PageTitle>Bezpieczeństwo i odpady</PageTitle></div>
       <Note tone="stop" title="Nigdy">
         <ul className="list-disc space-y-1 pl-5">

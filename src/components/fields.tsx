@@ -30,6 +30,7 @@ export function SpecCard({ id }: { id: string }) {
         <Badge tone={ok ? 'ok' : 'warn'}>{r.warning ?? (r.status === 'VERIFIED' ? 'Z dokumentacji' : 'Potwierdzone przez Ciebie')}</Badge>
         {r.source && <span className="text-base text-mute">{r.source}</span>}
       </div>
+      {!ok && r.spec.best && <p className="mt-2 text-base"><span className="font-semibold text-warn">Najlepszy trop: </span><span className="num">{r.spec.best.text}</span> <span className="text-mute">{r.spec.best.from}</span></p>}
       {!open && <button type="button" className="btn btn-quiet mt-3 w-full" onClick={() => setOpen(true)}>{ok ? 'Zmień wartość' : 'Sprawdź i wpisz'}</button>}
       {open && (
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); dispatch({ type: 'SPEC', id, value, source, at: now() }); setOpen(false); }}>

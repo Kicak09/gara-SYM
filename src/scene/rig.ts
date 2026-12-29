@@ -33,6 +33,15 @@ export class Rig {
     this.root.updateMatrixWorld(true);
   }
 
+  private worn: string[] = []; private masked: string[] = [];
+  /** Zakłada dodatki: `on` to węzły x:…, `off` to fabryczne części, które dodatek zastępuje. */
+  wear(on: string[], off: string[]): void {
+    for (const id of this.masked) { const n = this.nodes[id]; if (n) n.visible = (this.last.get(id)?.vis ?? this.base(id).vis) > 0.02; }
+    for (const id of this.worn) { const n = this.nodes[id]; if (n) n.visible = false; }
+    this.worn = on; this.masked = off; this.mask();
+  }
+  private mask() { for (const id of this.worn) { const n = this.nodes[id]; if (n) n.visible = true; } for (const id of this.masked) { const n = this.nodes[id]; if (n) n.visible = false; } }
+
   /** Domyślny stan części: narzędzia i podpory są schowane, reszta na miejscu. */
   private base(id: string): PartState { return { ...ZERO, vis: this.rest.get(id)?.v === false ? 0 : 1 }; }
 
@@ -50,7 +59,7 @@ export class Rig {
       n.quaternion.copy(q); n.visible = vis > 0.02;
       const k = Math.min(1, Math.max(0.001, vis)); n.scale.set(r.s.x * k, r.s.y * k * (s.lvl === 1 ? 1 : Math.max(0.001, s.lvl)), r.s.z * k);
     }
-    this.last = states;
+    this.last = states; this.mask();
     this.root.updateMatrixWorld(true);
     this.bike.hoses.forEach((h) => h.update());
   }

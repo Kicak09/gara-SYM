@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { winker, adder, buildBody, buildFace, buildFender, buildMuffler, buildRests } from './bodywork';
-import { bolt, buildCaliper, buildChain, buildEngine, buildFrame, buildPipe, buildReservoir, buildShock, buildWheel, sprocketGeo, type Chain } from './mechanics';
+import { buildAddons } from './addons';
+import { bolt, buildTyre, buildCaliper, buildChain, buildEngine, buildFrame, buildPipe, buildReservoir, buildShock, buildWheel, sprocketGeo, type Chain } from './mechanics';
 import { bake, box, cyl, cylZ, extrude, lathe, loft, rounded, sweep, tube, type Mats, type V3 } from './kit';
 
 /** Instrukcja SB125Ni str. 30: rozstaw osi 1345 mm, opony 110/70-17 i 130/70-17, tarcze 260 i 222 mm, długość 2010, szerokość 770, wysokość 1050 mm. */
@@ -102,8 +103,8 @@ export function buildBike(m: Mats): Bike {
   bar(tube([[0.30, 1.04, 0.22], [0.36, 1.05, 0.12], [0.40, 0.97, 0.05], [0.35, 0.86, 0.04], [0.2, 0.70, 0.05]], 0.003, 40), m.rubber);
 
   /* ---------- nadwozie i mechanika ---------- */
-  buildBody(node, m);
-  const fr = node('frame'); buildFrame(fr, m); buildShock(fr, m);
+  const { shellTank } = buildBody(node, m);
+  const fr = node('frame'); buildFrame(fr, m); buildShock(node('shock', fr), m);
   buildEngine(tilt, node, m);
   buildPipe(node('pipe'), m); buildMuffler(node('muffler'), m);
   const rests = node('rests'); buildRests(rests, m);
@@ -126,7 +127,7 @@ export function buildBike(m: Mats): Bike {
   sa(loft([[-0.27, 0.447, 0.006, 0.03, 0.013, 4, 4], [-0.42, 0.44, 0.006, 0.028, 0.014, 4, 4], [-0.62, 0.414, 0.006, 0.026, 0.014, 4, 4], [-0.72, 0.394, 0.005, 0.02, 0.012, 4, 4]]), m.plastic, [0, 0, -0.097]);
 
   const axr = node('rearAxis', sw); axr.position.set(R.x, R.y, 0);
-  const wr = node('wheelR', axr); buildWheel(wr, m, { R: DIM.Rr, W: 0.13, rimW: 0.09, disc: { r: 0.111, z: 0.073, holes: 16 }, sprocket: { r: 0.083, z: -0.082 } });
+  const wr = node('wheelR', axr); buildWheel(wr, m, { R: DIM.Rr, W: 0.13, rimW: 0.09, disc: { r: 0.111, z: 0.073, holes: 16 }, sprocket: { r: 0.083, z: -0.082 } }, node('tyreR', wr));
   { const a = adder(axr); a(cylZ(0.0075, 0.265), m.steel); a(cylZ(0.0145, 0.03), m.alu, [0, 0, 0.095]); a(cylZ(0.0145, 0.022), m.alu, [0, 0, -0.105]); a(cylZ(0.0128, 0.01, 6), m.bolt, [0, 0, 0.13]); }
   const nr = node('axleNutR', axr); nr.position.set(0, 0, -0.128); nr.rotation.x = -Math.PI / 2; nr.userData.bolt = 'hex'; { const a = adder(nr); a(cyl(0.0135, 0.012, 6), m.bolt, [0, 0.004, 0]); a(cyl(0.017, 0.002, 28), m.bolt, [0, -0.003, 0]); }
   const cra = 0.098, caa = Math.PI * 0.40;
@@ -144,6 +145,8 @@ export function buildBike(m: Mats): Bike {
   const stand = node('sideStand'); stand.position.set(-0.04, 0.262, -0.115); { const a = adder(stand); a(sweep([[0, 0, 0], [-0.012, -0.105, -0.06], [-0.035, -0.205, -0.125]], [0.009, 0.009, 0.008], [0.009, 0.009, 0.008], 20, 14), m.frame); a(box(0.07, 0.008, 0.032, 0.003), m.frame, [-0.038, -0.212, -0.134], [0.17, 0, 0]); a(cylZ(0.008, 0.02, 6), m.bolt); }
   const battery = node('battery'); battery.position.set(-0.655, 0.822, 0); { const a = adder(battery); a(box(0.115, 0.085, 0.066, 0.004), m.plastic); a(box(0.117, 0.02, 0.068, 0.004), m.panel, [0, 0.036, 0]); a(cyl(0.006, 0.008, 6), m.gold, [0.04, 0.05, 0.02]); a(cyl(0.006, 0.008, 6), m.gold, [0.04, 0.05, -0.02]); }
   for (const [id, z, mt] of [['cableNeg', -0.02, m.rubber], ['cablePos', 0.02, m.toolRed]] as const) { const n = node(id), a = adder(n); a(tube([[-0.615, 0.879, z], [-0.585, 0.885, z * 1.4], [-0.545, 0.83, z * 2.4]], 0.0042, 18), mt); a(cyl(0.0085, 0.003, 18), m.steel, [-0.615, 0.8775, z]); }
+
+  buildAddons(node, m, { tilt, face: faceG, swing: sw, wheelF: wf, wheelR: wr, frame: fr, stand, shellTank, rearAxle: R, shock: (root, spring) => buildShock(root, m, spring), tyre: (root, r, w) => buildTyre(root, r, w, 0.09) });
 
   /* ---------- przewody hamulcowe śledzą zaciski ---------- */
   root.updateMatrixWorld(true); steer.attach(faceG);

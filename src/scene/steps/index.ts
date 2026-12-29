@@ -1,0 +1,18 @@
+import { MODULE_BY_ID } from '../../data/procedures';
+import type { ModuleId } from '../../types';
+import { after, scene, wait, type Scene, type States } from '../script';
+
+export const SCENES: Record<string, Scene> = {};
+
+const FALLBACK = scene({ t: [0, 0.55, 0], az: 40, el: 12, d: 3.4 }, wait(1));
+const cache = new Map<string, States>();
+/** Scena kroku i stan motocykla po wszystkich wcześniejszych krokach tej pracy. */
+export function sceneFor(module: ModuleId, i: number): { scene: Scene; before: States } {
+  const steps = MODULE_BY_ID[module].steps;
+  const before = (n: number): States => {
+    if (n <= 0) return new Map();
+    const key = `${module}:${n}`, hit = cache.get(key); if (hit) return hit;
+    const st = after(before(n - 1), SCENES[steps[n - 1]!.id] ?? FALLBACK); cache.set(key, st); return st;
+  };
+  return { scene: SCENES[steps[i]!.id] ?? FALLBACK, before: before(i) };
+}

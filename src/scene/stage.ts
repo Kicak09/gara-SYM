@@ -21,6 +21,7 @@ export class Stage {
   private cam = new THREE.PerspectiveCamera(32, 1, 0.03, 30);
   private cur: Cam = { t: new THREE.Vector3(0, 0.55, 0), az: 35, el: 12, d: 4 };
   private from: Cam | null = null; private goal: Cam = this.cur; private k = 1; private kDur = 1;
+  private home: View = { t: [0, 0.55, 0], az: 35, el: 12, d: 4 };
   private inset: Insets = { bottom: 0, right: 0, top: 0 };
   private w = 1; private h = 1;
   private sc: Scene | null = null; private before: States = new Map();
@@ -39,7 +40,7 @@ export class Stage {
     const w = this.world; w.background = new THREE.Color('#23272b'); w.environment = makeEnvironment(r); w.environmentIntensity = 0.62;
     w.add(buildGarage(this.rig.mats), contactShadow(), this.rig.root);
     this.rig.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = !(o.material as THREE.Material).transparent; o.receiveShadow = true; } });
-    const key = new THREE.SpotLight('#fffaf2', 36, 9, 0.62, 0.7, 1.7); key.position.set(0.9, 2.75, 1.7); key.target.position.set(0, 0.3, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.014; key.shadow.radius = 4; w.add(key, key.target);
+    const key = new THREE.SpotLight('#fffaf2', 36, 9, 0.62, 0.7, 1.7); key.position.set(0.9, 2.75, 1.7); key.target.position.set(0, 0.3, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.035; key.shadow.radius = 4; w.add(key, key.target);
     const back = new THREE.SpotLight('#dfeaff', 17, 9, 0.8, 0.9, 1.7); back.position.set(-1.2, 2.75, -1.4); back.target.position.set(0, 0.4, 0); w.add(back, back.target);
     const bench = new THREE.PointLight('#ffd9a0', 5, 4, 1.6); bench.position.set(0.86, 1.6, -2.4); w.add(bench); w.add(new THREE.HemisphereLight('#dfe8f2', '#3b3733', 0.5));
     this.svg = document.createElementNS(SVG, 'svg'); this.svg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'); overlay.append(this.svg);
@@ -55,12 +56,16 @@ export class Stage {
     if (o.cut) { this.follow(true); }
     this.invalidate();
   }
+  /** Zwykły garaż bez kroku: motocykl w całości, nic się nie rusza. */
+  rest(v: View, cut = false): void { this.sc = null; this.before = new Map(); this.playing = false; this.picked = []; this.setTags([]); this.setMoved(false); this.home = v; this.go(this.toCam(v), cut ? 0 : 1); }
   play(from = 0): void { if (!this.sc) return; this.t = from; this.viewI = -1; this.playing = true; this.setMoved(false); this.invalidate(); }
   pause(): void { this.playing = false; this.invalidate(); }
   resume(): void { if (!this.sc) return; if (this.t >= this.sc.dur) this.play(); else { this.playing = true; this.invalidate(); } }
   seek(t: number): void { this.t = t; this.playing = false; this.invalidate(); }
-  recenter(): void { this.setMoved(false); this.viewI = -1; this.invalidate(); }
-  look(v: View, cut = false): void { this.go(this.toCam(v), cut ? 0 : 1); }
+  recenter(): void { this.setMoved(false); if (this.sc) { this.viewI = -1; this.invalidate(); } else this.go(this.toCam(this.home), 0.8); }
+  look(v: View, cut = false): void { this.home = v; this.setMoved(false); this.go(this.toCam(v), cut ? 0 : 1); }
+  /** Dodatki na motocyklu. Pusta lista przywraca stan ze zdjęć. */
+  wear(on: string[], off: string[]): void { this.rig.wear(on, off); this.invalidate(); }
   highlight(ids: string[]): void { this.picked = ids.map((id) => ({ id, tone: 'info', a: 0, b: 1e9 })); this.invalidate(); }
 
   private toCam(v: View): Cam { return { t: this.rig.point(v.t), az: v.az, el: v.el, d: v.d }; }

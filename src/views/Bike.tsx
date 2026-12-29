@@ -7,7 +7,7 @@ import { notifyPhotos, usePhotos } from '../hooks/usePhotos';
 import { BikeView } from '../components/BikeView';
 import { OriginPicker, RearBrakePicker } from '../components/fields';
 import { CheckRow, ConfirmButton, Icon, Note, PageTitle, Segmented } from '../components/ui';
-import { PhotoInput } from './ModuleView';
+import { PhotoInput } from '../components/step';
 
 type TextKey = { [K in keyof BikeProfile]: BikeProfile[K] extends string ? K : never }[keyof BikeProfile];
 
@@ -53,6 +53,12 @@ export function Bike() {
 
       <section className="space-y-4"><h2 className="text-3xl">Hamulec z tyłu</h2><RearBrakePicker /></section>
       <section className="space-y-4"><h2 className="text-3xl">Oryginał czy przeróbka</h2><p className="text-mute">Przy części zmienianej aplikacja nie uznaje danych dla Wolfa za pewne.</p><OriginPicker /></section>
+      <section className="space-y-3">
+        <h2 className="text-3xl">Zapiski i bezpieczeństwo</h2>
+        {[['dziennik', 'book', 'Dziennik prac', 'Co i kiedy było zrobione, notatki dla mechanika.'], ['bhp', 'flag', 'Bezpieczeństwo i odpady', 'Rozlany płyn, stary olej, PSZOK.']].map(([to, icon, title, sub]) => (
+          <button key={to} type="button" onClick={() => go(to!)} className="flex w-full items-center gap-4 rounded-lg bg-panel p-4 text-left active:bg-raised"><Icon name={icon!} className="size-8 text-wolf" /><span className="flex-1"><span className="block font-head text-2xl">{title}</span><span className="text-mute">{sub}</span></span><Icon name="next" /></button>
+        ))}
+      </section>
       <Photos />
       <Backup />
     </div>

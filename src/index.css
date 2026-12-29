@@ -51,3 +51,22 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- garaż 3D ---------- */
+@layer components {
+  /* Panel gry: na telefonie od dołu, na szerokim ekranie z prawej. */
+  .with-nav { --nav: calc(4rem + 1px + env(safe-area-inset-bottom)); --nav-top: 0px; }
+  .no-nav { --nav: 0px; --nav-top: 0px; }
+  @media (min-width: 64rem) { .with-nav { --nav: 0px; --nav-top: 4rem; } }
+  .sheet { --side: 0; position: fixed; z-index: 10; inset-inline: 0; bottom: var(--nav, 0px); display: flex; flex-direction: column; max-height: 47dvh; background: var(--color-panel); border-top: 1px solid var(--color-line); border-radius: 18px 18px 0 0; padding-bottom: var(--sheet-safe, 0px); }
+  .sheet[data-open='true'] { max-height: 82dvh; }
+  .sheet-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 0 1rem 1rem; }
+  @media (min-width: 64rem), (orientation: landscape) and (max-height: 32rem) {
+    .sheet, .sheet[data-open='true'] { --side: 1; left: auto; right: 0; top: var(--nav-top, 0px); width: min(27rem, 46vw); max-height: none; border-radius: 0; border-top: 0; border-left: 1px solid var(--color-line); }
+    .sheet-grab { display: none; }
+  }
+  .hud-btn { @apply inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full border border-line bg-bg/85 px-3 font-semibold text-ink active:bg-raised; }
+  .pin { position: absolute; left: 0; top: 0; max-width: min(15rem, 52vw); border-radius: 8px; border: 2px solid var(--color-wolf); background: rgb(23 25 27 / 0.93); padding: 0.3rem 0.6rem; font-weight: 600; font-size: 1rem; line-height: 1.2; transition: opacity 0.2s; }
+  .pin-stop { border-color: var(--color-stop); }
+  .pin-ok { border-color: var(--color-ok); }
+}

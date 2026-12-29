@@ -8,7 +8,7 @@ export const adder = (parent: THREE.Object3D): Add => (g, m, p, r) => { const o 
 /** Ten sam element po prawej (+z) i lewej (-z). */
 export const both = (parent: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material) => { parent.add(new THREE.Mesh(g, m), new THREE.Mesh(mirrorZ(g), m)); };
 
-function decal(target: THREE.Mesh, map: THREE.Texture, at: V3, dir: V3, size: V3, roll = 0): THREE.Mesh {
+export function decal(target: THREE.Mesh, map: THREE.Texture, at: V3, dir: V3, size: V3, roll = 0): THREE.Mesh {
   if (target.geometry.userData.front) target = new THREE.Mesh(target.geometry.userData.front as THREE.BufferGeometry);
   target.updateMatrixWorld(true);
   const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(...dir), new THREE.Vector3(), new THREE.Vector3(Math.sin(roll), Math.cos(roll), 0)));
@@ -52,8 +52,8 @@ export function buildBody(node: (id: string, parent?: THREE.Object3D) => THREE.G
   }
   const smoothTank = mergeVertices(tg0.deleteAttribute('normal'), 1e-5); smoothTank.computeVertexNormals();
   const shellTank = a(smoothTank, m.yellow);
-  a(new THREE.TorusGeometry(0.05, 0.0055, 12, 48), m.plastic, [0.098, 0.9695, 0], [Math.PI / 2 + 0.05, 0, 0]);
-  const cap = node('fuelCap', tank); cap.position.set(0.098, 0.9685, 0); cap.rotation.z = -0.06;
+  a(new THREE.TorusGeometry(0.05, 0.0055, 12, 48), m.plastic, [0.098, 0.973, 0], [Math.PI / 2, -0.09, 0]);
+  const cap = node('fuelCap', tank); cap.position.set(0.098, 0.9745, 0); cap.rotation.z = -0.09;
   adder(cap)(cyl(0.046, 0.011, 48), m.cover); adder(cap)(cyl(0.03, 0.004, 40), m.alu, [0, 0.0066, 0]); for (let i = 0; i < 6; i++) adder(cap)(cyl(0.0028, 0.004, 14), m.bolt, [Math.cos(i * 1.047) * 0.038, 0.0066, Math.sin(i * 1.047) * 0.038]); adder(cap)(box(0.013, 0.003, 0.0045, 0.001), m.dark, [0, 0.0092, 0]);
   const sym = word('SYM', 'italic 900 150px Arial, Helvetica, sans-serif', '#dfe3e6', '#6b7074');
   const badge = texture(128, 128, (c) => { c.fillStyle = '#1c1e20'; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.strokeStyle = '#d8dcdf'; c.lineWidth = 8; c.beginPath(); c.arc(64, 64, 50, 0, 7); c.stroke(); c.beginPath(); c.arc(64, 64, 24, 0.6, 4.2); c.stroke(); });
@@ -108,7 +108,7 @@ export function buildBody(node: (id: string, parent?: THREE.Object3D) => THREE.G
   t(sweep([[-0.60, 0.868, 0.138], [-0.70, 0.898, 0.128], [-0.82, 0.934, 0.103], [-0.912, 0.966, 0.058], [-0.938, 0.975, 0], [-0.912, 0.966, -0.058], [-0.82, 0.934, -0.103], [-0.70, 0.898, -0.128], [-0.60, 0.868, -0.138]], [0.005, 0.014, 0.017, 0.022, 0.026, 0.022, 0.017, 0.014, 0.005], [0.01, 0.019, 0.017, 0.012, 0.010, 0.012, 0.017, 0.019, 0.01], 64, 18), m.yellow);
   // dolna obudowa z miejscem na akumulator pod kanapą pasażera
   t(loft([[-0.18, 0.655, 0.035, 0.05, 0.10], [-0.42, 0.715, 0.03, 0.045, 0.118], [-0.56, 0.745, 0.026, 0.035, 0.112], [-0.74, 0.785, 0.024, 0.03, 0.086], [-0.86, 0.845, 0.022, 0.028, 0.058], [-0.905, 0.868, 0.012, 0.02, 0.036]]), m.plastic);
-  t(loft([[-0.90, 0.898, 0.02, 0.022, 0.052, 3, 3], [-0.936, 0.899, 0.024, 0.025, 0.05, 3, 3], [-0.95, 0.901, 0.019, 0.02, 0.042, 3, 3], [-0.957, 0.902, 0.006, 0.008, 0.02, 3, 3]]), m.red);
+  t(loft([[-0.97, 0.903, 0.006, 0.008, 0.022, 3, 3], [-0.962, 0.902, 0.02, 0.021, 0.042, 3, 3], [-0.945, 0.900, 0.026, 0.026, 0.049, 3, 3], [-0.915, 0.899, 0.026, 0.026, 0.050, 3, 3]]), m.red);
   const hang = node('plateHolder', tail), h = adder(hang);
   h(loft([[-0.66, 0.758, 0.02, 0.022, 0.07, 3], [-0.80, 0.766, 0.02, 0.022, 0.058, 3], [-0.92, 0.768, 0.018, 0.02, 0.048, 3], [-0.975, 0.752, 0.018, 0.024, 0.044, 3], [-1.0, 0.725, 0.014, 0.02, 0.036, 3]]), m.plastic);
   h(sweep([[-0.955, 0.75, 0], [-0.975, 0.68, 0], [-1.0, 0.62, 0]], [0.05, 0.045, 0.04], [0.012, 0.01, 0.007], 14, 14), m.plastic);

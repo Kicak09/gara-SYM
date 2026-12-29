@@ -177,4 +177,6 @@ export interface AppState {
   scores: Partial<Record<ModuleId, ChallengeScore>>;
   /** Ostatnio oglądany krok w symulatorze. */
   lastStep: Partial<Record<ModuleId, string>>;
+  /** Dodatki założone na model w garażu. */
+  addons: string[];
 }

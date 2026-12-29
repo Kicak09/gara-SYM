@@ -36,12 +36,16 @@ export function discGeo(rOut: number, rIn: number, thick: number, holes: number)
   return extrude(s, thick, 0, list, holes ? 8 : 20);
 }
 
-export function buildWheel(w: THREE.Object3D, m: Mats, o: { R: number; W: number; rimW: number; disc: { r: number; z: number; holes: number }; sprocket?: { r: number; z: number } }) {
-  const a = adder(w), rb = 0.2159, { R, W, rimW } = o, side = R - rb;
+export function buildTyre(root: THREE.Object3D, R: number, W: number, rimW: number) {
+  const rb = 0.2159, side = R - rb;
   const prof: [number, number][] = [[rb - 0.004, -rimW / 2 + 0.006], [rb + 0.006, -rimW / 2 - 0.004], [rb + side * 0.35, -W * 0.485], [rb + side * 0.6, -W * 0.5], [rb + side * 0.76, -W * 0.44], [rb + side * 0.9, -W * 0.3], [rb + side * 0.98, -W * 0.14], [R, 0]];
   const curve = new THREE.CatmullRomCurve3([...prof, ...prof.slice(0, -1).reverse().map(([r, z]): [number, number] => [r, -z])].map(([r, z]) => new THREE.Vector3(r, z, 0)));
   const t = treadMaps();
-  a(latheZ(curve.getPoints(40).map((p): [number, number] => [p.x, p.y]), 96), new THREE.MeshStandardMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 2.4, roughness: 0.93 }));
+  adder(root)(latheZ(curve.getPoints(40).map((p): [number, number] => [p.x, p.y]), 96), new THREE.MeshStandardMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 2.4, roughness: 0.93 }));
+}
+export function buildWheel(w: THREE.Object3D, m: Mats, o: { R: number; W: number; rimW: number; disc: { r: number; z: number; holes: number }; sprocket?: { r: number; z: number } }, tyre: THREE.Object3D = w) {
+  const a = adder(w), rb = 0.2159, { rimW } = o;
+  buildTyre(tyre, o.R, o.W, rimW);
   const rw = rimW / 2;
   a(latheZ([[rb - 0.022, -rw * 0.62], [rb - 0.012, -rw * 0.9], [rb + 0.009, -rw], [rb + 0.0105, -rw + 0.004], [rb - 0.002, -rw + 0.008], [rb - 0.012, 0], [rb - 0.002, rw - 0.008], [rb + 0.0105, rw - 0.004], [rb + 0.009, rw], [rb - 0.012, rw * 0.9], [rb - 0.022, rw * 0.62], [rb - 0.026, 0], [rb - 0.022, -rw * 0.62]], 96), m.rim);
   for (const g of spokes(rb - 0.022, 0.03)) a(g, m.rim);
@@ -221,10 +225,10 @@ export function buildPipe(n: THREE.Object3D, m: Mats) {
 }
 
 /** Amortyzator centralny z żółtą sprężyną ukryty pod kanapą. */
-export function buildShock(root: THREE.Object3D, m: Mats) {
+export function buildShock(root: THREE.Object3D, m: Mats, spring: THREE.Material = m.cover) {
   const g = new THREE.Group(), a = adder(g), A = new THREE.Vector3(-0.255, 0.425, 0), B = new THREE.Vector3(-0.16, 0.66, 0), L = A.distanceTo(B);
   root.add(g); g.position.copy(A); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
   a(cyl(0.017, L * 0.55), m.steel, [0, L * 0.3, 0]); a(cyl(0.007, L), m.chrome, [0, L * 0.5, 0]);
-  const pts: V3[] = []; for (let i = 0; i <= 90; i++) { const t = i / 90; pts.push([Math.cos(t * 15 * Math.PI) * 0.03, 0.03 + t * (L - 0.06), Math.sin(t * 15 * Math.PI) * 0.03]); } a(tube(pts, 0.0052, 220, 8), m.cover);
+  const pts: V3[] = []; for (let i = 0; i <= 90; i++) { const t = i / 90; pts.push([Math.cos(t * 15 * Math.PI) * 0.03, 0.03 + t * (L - 0.06), Math.sin(t * 15 * Math.PI) * 0.03]); } a(tube(pts, 0.0052, 220, 8), spring);
 }
 export { mesh };
