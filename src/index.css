@@ -1,0 +1,53 @@
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-ext-400.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-ext-600.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-ext-600.css';
+@import '@fontsource/jetbrains-mono/latin-600.css';
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #17191b;
+  --color-panel: #212427;
+  --color-raised: #2c3034;
+  --color-line: #43494f;
+  --color-ink: #f4f2ec;
+  --color-mute: #b9bec3;
+  --color-wolf: #ffc21f;
+  --color-ok: #63d489;
+  --color-warn: #ff9b42;
+  --color-stop: #ff6257;
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-head: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html { background: var(--color-bg); color: var(--color-ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { font-family: var(--font-head); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+  button, [role='button'], summary, select, input { touch-action: manipulation; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-wolf); outline-offset: 2px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-4 py-2 text-left font-semibold leading-tight transition-colors; }
+  .btn-main { @apply bg-wolf text-bg active:bg-wolf/80 disabled:bg-raised disabled:text-mute; }
+  .btn-quiet { @apply border border-line bg-raised text-ink active:bg-line; }
+  .btn-stop { @apply border border-stop bg-transparent text-stop active:bg-stop/15; }
+  .field { @apply min-h-12 w-full rounded-md border border-line bg-bg px-3 text-ink placeholder:text-mute/70; }
+  .panel { @apply rounded-lg bg-panel p-4; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  /* Pas ostrzegawczy tylko przy bramkach krytycznych. */
+  .hazard { height: 8px; border-radius: 2px; background: repeating-linear-gradient(-45deg, var(--color-wolf) 0 12px, #111 12px 24px); }
+  .part { transition: transform 0.55s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 0.3s; }
+  .bubble { animation: rise 1.8s ease-in-out infinite; }
+  @keyframes rise { 0% { transform: translateY(5px); opacity: 0.2; } 50% { opacity: 1; } 100% { transform: translateY(-7px); opacity: 0.2; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

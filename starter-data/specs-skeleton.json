@@ -1,0 +1,246 @@
+{
+  "schemaVersion": "2.0.0",
+  "warning": "Żadna wartość UNVERIFIED nie może być traktowana przez UI jako gotowa instrukcja bez wyraźnego oznaczenia 'DO ZWERYFIKOWANIA'.",
+  "parameters": [
+    {
+      "id": "fork_oil_seal_size",
+      "module": "forks",
+      "label": "Wymiar uszczelniacza olejowego lagi (oil seal)",
+      "value": null,
+      "unit": "mm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "CONFLICT_ACROSS_VARIANTS",
+      "knownLeads": [
+        "Ariete ARI049 (AUTODOC / TheVisorShop): 35×48×8/9,5 mm (TCY) — niepotwierdzone suwmiarką!",
+        "PUŁAPKA KATALOGOWA: AUTODOC błędnie listuje też Ariete ARI034 — w rzeczywistości 41,7×55×8/10,5 mm (Maico)!",
+        "OEM Wolf 125 EFI PD12A1-6: 91255-B9A-000 -> zastąpiony przez 91255-BAA-000",
+        "OEM Wolf 125 SBN L4: 51403-BBA-000 — 36×48×11 mm (INNA ŚREDNICA!)"
+      ]
+    },
+    {
+      "id": "fork_dust_seal_oem",
+      "module": "forks",
+      "label": "Uszczelniacz przeciwpyłowy lagi (dust seal)",
+      "value": null,
+      "unit": "OEM part no.",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "CONFLICT_ACROSS_VARIANTS",
+      "knownLeads": [
+        "OEM Wolf 125 EFI PD12A1-6: 91256-BAA-000 / 91256-L3A-000"
+      ]
+    },
+    {
+      "id": "fork_oil_capacity_per_leg",
+      "module": "forks",
+      "label": "Pojemność oleju w jednej ladze (fork oil capacity)",
+      "value": null,
+      "unit": "ml",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_AGAINST_NAMEPLATE_CODE",
+      "knownLeads": [
+        "ManualsLib 231 str.: Front Fork str. 170 (sekcja 156–175) — starsza wersja gaźnikowa, zweryfikować!"
+      ]
+    },
+    {
+      "id": "fork_oil_air_gap",
+      "module": "forks",
+      "label": "Wysokość poduszki powietrznej lagi (air gap / oil level)",
+      "value": null,
+      "unit": "mm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_AGAINST_NAMEPLATE_CODE",
+      "knownLeads": []
+    },
+    {
+      "id": "fork_oil_viscosity",
+      "module": "forks",
+      "label": "Lepkość oleju do lag (fork oil grade)",
+      "value": null,
+      "unit": "SAE/W",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_AGAINST_NAMEPLATE_CODE",
+      "knownLeads": []
+    },
+    {
+      "id": "torque_fork_top_cap",
+      "module": "forks",
+      "label": "Moment: górny korek lagi (fork cap)",
+      "value": null,
+      "unit": "Nm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_IN_PDF",
+      "knownLeads": [
+        "ManualsLib: Torque Values str. 16, Front Fork str. 170"
+      ]
+    },
+    {
+      "id": "torque_fork_bottom_damper_bolt",
+      "module": "forks",
+      "label": "Moment: dolna śruba imbusowa tłumika (socket bolt)",
+      "value": null,
+      "unit": "Nm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_IN_PDF",
+      "knownLeads": [
+        "ManualsLib: Front Fork str. 170"
+      ]
+    },
+    {
+      "id": "torque_triple_clamp_pinch_bolts",
+      "module": "forks",
+      "label": "Moment: śruby zaciskowe półek (pinch bolts)",
+      "value": null,
+      "unit": "Nm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_IN_PDF",
+      "knownLeads": [
+        "ManualsLib: Torque Values str. 16, Steering Stem str. 175"
+      ]
+    },
+    {
+      "id": "torque_front_axle",
+      "module": "forks",
+      "label": "Moment: oś przedniego koła (front axle nut)",
+      "value": null,
+      "unit": "Nm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_IN_PDF",
+      "knownLeads": [
+        "ManualsLib: Torque Values str. 16, Front Wheel str. 166"
+      ]
+    },
+    {
+      "id": "front_brake_pads_code",
+      "module": "brakes_pads_front",
+      "label": "Klocki hamulcowe PRZÓD (prawy zacisk)",
+      "value": null,
+      "unit": "part no.",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "CONFLICT_ACROSS_VARIANTS",
+      "knownLeads": [
+        "TRW MCB800 / MCB800SRM (93,6×35,8×10,1 mm — dla SB12N 11–16)",
+        "Brembo 07040 / 07040XS (wys. 35,8, gr. 10,1 mm)",
+        "EBC SFA427 / SFA427HH (94×36,1×10,3 mm)",
+        "Ferodo FDB2226EF (listowane dla SB125Ni 2011)",
+        "EBC FA179 (listowane dla Wolf SB125 11–15)",
+        "Zawsze porównać kształt i wymiary ze starym klockiem przed zakupem/montażem!"
+      ]
+    },
+    {
+      "id": "torque_front_caliper_mount",
+      "module": "brakes_pads_front",
+      "label": "Moment: śruby mocujące przedni zacisk (prawa strona)",
+      "value": null,
+      "unit": "Nm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_IN_PDF",
+      "knownLeads": [
+        "ManualsLib: Brake Caliper str. 148"
+      ]
+    },
+    {
+      "id": "torque_front_pad_pin",
+      "module": "brakes_pads_front",
+      "label": "Moment: pin trzymający przednie klocki",
+      "value": null,
+      "unit": "Nm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_IN_PDF",
+      "knownLeads": [
+        "ManualsLib: Brake Caliper str. 148"
+      ]
+    },
+    {
+      "id": "front_disc_min_thickness",
+      "module": "brakes_pads_front",
+      "label": "Minimalna grubość przedniej tarczy (service limit)",
+      "value": null,
+      "unit": "mm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_STAMP_AND_PDF",
+      "knownLeads": [
+        "Odczytać MIN. TH. bezpośrednio z tarczy + ManualsLib Brake Disk str. 150"
+      ]
+    },
+    {
+      "id": "rear_brake_pads_code",
+      "module": "brakes_pads_rear_conditional",
+      "label": "Klocki hamulcowe TYŁ (warunkowo — tarcza widoczna na zdjęciu 03)",
+      "value": null,
+      "unit": "part no.",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_REAR_DISC_IN_DAYLIGHT",
+      "knownLeads": [
+        "Brembo 07GR5209 (szer. 94/73 mm, wys. 47 mm, gr. 8,7–10,7 mm — listowane przez sprzedawców jako tył do SB125Ni)",
+        "TRW MCB760 / MCB760SI (94/73×47×8,7–10,7 mm)",
+        "Potwierdzić najpierw na zdjęciu dziennym, potem porównać ze starym klockiem!"
+      ]
+    },
+    {
+      "id": "torque_rear_caliper_mount",
+      "module": "brakes_pads_rear_conditional",
+      "label": "Moment: śruby mocujące tylny zacisk",
+      "value": null,
+      "unit": "Nm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_IN_OEM_OR_MANUAL",
+      "knownLeads": [
+        "Starsza serwisówka PA12B opisuje głównie bęben — sprawdzić pod konkretny kod SB125Ni!"
+      ]
+    },
+    {
+      "id": "rear_disc_min_thickness",
+      "module": "brakes_pads_rear_conditional",
+      "label": "Minimalna grubość tylnej tarczy (service limit)",
+      "value": null,
+      "unit": "mm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_STAMP",
+      "knownLeads": [
+        "Odczytać MIN. TH. bezpośrednio z tylnej tarczy po potwierdzeniu w dzień"
+      ]
+    },
+    {
+      "id": "brake_fluid_type",
+      "module": "brakes_fluid",
+      "label": "Klasa płynu hamulcowego (przód + warunkowo tył)",
+      "value": "DOT 4",
+      "unit": "spec",
+      "status": "UNVERIFIED",
+      "sourceRef": "Potwierdzić napis na pokrywce przedniego i ewentualnie tylnego zbiorniczka",
+      "modelApplicability": "COMMON_VERIFY_CAP",
+      "knownLeads": [
+        "Powszechnie DOT 4 w modelach Wolf 125 — zawsze sprawdź napis na pokrywce!"
+      ]
+    },
+    {
+      "id": "torque_bleeder_valve",
+      "module": "brakes_fluid",
+      "label": "Moment: odpowietrznik zacisku (bleeder valve — przód/tył)",
+      "value": null,
+      "unit": "Nm",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "modelApplicability": "VERIFY_IN_PDF",
+      "knownLeads": [
+        "Delikatny gwint w aluminium — dokręcać wyłącznie z wyczuciem i kluczem oczkowym 6-kątnym!"
+      ]
+    }
+  ]
+}

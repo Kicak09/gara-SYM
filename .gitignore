@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dev-dist/
+*.local
+.DS_Store
+
+# PRYWATNOŚĆ: repozytorium jest publiczne. Zdjęcia motocykla pokazują dom, garaż,
+# fragment tablicy i osobę, więc zostają wyłącznie na dysku / w telefonie.
+sources/my-bike/*
+!sources/my-bike/PHOTO_SHOT_LIST.md
+!sources/my-bike/.gitkeep
+
+# PRAWA AUTORSKIE: serwisówek i katalogów OEM nie publikujemy.
+sources/manuals/*
+!sources/manuals/DROP_FILES_HERE.md
+!sources/manuals/.gitkeep
+sources/oem-diagrams/*
+!sources/oem-diagrams/DROP_FILES_HERE.md
+!sources/oem-diagrams/.gitkeep
+sources/aftermarket-parts/*
+!sources/aftermarket-parts/DROP_FILES_HERE.md
+!sources/aftermarket-parts/.gitkeep

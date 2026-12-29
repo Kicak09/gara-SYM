@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "2.0.0",
+  "bike": {
+    "brand": "SYM",
+    "model": "Wolf 125",
+    "variant": "SB125Ni",
+    "year": 2012,
+    "color": "yellow",
+    "oemModelCode": null,
+    "oemModelCodeHint": "Zweryfikować na tabliczce znamionowej (np. PD12A1-6 vs PU12E1-6 vs PA12B vs SBN L4 vs PU12EA-EU)",
+    "vin": null,
+    "fuelSystem": "UNVERIFIED",
+    "fuelSystemOptions": [
+      "EFI",
+      "CARBURETOR"
+    ],
+    "odometerKm": null,
+    "visualIdentityFromPhotos": {
+      "tankDecal": "SYM + czarno-żółta naklejka Muc-Off",
+      "sidePanelDecal": "Wolf",
+      "tailFairingDecal": "SB125Ni (potwierdzić na zdjęciu dziennym)",
+      "wheels": "5-ramienne czarne felgi aluminiowe o zakrzywionych ramionach",
+      "instrumentCluster": "Okrągły analogowy obrotomierz + mały ekran LCD",
+      "frontMasterCylinder": "Czarny zbiorniczek przy prawej manetce"
+    },
+    "modifications": [
+      {
+        "part": "full_exhaust_system",
+        "description": "Krótki czarny kompletny układ wydechowy akcesoryjny z karbonową końcówką (czerwono-biały emblemat)",
+        "routingObservationFromPhotos": "Rura łącząca biegnie pod uchwytem prawego podnóżka kierowcy; przód-spód wymaga dziennego zdjęcia (niska czarna rura pod silnikiem widoczna na 03c).",
+        "brandModel": null,
+        "safetyImpact": "NIE opierać lewarka/deski na rurze kolektora przy podnoszeniu przodu pod lagi; przy serwisie tylnego hamulca poczekać aż wydech całkowicie ostygnie."
+      }
+    ],
+    "brakesLayout": {
+      "front": "disc_right_side_confirmed_on_photo",
+      "frontCaliperSide": "right",
+      "rear": "disc_visible_verify_in_daylight",
+      "rearOptions": [
+        "disc_confirmed",
+        "drum_confirmed"
+      ],
+      "fluidSpec": "DOT 4 (potwierdzić nadruk na wieczkach obu zbiorniczków)"
+    },
+    "forkVisualNotes": {
+      "innerTubeExposed": true,
+      "hasRubberGaiters": false,
+      "lowerLegsColor": "black",
+      "frontFenderNote": "Wysoki żółty błotnik zachodzący na boki rur — zdjęcie go ułatwi dostęp do uszczelniaczy"
+    }
+  },
+  "referencePhotosIncluded": [
+    {
+      "file": "sources/my-bike/02_bike_left_full_cropped.jpg",
+      "angle": "left_full_side",
+      "lighting": "daylight",
+      "qualityNote": "Wykadrowany ze zrzutu galerii (usunięte paski UI i miniatury z tablicą). Dobry do sylwetki i potwierdzenia braku stopki centralnej."
+    },
+    {
+      "file": "sources/my-bike/03_bike_right_full_dusk.jpg",
+      "angle": "right_side_close",
+      "lighting": "dusk_low_light",
+      "qualityNote": "Widoczny prawy przedni zacisk, nawiercana tylna tarcza i przebieg wydechu. Powtórzyć w dzień do precyzyjnych hotspotów!"
+    },
+    {
+      "file": "sources/my-bike/03b_bike_right_rear_wide_dusk.jpg",
+      "angle": "right_rear_wide",
+      "lighting": "dusk_low_light",
+      "qualityNote": "Szerszy kadr prawego tyłu i kokpitu."
+    },
+    {
+      "file": "sources/my-bike/03c_bike_front_left_rider_day.jpg",
+      "angle": "front_left_3_4",
+      "lighting": "daylight",
+      "qualityNote": "Odsłonięte chromowane lagi bez harmonijek, brak zacisku z lewej, felgi 5-ramienne, niska czarna rura pod silnikiem."
+    }
+  ],
+  "measurements": {
+    "forkInnerTubeDiameterMm": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": "Zmierz suwmiarką chromowaną rurę nośną (np. 35 mm vs 36 mm)"
+    },
+    "oldOilSealMarking": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": "Spisz wymiar wytłoczony na starym uszczelniaczu po demontażu"
+    },
+    "drainedForkOilLeftMl": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": "Zmierz menzurką z lewej lagi jako kontrolę krzyżową"
+    },
+    "drainedForkOilRightMl": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": "Zmierz menzurką z prawej lagi jako kontrolę krzyżową"
+    },
+    "frontDiscThicknessMm": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": "Zmierz poza rantem zużycia"
+    },
+    "frontDiscMinThicknessStamp": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": "Odczytaj MIN. TH. z przedniej tarczy"
+    },
+    "rearDiscThicknessMm": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": "Jeśli tarcza tylna potwierdzona w dzień — zmierz poza rantem"
+    },
+    "rearDiscMinThicknessStamp": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": "Odczytaj MIN. TH. z tylnej tarczy"
+    },
+    "frontPadFrictionRemainingMm": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": null
+    },
+    "rearPadFrictionRemainingMm": {
+      "value": null,
+      "status": "UNVERIFIED",
+      "note": "Jeśli tarcza tylna potwierdzona w dzień"
+    }
+  },
+  "confirmedToolSizes": {
+    "forkUpperPinchBoltMm": null,
+    "forkLowerPinchBoltMm": null,
+    "forkTopCapMm": null,
+    "forkBottomDamperAllenMm": null,
+    "frontAxleNutAndBoltMm": null,
+    "frontCaliperMountBoltsMm": null,
+    "frontCaliperPadPinMm": null,
+    "frontBleederValveHexMm": null,
+    "rearCaliperMountBoltsMm": null,
+    "rearCaliperPadPinMm": null,
+    "rearBleederValveHexMm": null,
+    "masterCylinderCoverScrewsType": null
+  },
+  "selectedPartsForCurrentJob": {
+    "forkOilSealBrandAndCode": null,
+    "forkDustSealBrandAndCode": null,
+    "forkOilBrandAndViscosity": null,
+    "frontBrakePadsBrandAndCode": null,
+    "rearBrakePadsBrandAndCode": null,
+    "brakeFluidBrand": "DOT 4 (nowa, fabrycznie zamknięta butelka 0,5 l jeśli przód + tył hydrauliczne)"
+  },
+  "environment": {
+    "hasProfessionalGarage": false,
+    "hasCenterStand": false,
+    "frontLiftingMethod": null,
+    "homeCleanBenchReady": false
+  },
+  "serviceLog": []
+}

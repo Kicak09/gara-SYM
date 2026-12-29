@@ -1,0 +1,174 @@
+import type { Answers, VariantId } from './data/variants';
+
+export type SpecStatus = 'VERIFIED' | 'USER_MEASURED' | 'UNVERIFIED';
+
+export type ModuleId = 'forks' | 'pads_front' | 'pads_rear' | 'fluid_front' | 'fluid_rear';
+
+export type RearBrake = 'disc_visible_verify_in_daylight' | 'disc_confirmed' | 'drum_confirmed';
+
+export type ForkLeak = 'unknown' | 'none' | 'left' | 'right' | 'both';
+
+/** Podzespoły, które mogły zostać przełożone z innego motocykla. */
+export type Component = 'fork' | 'frontWheel' | 'frontBrake' | 'rearBrake' | 'engine';
+export type Origin = 'unknown' | 'original' | 'changed';
+
+export interface Spec {
+  component: Component;
+  id: string;
+  modules: ModuleId[];
+  label: string;
+  value: string | null;
+  unit: string;
+  status: SpecStatus;
+  /** Plik + strona/sekcja/nr rysunku. Wymagane przy VERIFIED. */
+  sourceRef: string | null;
+  modelApplicability: string;
+  knownLeads: string[];
+  /** Jak użytkownik może to sam potwierdzić. */
+  howToConfirm: string;
+}
+
+export interface SpecOverride {
+  value: string;
+  /** Skąd użytkownik to wie (suwmiarka, nadruk, strona serwisówki). */
+  source: string;
+  at: string;
+}
+
+export interface Measurement {
+  value: string | null;
+  status: SpecStatus;
+  note: string | null;
+}
+
+export type ToolSizeKey =
+  | 'forkUpperPinchBoltMm' | 'forkLowerPinchBoltMm' | 'forkTopCapMm' | 'forkBottomDamperAllenMm'
+  | 'frontAxleNutAndBoltMm' | 'frontCaliperMountBoltsMm' | 'frontCaliperPadPinMm' | 'frontBleederValveHexMm'
+  | 'rearCaliperMountBoltsMm' | 'rearCaliperPadPinMm' | 'rearBleederValveHexMm' | 'masterCylinderCoverScrewsType';
+
+export interface BikeProfile {
+  oemModelCode: string;
+  vin: string;
+  fuelSystem: 'UNVERIFIED' | 'EFI' | 'CARBURETOR';
+  odometerKm: string;
+  exhaustBrand: string;
+  rear: RearBrake;
+  /** Wersja wskazana przez użytkownika. Podpowiada tropy, nie potwierdza wartości. */
+  variant: VariantId | null;
+  /** Cechy wyglądu do porównania wersji. Na start odczytane ze zdjęć. */
+  traits: Answers;
+  origin: Record<Component, Origin>;
+  changesNote: string;
+  frontLiftingMethod: string;
+  parts: Record<PartKey, string>;
+}
+
+export type PartKey =
+  | 'forkOilSealBrandAndCode' | 'forkDustSealBrandAndCode' | 'forkOilBrandAndViscosity'
+  | 'frontBrakePadsBrandAndCode' | 'rearBrakePadsBrandAndCode' | 'brakeFluidBrand';
+
+export interface RedFlagDef {
+  id: string;
+  label: string;
+  action: string;
+}
+
+export interface Step {
+  id: string;
+  stage?: 'A' | 'B' | 'C';
+  title: string;
+  body: string[];
+  why?: string;
+  warn?: { level: 'caution' | 'stop'; text: string }[];
+  /** Wszystkie punkty muszą być odhaczone, żeby zamknąć krok. */
+  confirm?: string[];
+  /** Bramka krytyczna — bez niej nie da się zamknąć modułu. */
+  critical?: boolean;
+  requires?: string[];
+  /** Parametry pokazywane przy kroku. */
+  specs?: string[];
+  /** Każda grupa: wystarczy jeden potwierdzony parametr. Bez tego krok jest zablokowany. */
+  needsSpec?: string[][];
+  tools?: ToolSizeKey[];
+  measure?: string[];
+  redFlags?: RedFlagDef[];
+  visual?: VisualRef;
+  photoSlots?: string[];
+  widget?: 'forkLeak' | 'rearBrake' | 'bleedMethod';
+  tag?: 'install_front_pads' | 'lift';
+}
+
+export type VisualRef =
+  | { kind: 'support' }
+  | { kind: 'fork'; focus?: ForkPart[]; exploded?: boolean }
+  | { kind: 'caliper'; focus?: CaliperZone[] }
+  | { kind: 'hydraulic'; axis: Axis }
+  | { kind: 'bike'; focus: string[] };
+
+export type ForkPart =
+  | 'cap' | 'spacer' | 'spring' | 'innerTube' | 'damper' | 'dustSeal' | 'clip' | 'oilSeal'
+  | 'washer' | 'bushing' | 'lowerLeg' | 'bottomBolt';
+
+export type CaliperZone =
+  | 'slidePins' | 'padBack' | 'padFriction' | 'disc' | 'pistons' | 'bleeder' | 'padPin' | 'padSpring';
+
+export type Axis = 'front' | 'rear';
+export type BleedMethod = 'classic' | 'check_valve' | 'syringe';
+
+export interface ModuleDef {
+  id: ModuleId;
+  code: string;
+  title: string;
+  short: string;
+  order: number;
+  intro: string;
+  steps: Step[];
+}
+
+export interface RedFlagEntry {
+  id: string;
+  moduleId: ModuleId;
+  stepId: string;
+  label: string;
+  action: string;
+  note: string;
+  at: string;
+}
+
+export interface LogEntry {
+  id: string;
+  at: string;
+  title: string;
+  odometerKm: string;
+  note: string;
+}
+
+export interface ModuleProgress {
+  done: string[];
+  /** stepId -> indeksy odhaczonych punktów */
+  confirms: Record<string, number[]>;
+  finishedAt: string | null;
+}
+
+export interface ChallengeScore {
+  best: number;
+  total: number;
+  at: string;
+}
+
+export interface AppState {
+  schemaVersion: 1;
+  profile: BikeProfile;
+  forkLeak: ForkLeak;
+  forkServiceDone: boolean;
+  bleedMethod: BleedMethod;
+  specOverrides: Record<string, SpecOverride>;
+  measurements: Record<string, Measurement>;
+  toolSizes: Record<ToolSizeKey, string | null>;
+  progress: Record<ModuleId, ModuleProgress>;
+  selectedModules: ModuleId[];
+  packed: string[];
+  redFlags: RedFlagEntry[];
+  log: LogEntry[];
+  scores: Partial<Record<ModuleId, ChallengeScore>>;
+}

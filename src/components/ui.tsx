@@ -1,0 +1,71 @@
+import { useEffect, useState, type ReactNode } from 'react';
+
+const PATHS: Record<string, string> = {
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  back: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
+  lock: 'M7 11V8a5 5 0 0110 0v3M5.5 11h13v9h-13z',
+  flag: 'M6 21V4h11l-2.5 4L17 12H6',
+  camera: 'M4 8h4l1.5-2.5h5L16 8h4v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z',
+  wrench: 'M14.5 6.5a4 4 0 00-5.3 5L4 16.7 7.3 20l5.2-5.2a4 4 0 005-5.3l-2.6 2.6-2.5-.7-.7-2.5z',
+  bag: 'M4 9h16v11H4zM9 9V5h6v4M4 14h16',
+  gauge: 'M4 18a8 8 0 1116 0M12 18l4-6',
+  bike: 'M6 18a3 3 0 100-6 3 3 0 000 6zM18 18a3 3 0 100-6 3 3 0 000 6zM6 15l4-6h5l3 6M9 15h5l1-6M14 6h3',
+  book: 'M5 4h11l3 3v13H5zM8 10h8M8 14h8',
+};
+export const Icon = ({ name, className = 'size-6' }: { name: keyof typeof PATHS | string; className?: string }) => (
+  <svg viewBox="0 0 24 24" className={`${className} shrink-0`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>
+);
+
+export type Tone = 'ok' | 'warn' | 'stop' | 'plain';
+const TONE: Record<Tone, string> = {
+  ok: 'border-ok text-ok', warn: 'border-warn text-warn', stop: 'border-stop text-stop', plain: 'border-line text-mute',
+};
+export const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
+  <span className={`inline-block rounded border px-1.5 py-0.5 text-sm font-semibold leading-tight ${TONE[tone]}`}>{children}</span>
+);
+
+const NOTE: Record<Exclude<Tone, 'plain'>, string> = {
+  ok: 'border-ok bg-ok/10', warn: 'border-warn bg-warn/10', stop: 'border-stop bg-stop/12',
+};
+export const Note = ({ tone, title, children }: { tone: Exclude<Tone, 'plain'>; title?: string; children: ReactNode }) => (
+  <div className={`rounded-md border p-3 ${NOTE[tone]}`}>
+    {title && <p className={`font-semibold ${TONE[tone].split(' ')[1]}`}>{title}</p>}
+    {children}
+  </div>
+);
+
+/** Duży wiersz z ptaszkiem, wygodny w rękawiczce. */
+export const CheckRow = ({ checked, onChange, children, sub }: { checked: boolean; onChange: () => void; children: ReactNode; sub?: ReactNode }) => (
+  <button type="button" role="checkbox" aria-checked={checked} onClick={onChange}
+    className={`flex min-h-14 w-full items-center gap-3 rounded-md border px-3 py-2 text-left leading-snug ${checked ? 'border-ok/60 bg-ok/10' : 'border-line bg-raised active:bg-line'}`}>
+    <span className={`grid size-8 shrink-0 place-items-center rounded border-2 ${checked ? 'border-ok bg-ok text-bg' : 'border-mute'}`}>{checked && <Icon name="check" className="size-6" />}</span>
+    <span className="min-w-0"><span className="block">{children}</span>{sub && <span className="block text-base text-mute">{sub}</span>}</span>
+  </button>
+);
+
+export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1 rounded-lg bg-bg p-1 ring-1 ring-line">
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}
+          className={`min-h-12 min-w-min flex-1 basis-0 rounded-md px-2 text-center font-semibold leading-tight ${value === o.id ? 'bg-wolf text-bg' : 'text-ink active:bg-raised'}`}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** Akcja nieodwracalna wymaga drugiego dotknięcia. */
+export function ConfirmButton({ label, confirmLabel, onConfirm, className = 'btn btn-quiet' }: { label: string; confirmLabel: string; onConfirm: () => void; className?: string }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
+  return <button type="button" className={armed ? 'btn btn-stop' : className} onClick={() => { if (armed) { setArmed(false); onConfirm(); } else setArmed(true); }}>{armed ? confirmLabel : label}</button>;
+}
+
+export const PageTitle = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => (
+  <header className="mb-5"><h1 className="text-4xl">{children}</h1>{sub && <p className="mt-1 max-w-prose text-mute">{sub}</p>}</header>
+);
